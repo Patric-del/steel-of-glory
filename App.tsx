@@ -47,9 +47,21 @@ export default function App() {
     if (error || !data) { send({ t: 'me', online: false, needsRegister: true }); return; }
     send({ t: 'cloud', me: { id: session.user.id, name: data.name, badge: data.badge }, state: data.state ?? null });
     pushPlayers();
+    // Königreich beitreten: Server vergibt den Stadtplatz, danach kommt die Karte vom Server
+    const { data: w } = await supabase.functions.invoke('sog-world', { body: { a: 'join' } });
+    if (w?.ok) send({ t: 'world', kingdom: w.kingdom, city: w.city });
   }, [session, send, pushPlayers]);
 
   useEffect(() => { linkAccount(); }, [linkAccount]);
+  // Live-Änderungen der Weltkarte (besiegte Lager, Sammelpunkte, neue Städte) an das Spiel weitergeben
+  useEffect(() => {
+    if (!session) return;
+    const ch = supabase.channel('sog-world')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'world_state', filter: 'kingdom_id=eq.1' }, (p) => send({ t: 'wpush', table: 'world_state', row: p.new }))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'world_cities', filter: 'kingdom_id=eq.1' }, (p) => send({ t: 'wpush', table: 'world_cities', row: p.new }))
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [session, send]);
   useEffect(() => {
     const iv = setInterval(pushPlayers, 60000);
     return () => clearInterval(iv);
@@ -67,6 +79,14 @@ export default function App() {
       lastSave.current = n;
       const { error } = await supabase.rpc('sog_proto_save', { p_state: m.state, p_power: Math.round(m.power || 0) });
       send({ t: 'saved', ok: !error });
+      return;
+    }
+    if (m.t === 'w' && session) {
+      // Weltkarte: Anfragen an die Server-Funktion. Vor einem Marsch wird der aktuelle Spielstand gespeichert (Server prüft daran Truppen & Boni).
+      const { t, rid, state, power, ...body } = m;
+      if (state) await supabase.rpc('sog_proto_save', { p_state: state, p_power: Math.round(power || 0) });
+      const { data, error } = await supabase.functions.invoke('sog-world', { body });
+      send({ t: 'wr', rid, res: error ? { ok: false, error: 'Server nicht erreichbar' } : data });
       return;
     }
     if (m.t === 'openOnline') setMode('online');

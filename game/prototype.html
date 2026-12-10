@@ -1609,7 +1609,7 @@ function tick(){const n=now();let dt=(n-S.last)/1000;S.last=n;dt=Math.min(Math.m
  if(ch){refresh();save()}
  live();top()}
 function procMarches(n){let ch=false;
- for(const m of S.marches){const t=ent(m.eid)||{k:'gone'};
+ for(const m of S.marches){if(m.srv)continue;const t=ent(m.eid)||{k:'gone'};
   if(m.ph==='go'&&n>=m.arr){ch=true;
    if(m.kind==='atk'){if(t.k==='rebel')battle(m,t);else toast('Ziel war verschwunden');m.ph='back';m.ret=m.arr+m.trav;t.busy=0}
    else if(m.kind==='city'||m.kind==='scout'){if(t.k==='city')m.kind==='city'?cityBattle(m,t):scoutDone(m,t);m.ph='back';m.ret=m.arr+m.trav;t.busy=0}
@@ -1620,7 +1620,7 @@ function procMarches(n){let ch=false;
    if(m.loot){RES.forEach(r=>{if(m.loot[r])S.res[r]+=m.loot[r]});if(m.loot.gold)S.gold+=m.loot.gold}
    if(m.kind==='gat'&&m.loot){S.stat.gathers++;const r=Object.keys(m.loot)[0];evPts(m.loot[r]/10);addReport({kind:'gat',title:`Sammeln beendet: +${fmtN(m.loot[r])} ${RN[r]}`,win:true});toast(`+${fmtN(m.loot[r])} ${RN[r]} eingesammelt`)}
    else if(m.kind!=='scout')toast('Truppen sind zurück in der Stadt')}}
- S.marches=S.marches.filter(m=>m.ph!=='done');return ch}
+ S.marches=S.marches.filter(m=>m.srv||m.ph!=='done');if(KD())kdTick();return ch}
 function airRep(bk,res){const z=zepNow([]),r=(res&&res.rounds)||[];return{zep:1,lv:S.air.lv,mods:{...S.air.mods},kills:0,bon:airBon(),dmg:Math.round(r.reduce((s,x)=>s+(x.zDmg||0),0)),r0:Math.round((r[0]&&r[0].r===0&&r[0].zDmg)||0),perRound:Math.round(res&&res.A?0:0),share:(()=>{const t=r.reduce((s,x)=>s+x.aDmg,0);return t?r.reduce((s,x)=>s+(x.zDmg||0),0)/t:0})()}}
 function myUB(){const o={};UK.forEach(u=>o[u]={a:uMul(u,'A')-1,d:uMul(u,'D')-1,h:uMul(u,'H')-1});return o}
 function heroList(){return Object.keys(S.heroes).map(id=>({n:HEROES[id].n,lv:S.heroes[id].lv,hue:HEROES[id].hue}))}
@@ -2150,7 +2150,7 @@ function renderResearch(){const done=TK.reduce((s,k)=>s+TL(k),0);let h=`<div cla
  if(rtab==='future')return h+`<p class="small muted">Diese Bereiche sind für kommende Updates vorbereitet:</p>`+FUTURE.map(f=>`<div class="box" style="opacity:.75"><div class="kv"><b>${f.n}</b><span class="muted">Kommt mit Update</span></div><div class="small muted">${f.d}</div></div>`).join('');
  const rows=[...new Set(TK.filter(k=>TECH[k].c===rtab).map(k=>TECH[k].r))];
  return h+rows.map(r=>`<h3>REIHE ${r}</h3>`+TK.filter(k=>TECH[k].c===rtab&&TECH[k].r===r).map(techCard).join('')).join('')}
-function sheetEnt(id){const e=ent(id);if(!e)return'<p class="muted">Dieses Ziel gibt es nicht mehr.</p>';if(e.k==='city')cityUpd(e);const tm=travel(e),coord=`X ${e.x} · Y ${e.y}`;let h;
+function sheetEnt(id){const e=ent(id);if(!e)return'<p class="muted">Dieses Ziel gibt es nicht mehr.</p>';if(e.k==='city')cityUpd(e);const tm=KD()?Math.round(marchTime(kdK({x:BX,y:BY}),kdK(e),{troops:usum(pick)?pick:S.troops,off:window.mOff||[]}).sec*tf()):travel(e),coord=kdCoord(e)+(KD()?` · ${WD.zones.find(z=>z.id===zoneAt(kdK(e).x,kdK(e).y).id).n}`:'');let h;
  if(e.k==='city')return`<div class="sh-head"><div class="big">${ic('fort','')}</div><div><h2>${e.name}${e.badge?` <span class="tbadge">${e.badge}</span>`:''}</h2><div class="muted">${e.real?'Echter Spieler · Hauptquartier':'Stadt'} Stufe ${e.L} · ${coord}</div></div></div>
   ${cityInfo(e)}${e.busy?`<p class="warn">Dort sind bereits deine Truppen.</p>`:troopPick(e,id)}`;
  if(e.k==='rebel')h=`<div class="sh-head"><div class="big">${ic('tent','')}</div><div><h2>Rebellenlager</h2><div class="muted">Stufe ${e.L} · ${coord} · Marsch ${fmtT(tm)}</div></div></div>
@@ -2355,6 +2355,7 @@ window.act={
  sl(u,v,id){const c=mCap().cap,oth=usum(pick)-pick[u];pick[u]=Math.max(0,Math.min(+v,c-oth,S.troops[u]));const el=document.querySelector(`input[oninput*="'${u}'"]`);if(el&&+el.value!==pick[u])el.value=pick[u];$('#sv-'+u).textContent=pick[u];$('#sum').innerHTML=sumHTML(id)},
  all(id,on){UK.forEach(u=>pick[u]=on?S.troops[u]:0);clampPick();renderSheet()},
  send(id){clampPick();const e=ent(id),tot=UK.reduce((a,u)=>a+Math.min(pick[u],S.troops[u]),0);if(!e||!tot)return toast('Wähle Truppen aus');if(tot>mCap().cap)return toast('Marschgröße überschritten');
+  if(KD()){if(e.real)return toast('Angriffe auf Spieler kommen mit dem Allianz-Modul');if(e.busy)return;if(e.occ)return toast('Sammelpunkt ist besetzt');if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);const tr={};UK.forEach(u=>tr[u]=Math.min(pick[u],S.troops[u]));const ua=pickAir&&S.air&&!S.air.busy&&e.k!=='field';closeSheet();toast('Marschbefehl wird gesendet …');kdSend(e,tr,ua,e.k==='rebel'?'attack':e.k==='city'?'city':'gather').then(m=>{if(m){toast('Truppen marschieren los');SFX.march()}});return}
   if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);if(e.busy)return;
   const tr={};UK.forEach(u=>{tr[u]=Math.min(pick[u],S.troops[u]);S.troops[u]-=tr[u]});const mspd=marchSpd(tr),useAir=pickAir&&S.air&&!S.air.busy&&e.k!=='field',trav=Math.round(travel(e)*1000/mspd/(useAir?1+airBon().spd:1));
   const m={id:S.nid++,kind:e.k==='rebel'?'atk':e.k==='city'?'city':'gat',eid:id,troops:tr,ph:'go',dep:now(),arr:now()+trav,trav,air:!!useAir,off:normOff(window.mOff).filter(x=>!offBusy().has(x)&&!offPosted().has(x))};window.mOff=[];e.busy=m.id;if(useAir)S.air.busy=m.id;S.marches.push(m);closeSheet();toast('Truppen marschieren los');SFX.march();refresh();save()},
@@ -2381,7 +2382,7 @@ window.act={
  airUp(){const a=S.air;if(!a||S.zq)return;const L=a.lv+1,c=ZEP.lvCost(L),p=ZEP.lvParts(L);if(L>zepMax()||!afford(c)||a.parts<p)return;pay(c);a.parts-=p;S.zq={kind:'lv',to:L,start:now(),end:now()+zepLvTime(L)*1000};SFX.build();toast(`Ausbau auf Stufe ${L} gestartet`);refresh();save()},
  comp(k){const a=S.air;if(!a||S.zq)return;const L=(a.mods[k]||0)+1,c=ZEP.modCost(L),p=ZEP.modParts(L);if(L>Math.min(ZEP.modMax,a.lv)||!afford(c)||a.parts<p)return;pay(c);a.parts-=p;S.zq={kind:'mod',mod:k,to:L,start:now(),end:now()+zepModTime(L)*1000};SFX.coin();toast(`${ZEP.mods[k].n} wird verbessert`);refresh();save()},
  buyParts(){if(S.gold<50)return toast('Nicht genug Gold');if(!S.air)return toast('Erst den Flugplatz bauen');S.gold-=50;S.air.parts+=100;toast('+100 Zeppelin-Teile');refresh();save()},
- scout(id){const e=ent(id);if(!e||e.busy)return;if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);const c={ammo:Math.round(50*e.L*(1-.1*TL('scoutT')))};if(!afford(c))return toast('Nicht genug Geld');pay(c);const trav=Math.max(1,Math.round(travel(e)*.6))*1000;
+ scout(id){const e=ent(id);if(!e||e.busy)return;if(KD()){if(e.real)return toast('Ausspähen von Spielern kommt mit dem Allianz-Modul');if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);const c={ammo:Math.round(50*e.L*(1-.1*TL('scoutT')))};if(!afford(c))return toast('Nicht genug Munition');pay(c);closeSheet();kdSend(e,{},false,'scout').then(m=>{if(m)toast('Späher sind unterwegs');else{RES.forEach(r=>{if(c[r])S.res[r]+=c[r]})}});return}if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);const c={ammo:Math.round(50*e.L*(1-.1*TL('scoutT')))};if(!afford(c))return toast('Nicht genug Geld');pay(c);const trav=Math.max(1,Math.round(travel(e)*.6))*1000;
   const m={id:S.nid++,kind:'scout',eid:id,troops:{},ph:'go',dep:now(),arr:now()+trav,trav};e.busy=m.id;S.marches.push(m);closeSheet();toast('Späher sind unterwegs');refresh();save()},
  rep(id){openSheet(()=>reportDetail(id));const r=S.reports.find(x=>x.id===id);if(r)r.read=true;badges()},
  ptab(k){if(k==='heroes'){closePanel();return gogOpen('heroes')}ptab=k;renderPanel()},
@@ -2636,12 +2637,84 @@ function sogPlayers(list){if(!S)return;const seen={};S.realPos=S.realPos||{};
   e.tier=Math.max(1,...UK.map(u=>ti[u]||1));if(!e.busy){e.army={};UK.forEach(u=>e.army[u]=Math.max(0,Math.floor(tr[u]||0)))}e.max={...e.army};
   e.rmax=1500*e.L;if(!e.res){e.res={};RES.forEach(r=>e.res[r]=e.rmax)}e.ut=now()});
  S.ents=S.ents.filter(e=>!e.real||seen[e.pid]||e.busy)}
+/* ---------- Königreich-Modus (Schritt 4b): Weltkarte vom Server, Märsche verbindlich auf dem Server ---------- */
+const KD=()=>S&&S.kd&&sogMe?S.kd:null;
+const kdK=e=>{const k=KD();return k?{x:e.x+k.ox,y:e.y+k.oy}:{x:e.x,y:e.y}};             // lokale → Königreich-Koordinaten
+const kdCoord=e=>{const p=kdK(e);return`X ${p.x} · Y ${p.y}`};
+let wRid=1;const wWait={};
+function wReq(a,p){return new Promise(res=>{const rid=wRid++;wWait[rid]=res;sogPost({t:'w',rid,a,...(p||{})});setTimeout(()=>{if(wWait[rid]){delete wWait[rid];res({ok:false,error:'Keine Antwort vom Server'})}},20000)})}
+function kdTileOk(x,y,kind){if(x<1||y<1||x>=WG-1||y>=WG-1||ter(x,y)!=='g')return false;return Math.max(Math.abs(x-BX),Math.abs(y-BY))>=(kind==='city'?5:4)}
+const kdIdOf=kid=>{S.kdIds=S.kdIds||{};if(!S.kdIds[kid])S.kdIds[kid]=S.nid++;return S.kdIds[kid]};
+/* Ziele im sichtbaren Ausschnitt (96 × 96 Felder um die eigene Stadt) aus dem Königreich-Seed bauen */
+function kdBuild(area){const k=S.kd,x0=k.ox,y0=k.oy,x1=x0+WG-1,y1=y0+WG-1,st={},keep=S.ents.filter(e=>e.busy&&e.kid);
+ (area.states||[]).forEach(s=>st[s.id]=s);const out=[],SZ=WD.sector,n=now();
+ for(let sy=Math.floor(Math.max(0,y0)/SZ);sy<=Math.floor(Math.min(WD.size-1,y1)/SZ);sy++)for(let sx=Math.floor(Math.max(0,x0)/SZ);sx<=Math.floor(Math.min(WD.size-1,x1)/SZ);sx++)
+  genSector(k.seed,sx,sy).forEach(g=>{const lx=g.x-x0,ly=g.y-y0;if(lx<0||ly<0||lx>=WG||ly>=WG)return;if(g.k==='command')return;if(!kdTileOk(lx,ly,g.k))return;const w=st[g.id];
+   if(w&&(w.state==='defeated'||w.state==='depleted'))return;const id=kdIdOf(g.id),old=keep.find(e=>e.kid===g.id);if(old){out.push(old);return}
+   const e={id,kid:g.id,x:lx,y:ly,k:g.k,L:g.L,busy:0};
+   if(g.k==='rebel'){e.army={...g.troops};e.tier=g.tier}
+   else if(g.k==='field'){e.r=g.r;e.amt=w&&w.data&&w.data.amt!=null?w.data.amt-(w.state==='occupied'?(w.data.take||0):0):g.amt;if(w&&w.state==='occupied'&&w.data.by!==sogMe.id&&Date.parse(w.data.until)>n)e.occ=1}
+   else{e.name=NAMES[Number(BigInt.asUintN(32,BigInt(g.x*7919+g.y*104729)))%NAMES.length];if(w&&w.data&&w.data.army){e.army={...w.data.army};e.max={...w.data.army};e.res={...w.data.res};e.burn=w.data.burn||0}}
+   out.push(e)});
+ (area.cities||[]).forEach(c=>{const lx=c.x-x0,ly=c.y-y0;if(lx<1||ly<1||lx>=WG-1||ly>=WG-1)return;const pb=c.pub||{},e={id:kdIdOf('pc:'+c.user_id),pid:c.user_id,real:1,k:'city',x:lx,y:ly,busy:0,name:c.name,badge:c.badge||'',rp:Number(c.power)||0,L:Math.max(1,pb.hq||1),wall:pb.wall||1,kills:Number(pb.kills)||0,tier:Math.max(1,...UK.map(u=>(pb.tier||{})[u]||1)),army:{...(pb.troops||{})}};e.max={...e.army};e.rmax=1500*e.L;e.res={};RES.forEach(r=>e.res[r]=e.rmax);e.ut=now();out.push(e)});
+ keep.forEach(e=>{if(!out.includes(e))out.push(e)});S.ents=out;
+ (area.marches||[]).forEach(kdMirror);S.marches.forEach(m=>{if(m.srv){const t=ent(m.eid);if(t)t.busy=m.id}})}
+/* Server-Marsch → lokaler Spiegel für Anzeige und Animation */
+function kdMirror(row){let m=S.marches.find(x=>x.srv===row.id);const ph={go:'go',gather:'gat',back:'back',done:'back'}[row.phase],dep=Date.parse(row.departs_at),arr=Date.parse(row.arrives_at),gend=row.gather_end?Date.parse(row.gather_end):0,ret=row.returns_at?Date.parse(row.returns_at):0;
+ const kind={attack:'atk',gather:'gat',city:'city',scout:'scout'}[row.kind];
+ if(!m){m={id:S.nid++,srv:row.id,kind,eid:kdIdOf(row.target_id),troops:{...row.troops},off:row.officers||[],air:row.zeppelin,dep,arr,trav:arr-dep,ph};S.marches.push(m)}
+ const was=m.ph;m.ph=ph;m.arr=arr;m.dep=dep;m.gend=gend;m.ret=ret;m.done=row.phase==='done';m.res=row.result;
+ if(ph==='back'){m.trav=Math.max(1,ret-(gend||arr));if(row.result&&row.result.survivors)m.troops={...row.result.survivors}}
+ if(was==='go'&&ph!=='go'&&row.result)kdArrived(m,row.result);return m}
+/* Ankunft: Ergebnis vom Server anzeigen (Beute kommt mit den Truppen zurück) */
+function kdArrived(m,r){const t=ent(m.eid);
+ if(r.kind==='atk'||r.kind==='city'){if(t){battleFx(t.x,t.y,r.win);if(r.win&&r.kind==='atk')S.ents=S.ents.filter(e=>e!==t);else t.busy=0}
+  if(r.win)setTimeout(()=>showReward(r.kind==='atk'?'Sieg!':(r.report&&r.report.title)||'Geplündert!',{...(r.loot||{}),...(r.drop||{})},`${fmtN(r.kills||0)} Gegner ausgeschaltet · +${fmtN(r.xp||0)} Erfahrung. Die Beute kommt mit deinen Truppen zurück.`,false,true),900);else toast('Niederlage – Bericht kommt mit den Truppen')}
+ else if(r.kind==='scout'){if(t){S.scout=S.scout||{};S.scout[t.id]=r.sc;t.busy=0}toast(`Spähbericht über ${r.name} ist da`)}
+ else if(r.kind==='gone'){toast('Ziel war verschwunden – Truppen kehren um');if(t)S.ents=S.ents.filter(e=>e!==t)}
+ else if(r.kind==='gat'&&t)t.busy=m.id}
+/* Rückkehr: Ergebnis einmalig übernehmen (Server markiert den Marsch als abgeholt) */
+async function kdClaim(m){if(m.claiming)return;m.claiming=1;const r=await wReq('claim',{id:m.srv});if(!r.ok||!r.march){m.claiming=0;return}const res=r.march.result||{};
+ UK.forEach(u=>S.troops[u]+=((res.survivors||r.march.troops)[u]||0));UK.forEach(u=>S.wounded[u]+=(res.wounded||{})[u]||0);
+ const L=res.loot||{};RES.forEach(k=>{if(L[k])S.res[k]+=L[k]});if(L.gold)S.gold+=L.gold;if(res.drop)addGive(res.drop);
+ if(res.xp){cmdXP(res.xp);Object.keys(res.oxp||{}).forEach(id=>{if(S.off.owned[id])offAddXp(id,res.oxp[id])})}
+ if(res.parts&&S.air)S.air.parts+=res.parts;if(m.air&&S.air)S.air.busy=0;stInit();
+ if(res.kind==='atk'){S.st.kills+=res.kills||0;S.st.lost+=usum(res.dead||{});S.st.wounded+=usum(res.wounded||{});if(res.win){S.stat.wins++;S.st.rebels++;S.st.atkWin++;evPts((res.L||1)*150)}else S.st.atkLoss++}
+ if(res.kind==='city'){S.st.kills+=res.kills||0;if(res.win){S.st.cityWin++;S.st.atkWin++}else{S.st.cityLoss++;S.st.atkLoss++}}
+ if(res.report)addReport({...res.report,heroes:heroList(),ub:myUB()});
+ if(res.kind==='gat'){S.stat.gathers++;evPts((res.amt||0)/10);addReport({kind:'gat',title:`Sammeln beendet: +${fmtN(res.amt||0)} ${RN[res.r]}`,win:true});toast(`+${fmtN(res.amt||0)} ${RN[res.r]} eingesammelt`)}
+ else if(res.kind!=='scout')toast('Truppen sind zurück in der Stadt');
+ S.marches=S.marches.filter(x=>x!==m);const t=ent(m.eid);if(t&&t.busy===m.id)t.busy=0;refresh();save();sogPush(true)}
+let kdTickAt=0,kdAreaAt=0;
+async function kdTick(force){const k=KD();if(!k)return;const n=now();
+ const due=S.marches.some(m=>m.srv&&!m.claiming&&((m.ph==='go'&&n>=m.arr)||(m.ph==='gat'&&n>=m.gend)||(m.ph==='back'&&n>=m.ret)));
+ if((due||force)&&n-kdTickAt>2500){kdTickAt=n;const r=await wReq('tick');if(r.ok){(r.marches||[]).forEach(kdMirror);refresh()}}
+ S.marches.filter(m=>m.srv&&m.done&&n>=m.ret).forEach(kdClaim);
+ if(n-kdAreaAt>60000){kdAreaAt=n;kdLoad()}}
+async function kdLoad(){const k=KD();if(!k)return;const r=await wReq('area',{x0:k.ox,y0:k.oy,x1:k.ox+WG-1,y1:k.oy+WG-1});if(r.ok){kdBuild(r);refresh()}}
+/* Erster Eintritt ins Königreich: laufende lokale Märsche kehren sofort zurück, lokale Ziele werden ersetzt */
+function kdEnter(w){const c=w.city,first=!S.kd||S.kd.cx!==c.x||S.kd.cy!==c.y;
+ if(first){const back=S.marches.filter(m=>!m.srv);back.forEach(m=>{UK.forEach(u=>S.troops[u]+=m.troops[u]||0);if(m.air&&S.air)S.air.busy=0});S.marches=S.marches.filter(m=>m.srv);
+  S.kdIds={};S.scout={};addReport({kind:'info',win:true,title:`Umzug ins ${w.kingdom.name}: deine Stadt steht bei X ${c.x} · Y ${c.y}`});
+  if(back.length)toast(`${back.length} laufende Märsche sind zurückgekehrt`)}
+ S.kd={id:w.kingdom.id,seed:w.kingdom.seed,size:w.kingdom.size,name:w.kingdom.name,cx:c.x,cy:c.y,zone:c.zone,ox:c.x-BX,oy:c.y-BY};kdAreaAt=now();kdLoad();
+ if(first)setTimeout(()=>showReward('Willkommen im Königreich!',null,`Deine Stadt steht in der Zone „${WD.zones.find(z=>z.id===c.zone).n}“ bei X ${c.x} · Y ${c.y}. Rebellenlager, Sammelpunkte und Städte kommen jetzt vom Server – Kämpfe und Beute entscheidet der Server.`),800);save()}
+function kdPush(p){const k=KD();if(!k)return;const row=p.row||{};
+ if(p.table==='world_state'){const e=S.ents.find(x=>x.kid===row.id);if(!e)return;if(row.state==='defeated'||row.state==='depleted'){if(!e.busy)S.ents=S.ents.filter(x=>x!==e)}
+  else if(e.k==='field'&&row.data){e.amt=row.data.amt-(row.state==='occupied'?(row.data.take||0):0);e.occ=row.state==='occupied'&&row.data.by!==sogMe.id?1:0}else if(e.k==='city'&&row.data&&row.data.army){e.army={...row.data.army};e.res={...row.data.res};e.burn=row.data.burn||0}}
+ if(p.table==='world_cities'&&row.user_id!==sogMe.id)kdLoad()}
+async function kdSend(e,tr,useAir,kind){const r=await wReq('march',{target:e.kid,kind,troops:tr,off:normOff(window.mOff),zep:!!useAir,state:{...S,ents:S.ents.filter(x=>!x.real&&!x.kid)},power:power()});
+ if(!r.ok){toast(r.error||'Marsch abgelehnt');return null}UK.forEach(u=>S.troops[u]-=r.march.troops[u]||0);if(r.march.zeppelin&&S.air)S.air.busy=r.march.id;
+ const m=kdMirror(r.march);e.busy=m.id;window.mOff=[];refresh();save();return m}
 window.sogRecv=function(m){try{
  if(m.t==='me'){sogMe=null;if(!m.online&&!window._sogHint){window._sogHint=1;setTimeout(()=>toast(m.needsRegister?'Wähle im Tab „Online“ deinen Namen, um online zu spielen':'Melde dich im Tab „Online“ an, um online zu spielen'),2500)}return}
  if(m.t==='cloud'){const me=m.me;sogMe=me;const cs=m.state;
   if(cs&&cs.lv&&(S.owner!==me.id||(cs.sv||0)>(S.sv||0)+5000)){cs.owner=me.id;cs.myName=me.name;try{localStorage.setItem(KEY,JSON.stringify(cs))}catch(e){}location.reload();return}
   S.owner=me.id;S.myName=me.name;sogApplyName();save();sogPush(true);if(!window._sogOk){window._sogOk=1;toast('Online verbunden: '+me.name)}return}
- if(m.t==='players'){sogPlayers(m.list||[]);return}
+ if(m.t==='players'){if(!KD())sogPlayers(m.list||[]);return}
+ if(m.t==='world'){if(sogMe)kdEnter(m);return}
+ if(m.t==='wr'){const f=wWait[m.rid];if(f){delete wWait[m.rid];f(m.res||{ok:false})}return}
+ if(m.t==='wpush'){kdPush(m);return}
 }catch(e){console.log(e)}};
 S=load();if(S){if(S.wv!==3){buildTerrain();setBase(WSTART.x,WSTART.y);S.marches=[];S.wv=3;genWorldEnts()}else{setBase(S.base.x,S.base.y);buildTerrain()}}else newState();if(S.lv.airfield==null)S.lv.airfield=0;if(S.tech&&('eco' in S.tech||'atk' in S.tech||'log' in S.tech)){const o=S.tech;S.tech={indust:o.eco||0,ballist:o.atk||0,logist:o.log||0,drill:o.drill||0};if(S.rq&&!TECH[S.rq.t])S.rq=null}stInit();S.raid=null;if(!S.sound)$('#sndw').style.display='none';
 resize();initCams();
