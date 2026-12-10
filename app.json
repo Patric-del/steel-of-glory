@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Steel of Glory",
+    "slug": "steel-of-glory",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "runtimeVersion": { "policy": "sdkVersion" },
+    "updates": { "url": "https://u.expo.dev/9b2cf7ee-a1d7-4721-9584-4731f2d50de2" },
+    "ios": { "bundleIdentifier": "com.steelofglory.app", "supportsTablet": false },
+    "android": { "package": "com.steelofglory.app" },
+    "extra": { "eas": { "projectId": "9b2cf7ee-a1d7-4721-9584-4731f2d50de2" } }
+  }
+}
