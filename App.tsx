@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import type { Session } from '@supabase/supabase-js';
@@ -17,6 +18,9 @@ export default function App() {
   const web = useRef<any>(null);
   const ready = useRef(false);
   const lastSave = useRef(0);
+
+  // Querformat wie bei GoG
+  useEffect(() => { ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => {}); }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -70,8 +74,8 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="light-content" />
-      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <StatusBar hidden />
+      <SafeAreaView style={styles.root} edges={['left', 'right']}>
         <View style={styles.root}>
           {/* WebView bleibt geladen, damit das Spiel beim Wechseln nicht neu startet */}
           <View style={[styles.root, mode !== 'game' && styles.hidden]}>
@@ -95,16 +99,11 @@ export default function App() {
           {mode === 'online' && (
             <View style={styles.root}>
               <OnlineApp />
+              <TouchableOpacity style={styles.back} onPress={() => setMode('game')}>
+                <Text style={styles.backTxt}>⚔️ Zurück zum Spiel</Text>
+              </TouchableOpacity>
             </View>
           )}
-        </View>
-        <View style={styles.bar}>
-          <TouchableOpacity style={[styles.tab, mode === 'game' && styles.tabOn]} onPress={() => setMode('game')}>
-            <Text style={[styles.tabTxt, mode === 'game' && styles.tabTxtOn]}>⚔️ Spiel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.tab, mode === 'online' && styles.tabOn]} onPress={() => setMode('online')}>
-            <Text style={[styles.tabTxt, mode === 'online' && styles.tabTxtOn]}>🌐 Online · Konto</Text>
-          </TouchableOpacity>
         </View>
       </SafeAreaView>
     </SafeAreaProvider>
@@ -115,6 +114,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0b0e0f' },
   hidden: { display: 'none' },
   web: { flex: 1, backgroundColor: '#0b0e0f' },
+  back: { position: 'absolute', right: 14, top: 10, backgroundColor: '#d4a73a', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
+  backTxt: { color: '#111', fontWeight: '800', fontSize: 14 },
   bar: { flexDirection: 'row', backgroundColor: '#14191b', borderTopWidth: 1, borderTopColor: '#2a3236' },
   tab: { flex: 1, paddingVertical: 10, alignItems: 'center' },
   tabOn: { borderTopWidth: 2, borderTopColor: '#d4a73a' },

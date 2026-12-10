@@ -111,6 +111,7 @@ button{font:inherit;color:inherit}
 <div id="bottom">
  <button id="worldBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b id="wbl">WELT</b></button>
  <div id="quest"></div>
+ <div id="ticker"><b>BERICHTE</b><span id="tickt">Willkommen, Kommandant!</span></div>
  <nav id="bar">
   <span></span>
   <button data-p="tasks"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Aufgaben</button>
@@ -244,10 +245,96 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 </style>
 <div id="panel"><header><h2 id="pt"></h2><button class="x" id="px" aria-label="Schließen">×</button></header><div id="pb"></div></div>
 <div id="sheetWrap"><div id="backdrop"></div><div id="sheet"><div class="grab"></div><button class="x" id="sx" aria-label="Schließen">×</button><div id="sb"></div></div></div>
+<div id="gog"><header><button id="gogx" aria-label="Schließen">✕</button><h2 id="gogt"></h2><div id="gogh"></div></header><div id="gogb"></div></div>
 <div id="toasts"></div>
 <div id="reward"><div class="rw" id="rw"><div class="rays"></div><h2 id="rwT"></h2><p id="rwS" class="muted small"></p><ul class="gl" id="rwG"></ul><button class="btn" id="rwB">Einsammeln</button></div></div>
 </div>
 
+<style>
+/* ---------- Querformat wie GoG ---------- */
+@media (orientation:landscape){
+#app{max-width:none}
+#hud{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 8px) 6px calc(env(safe-area-inset-left) + 8px);background:linear-gradient(rgba(12,10,6,.92),rgba(12,10,6,.55) 75%,transparent)}
+#hud .top{display:contents}
+#avatar{order:1;width:48px;height:48px}
+.who{order:2}
+.snd{order:3}
+.res{order:4;flex:1;margin-top:0;grid-template-columns:repeat(4,minmax(0,148px));justify-content:center}
+.goldb{order:5;margin-left:0}
+#raid{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 58px);margin:0;width:min(420px,60%)}
+#chips{top:calc(env(safe-area-inset-top) + 62px);left:calc(env(safe-area-inset-left) + 6px);width:170px}
+#side{top:calc(env(safe-area-inset-top) + 60px);right:calc(env(safe-area-inset-right) + 6px);flex-direction:row;flex-wrap:wrap-reverse;justify-content:flex-end;max-width:330px;gap:6px}
+#app.raiding #chips,#app.raiding #side{top:calc(env(safe-area-inset-top) + 100px)}
+#worldBtn{left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);width:70px;height:70px}
+#quest{position:absolute;left:calc(env(safe-area-inset-left) + 86px);bottom:calc(env(safe-area-inset-bottom) + 44px);margin:0;width:min(330px,36%)}
+#app #ticker{display:flex}
+#bar{position:absolute;right:0;bottom:0;display:flex;gap:2px;grid-template-columns:none;border-top:0;border-left:2px solid #5a4a24;border-top-left-radius:18px;padding:0 calc(env(safe-area-inset-right) + 6px) env(safe-area-inset-bottom) 10px;background:linear-gradient(#2a2215,#15120c)}
+#bar>span{display:none}
+#bar button{min-width:66px;min-height:58px}
+#hint{bottom:84px}
+#toasts{top:70px}
+#sheet{left:auto;top:0;bottom:0;right:0;width:min(470px,62%);max-height:none;border-top:0;border-left:2px solid #5a4a24;border-radius:18px 0 0 18px;padding:8px calc(env(safe-area-inset-right) + 14px) 18px 16px;transform:translateX(105%)}
+#sheet .grab{display:none}
+}
+#ticker{display:none;position:absolute;left:calc(env(safe-area-inset-left) + 86px);bottom:calc(env(safe-area-inset-bottom) + 6px);width:min(520px,46%);height:34px;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(12,10,6,.9),rgba(12,10,6,.55));border:1px solid #5a4a24;border-radius:8px;padding:0 10px;font-size:12px;cursor:pointer;overflow:hidden;white-space:nowrap}
+#ticker b{color:var(--gold);font:700 12px Oswald,sans-serif;letter-spacing:.04em}
+#ticker span{overflow:hidden;text-overflow:ellipsis}
+</style>
+<style>
+#gog{position:absolute;inset:0;z-index:16;display:none;flex-direction:column;background:radial-gradient(ellipse at 50% 35%,#3b2d1b,#140f09 75%)}
+#gog.on{display:flex}
+#gog header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) 6px calc(env(safe-area-inset-left) + 12px);background:linear-gradient(#3a2c17,#1b140b);border-bottom:2px solid #8a6a2a}
+#gog header h2{font:700 24px Oswald,serif;letter-spacing:.08em;text-transform:uppercase;color:#f3dca0;text-shadow:0 2px 0 #000;flex:1;margin:0}
+#gogx{width:38px;height:38px;border-radius:50%;border:2px solid #c9a24a;background:#2a1d0e;color:#f3dca0;font-size:18px;cursor:pointer}
+.gbtn{background:#2a1d0e;border:1px solid #8a6a2a;color:#f3dca0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
+#gogb{flex:1;overflow:auto;padding-bottom:env(safe-area-inset-bottom)}
+.gb{display:block;width:100%;margin-top:8px;border:0;border-radius:8px;padding:11px;font:700 15px Oswald,sans-serif;letter-spacing:.06em;cursor:pointer;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.gb.blue{background:linear-gradient(#5a8fd0,#2d5a9a)}.gb.gold{background:linear-gradient(#f0b54a,#b5761c);color:#2a1a05}.gb:disabled{opacity:.45}.gb.sm2{padding:6px;font-size:13px;margin-top:6px}
+.g3{display:grid;grid-template-columns:minmax(150px,24%) 1fr minmax(220px,32%);height:100%;min-height:300px}
+.gl{padding:10px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.gl-it{position:relative;display:flex;align-items:center;gap:8px;height:62px;padding:0 6px 0 8px;border:1px solid #6a5226;border-radius:6px;background:linear-gradient(90deg,#2d2214,#1a130b);cursor:pointer;overflow:hidden;text-align:left}
+.gl-it.on{border-color:#ffd36a;background:linear-gradient(90deg,#6a4f1e,#2d2214);box-shadow:0 0 10px rgba(255,211,106,.4)}.gl-it.lock{opacity:.45}
+.gl-it .rn{font:700 13px Oswald,serif;color:#f3dca0;border:1px solid #c9a24a;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;flex:none;background:#1a130b}
+.gl-it b{flex:1;font:700 14px Oswald,sans-serif;color:#f3e3bd}.gl-it img{height:58px;max-width:70px;object-fit:contain}
+.gc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;overflow:hidden}
+.gc .spot{position:absolute;left:10%;right:10%;bottom:6%;height:24%;background:radial-gradient(ellipse,#6a4f2a,transparent 70%);border-radius:50%}
+.gc .uimg{position:relative;max-height:78%;max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.7))}
+.gc .own{position:relative;margin-top:6px;font:700 15px Oswald,sans-serif;color:#f3dca0;background:rgba(0,0,0,.45);padding:3px 14px;border-radius:12px}
+.gr2{padding:12px 14px;overflow:auto;background:linear-gradient(90deg,transparent,rgba(0,0,0,.35))}
+.gname{font:700 22px Oswald,serif;color:#ffd36a;text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px}
+.gdesc{font-size:13px;color:#e5d6b4;margin-bottom:8px}.gs{display:flex;justify-content:space-between;border-bottom:1px solid rgba(201,162,74,.25);padding:4px 0;font-size:14px}.gs b{font-family:Oswald,sans-serif}
+.gcost{margin:10px 0 6px}.gq{background:rgba(0,0,0,.35);border:1px solid #6a5226;border-radius:8px;padding:10px;margin-top:10px}
+.rcats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:10px}
+.rc{width:96px;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.7}.rc.on{opacity:1}.rc img{width:64px;height:64px;filter:drop-shadow(0 3px 6px #000)}.rc.on img{filter:drop-shadow(0 0 10px #ffd36a)}
+.rc b{font:700 12px Oswald,sans-serif;color:#f3dca0;text-transform:uppercase}.rc span{color:#7fdc5a;font:700 12px Oswald,sans-serif}
+.rtree{display:flex;align-items:center;gap:0;padding:6px 16px 18px;overflow-x:auto}
+.rcol{display:flex;flex-direction:column;gap:12px;flex:none}.rline{width:34px;height:3px;background:linear-gradient(90deg,#c9a24a,#ffd36a);flex:none;box-shadow:0 0 6px #c9a24a}
+.rn2{position:relative;width:110px;background:linear-gradient(#3a2c17,#1b140b);border:2px solid #8a6a2a;border-radius:6px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rn2 img{width:54px;height:54px}.rn2 i{position:absolute;top:44px;right:6px;font:700 13px Oswald,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+.rn2.max i{color:#5fe04a}.rn2.busy{border-color:#5a8fd0;box-shadow:0 0 10px #5a8fd0}.rn2.lock{filter:grayscale(1);opacity:.6}
+.rn2 b{font:600 11.5px/1.15 Inter,sans-serif;color:#f3e3bd;text-align:center}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px 16px}
+.hc{position:relative;background:linear-gradient(#5a4520,#2a1d0e);border:2px solid #c9a24a;border-radius:8px;overflow:hidden;padding-bottom:8px}
+.hc img{width:100%;aspect-ratio:1/1.05;object-fit:cover;display:block}.hc.off img{filter:grayscale(.85) brightness(.7)}
+.hc .hs{position:absolute;top:6px;left:0;right:0;text-align:center;color:#ffd36a;text-shadow:0 1px 2px #000;letter-spacing:2px}
+.hc .hi{position:relative}.hc .hl{position:absolute;bottom:6px;left:6px;width:34px;height:34px;border-radius:50%;background:radial-gradient(#7a5ad0,#3a2a70);border:2px solid #cbb8ff;display:grid;place-items:center;font:700 14px Oswald,sans-serif}
+.hc .hn{padding:6px 8px 0}.hc .hn b{display:block;font:700 14px Oswald,serif;color:#f3dca0}.hc .hn span{font-size:11.5px;color:#d9c79a}
+.hc .hd{padding:2px 8px;font-size:11px;color:#bfae86;min-height:28px}.hc .gb{margin:6px 8px 0;width:calc(100% - 16px)}
+.airw{position:relative;height:100%;min-height:320px;background:linear-gradient(#6d8fb0,#c9a77a 70%,#7a5a3a);display:grid;grid-template-columns:120px 1fr 120px;align-items:center;overflow:hidden}
+.airc{display:flex;flex-direction:column;align-items:center;justify-content:center}.airc img{max-width:96%;max-height:62vh;filter:drop-shadow(0 18px 20px rgba(0,0,0,.45))}
+.apow{margin-top:4px;background:rgba(20,14,8,.8);border:1px solid #c9a24a;border-radius:6px;padding:4px 18px;font:700 16px Oswald,sans-serif;color:#f3dca0}
+.airl,.airr{display:flex;flex-direction:column;gap:26px;align-items:center}
+.ac{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center}.acc{width:70px;height:70px;border-radius:50%;background:radial-gradient(#9a3a2a,#4a1a12);border:3px solid #e8c36a;display:grid;place-items:center;font:700 26px Oswald,serif;color:#f3dca0;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.ac b{font:700 15px Oswald,sans-serif;color:#fff;text-shadow:0 1px 3px #000;margin-top:2px}.ac span{font:700 12px Oswald,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+.alv{position:absolute;top:10px;right:14px;display:flex;align-items:center;gap:8px;background:rgba(20,14,8,.85);border:1px solid #c9a24a;border-radius:8px;padding:6px 12px}.alv .sh{background:#b5321e;border:2px solid #ffd36a;border-radius:6px;font:700 22px Oswald,sans-serif;padding:0 8px}.alv b{font:700 18px Oswald,serif;color:#f3dca0}.alv small{color:#d9c79a;font-size:11px;display:block}
+.aup{position:absolute;bottom:10px;right:14px;width:260px;background:rgba(20,14,8,.85);border:1px solid #c9a24a;border-radius:8px;padding:8px}
+.bwrap{max-width:900px;margin:0 auto;padding:10px 14px 20px}
+.bhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(90deg,#1d3a6a,#3a1d3a,#7a1d1d);border-radius:8px;padding:10px 14px;margin-bottom:8px}.bhead div:last-child{text-align:right}.bhead b{display:block;font:700 18px Oswald,serif}.bhead small{color:#f3dca0}.bhead .vs{font:700 26px Oswald,serif;color:#ffd36a;padding:0 14px}
+.bsec{text-align:center;font:700 15px Oswald,serif;color:#f3dca0;padding:8px 0 4px}
+.bn{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;margin:3px 0;padding:6px 12px;border-radius:4px;background:linear-gradient(90deg,#1f3a66 var(--w),#7a2a26 var(--w));font-size:14px}
+.bn span{text-align:center;color:#f3e3bd}.bn b{font-family:Oswald,sans-serif}.bn b:last-child{text-align:right}.bn i{font-style:normal;font-size:11px}.bn i.up{color:#5fe04a}.bn i.dn{color:#ff5a4a}
+@media (orientation:portrait){.g3{grid-template-columns:1fr;height:auto}.gl{flex-direction:row;overflow-x:auto}.gl-it{min-width:150px}.gc{height:260px}.airw{grid-template-columns:90px 1fr 90px}.aup{position:static;width:auto;grid-column:1/-1;margin:8px}}
+</style>
 <script>
 {
 const MAXL=26,CG=24,WG=32,BX=16,BY=16,TW=64,TH=32,KEY='eisenfront_proto_v2';
@@ -563,7 +650,7 @@ const cv=$('#cv'),ctx=cv.getContext('2d');let VW=400,VH=800,DPR=1,mode='city';
 const cam={city:{x:0,y:0,z:1},world:{x:0,y:0,z:1}};
 const P=(gx,gy,z=0)=>({x:(gx-gy)*TW/2,y:(gx+gy)*TH/2-z});
 function resize(){const r=$('#app').getBoundingClientRect();VW=r.width;VH=r.height;DPR=devicePixelRatio||1;cv.width=VW*DPR;cv.height=VH*DPR;clampCam()}
-function initCams(){const c=P(12,12);cam.city={x:c.x,y:c.y-10,z:Math.min(1.6,VW/(9.5*TW))};const b=P(BX+.5,BY+.5);cam.world={x:b.x,y:b.y,z:.8}}
+function initCams(){const c=P(12,12);cam.city={x:c.x,y:c.y-10,z:Math.min(1.6,VW/(9.5*TW),VH/(14*TH))};const b=P(BX+.5,BY+.5);cam.world={x:b.x,y:b.y,z:.8}}
 function clampCam(){const c=cam[mode],G=mode==='city'?CG:WG;c.z=Math.min(2.6,Math.max(mode==='city'?.45:.35,c.z));
  const half=G*TW/2;c.x=Math.max(-half,Math.min(half,c.x));c.y=Math.max(0,Math.min(G*TH,c.y))}
 const toWorld=(sx,sy)=>{const c=cam[mode];return{x:(sx-VW/2)/c.z+c.x,y:(sy-VH/2)/c.z+c.y}};
@@ -642,7 +729,8 @@ const SPR={};
 function sprStage(L){return L>=18?3:L>=9?2:1}
 function sprKey(t,L){return t==='hq'&&L>=22&&window.SPR_DATA&&window.SPR_DATA.hqbig?'hqbig':t+'_'+sprStage(L)}
 function sprImg(t,L){const d=window.SPR_DATA;if(!d)return null;const k=sprKey(t,L);if(!d[k])return null;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
-function drawSpr(p,L){const im=sprImg(p.t,L),s=p.s,c=P(p.x+s/2,p.y+s/2),bt=P(p.x+s,p.y+s),w=s*TW*.98,h=w*im.naturalHeight/im.naturalWidth;
+function drawSpr(p,L){if(p.t==='hq'&&sprDraw('terrace',p.x+p.s/2+1.75,p.y+p.s/2+1.75,4.3,6)){const im=sprImg(p.t,L),c=P(p.x+p.s/2,p.y+p.s/2),w=TW*2.75,h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,c.y+TH*.55-h-30,w,h);ctx.restore();return}
+ const im=sprImg(p.t,L),s=p.s,c=P(p.x+s/2,p.y+s/2),bt=P(p.x+s,p.y+s),w=s*TW*.98,h=w*im.naturalHeight/im.naturalWidth;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,bt.y+3*s-h,w,h);ctx.restore()}
 function drawBuilding(p,n){const L=S.lv[p.id],q=S.bq.find(b=>b.pid===p.id),m=.22,x0=p.x+m,y0=p.y+m,x1=p.x+p.s-m,y1=p.y+p.s-m,xm=(x0+x1)/2,ym=(y0+y1)/2,k=bheight(L);
  if(p.nodraw){const b=P(12.6,18.6,0);badge(b.x,b.y+8,'Mauer '+L,p.id===sel.plot?'#ffd36a':'#e0a83e');if(q)drawQ(P(12,18,70),q,n);return}
@@ -698,9 +786,9 @@ function drawBuilding(p,n){const L=S.lv[p.id],q=S.bq.find(b=>b.pid===p.id),m=.22
 /* ---------- City scene (GoG-Aufbau: HQ in der Mitte, Innenstadt hinter Mauern, Rohstoffe draußen) ---------- */
 const W0=6,W1=18,GX=12,GY=18;
 const inWall=(x,y)=>x>=W0&&x<W1&&y>=W0&&y<W1;
-const isRoad=(x,y)=>(x>=11&&x<=12&&y>=13&&y<22)||(y>=11&&y<=12&&x>=13&&x<CG)||(x>=11&&x<=12&&y>=W0&&y<10)||(y>=11&&y<=12&&x>=W0&&x<10);
+const isRoad=(x,y)=>(x>=11&&x<=12&&y>=13&&y<22)||(y>=11&&y<=12&&x>=13&&x<CG)||(x>=11&&x<=12&&y>=W0&&y<10);
 const isRiver=(x,y)=>y>=22;
-const yard=(x,y)=>x>=7&&x<=9&&y>=13&&y<=16&&!(x>=7&&y>=15);
+const yard=(x,y)=>x>=6&&x<=9&&y>=10&&y<=13;
 const plaza=(x,y)=>x>=9&&x<=14&&y>=9&&y<=14;
 const onPlot=(x,y)=>PLOTS.some(p=>!p.nodraw&&x>=p.x&&x<p.x+p.s&&y>=p.y&&y<p.y+p.s);
 function wallStage(){const L=S.lv.wall;return L>=18?3:L>=9?2:1}
@@ -730,12 +818,10 @@ function drawCity(n){const items=[],push=(z,f)=>items.push({z,f}),ws=wallStage()
   else if(h>.94){push(x+y+1,()=>{const p=P(x+.5,y+.5);ctx.fillStyle='#7d7f78';ctx.beginPath();ctx.moveTo(p.x-10,p.y+2);ctx.lineTo(p.x-3,p.y-10);ctx.lineTo(p.x+8,p.y-4);ctx.lineTo(p.x+11,p.y+3);ctx.fill();ctx.fillStyle='#9a9c94';ctx.beginPath();ctx.moveTo(p.x-3,p.y-10);ctx.lineTo(p.x+8,p.y-4);ctx.lineTo(p.x+1,p.y+1);ctx.fill()})}}
  // Gebäude
  bubbles=[];PLOTS.forEach(p=>push(p.nodraw?GX+GY+.6:p.x+p.y+p.s,()=>drawBuilding(p,n)));
- // Exerzierplatz neben der Kaserne
- const cnt=Math.min(16,Math.max(4,Math.round(S.troops.inf/6)));
- for(let i=0;i<cnt;i++){const r=Math.floor(i/4),c=i%4,u=((n/9000)+r*.04)%1,per=u*4,side=Math.floor(per),f=per-side,a=7.3,b=9.6,ya=13.3,yb=14.8;
-  let x,y;[x,y]=side===0?[a+(b-a)*f,ya]:side===1?[b,ya+(yb-ya)*f]:side===2?[b-(b-a)*f,yb]:[a,yb-(yb-ya)*f];
-  const ox=(c-1.5)*.14;push(x+y+ox,()=>soldier(x+(side%2?ox:0),y+(side%2?0:ox),n,'#56653a',i))}
- if(allTroops().tank>0)push(9.5+16.5,()=>{gbox(9.1,16.2,9.9,16.8,0,6,'#6b6f45');gbox(9.3,16.3,9.7,16.7,6,5,'#5c603b');const g1=P(9.5,16.5,9),g2=P(10.3,16.5,9);ctx.strokeStyle='#3c3f28';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g1.x,g1.y);ctx.lineTo(g2.x,g2.y);ctx.stroke()});
+ // Exerzierplatz: Formationen je nach Truppenzahl (wie bei GoG)
+ {const t=allTroops(),slots=[];const add=(k,n)=>{for(let i=0;i<n;i++)slots.push(k)};
+  add('f_inf',Math.min(5,Math.ceil((t.inf||0)/400)));add('f_fj',Math.min(3,Math.ceil((t.fj||0)/400)));add('f_tank',Math.min(3,Math.ceil((t.tank||0)/300)));add('f_art',Math.min(3,Math.ceil((t.art||0)/300)));
+  slots.slice(0,16).forEach((k,i)=>{const c=i%4,r=Math.floor(i/4),gx=6.55+c*.95,gy=10.6+r*.95;push(gx+gy,()=>{if(!sprDraw(k,gx,gy,.95,6))soldier(gx,gy,n,'#56653a',i)})})}
  // Verkehr
  for(let i=0;i<2;i++){const f=((n/7000)+i*.5)%1,dir=i?1:-1,x=dir>0?13+f*11:24-f*11,y=dir>0?11.55:12.45;push(x+y,()=>truck(x,y,dir))}
  {const f=((n/6000))%1,y=13.5+f*8;push(11.45+y,()=>truck(11.45,y,1,'#6b7a4a'))}
@@ -815,7 +901,7 @@ function closeSheet(){$('#sheetWrap').classList.remove('on');sheetFn=null;sel.pl
 $('#backdrop').onclick=closeSheet;$('#sx').onclick=closeSheet;
 let ptab='stats';
 const PANELS={air:['Flugplatz',renderAir],research:['Forschung',renderResearch],event:['Rebellenjagd',renderEvent],tasks:['Aufgaben',renderTasks],army:['Armee',renderArmy],alliance:['Allianz',renderAlliance],mail:['Berichte',renderMail],shop:['Shop',renderShop],cmd:['Profil',renderCmd]};
-function openPanel(p){panelName=p;$('#pt').textContent=PANELS[p][0];$('#panel').classList.add('on');renderPanel();if(p==='mail'){S.reports.forEach(r=>r.read=true);badges()}}
+function openPanel(p){if(p==='research'||p==='air'){return gogOpen(p)}panelName=p;$('#pt').textContent=PANELS[p][0];$('#panel').classList.add('on');renderPanel();if(p==='mail'){S.reports.forEach(r=>r.read=true);badges()}}
 function renderPanel(){if(!panelName)return;const b=$('#pb'),st=b.scrollTop;b.innerHTML=PANELS[panelName][1]();b.scrollTop=st;live()}
 function closePanel(){$('#panel').classList.remove('on');panelName=null}
 $('#px').onclick=closePanel;document.querySelectorAll('#bar [data-p]').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));$('#goldb').onclick=()=>openPanel('shop');$('#avatar').onclick=()=>{ptab='stats';openPanel('cmd')};
@@ -967,6 +1053,7 @@ function reportDetail(id){const r=S.reports.find(x=>x.id===id);if(!r)return'';co
   <div class="gvs"><div><svg><use href="#i-cmd"/></svg><b>${A.name}</b><span class="pl">−${fmtN(pl(A,atm))}</span><span>X 16 · Y 16</span></div><div class="vs">VS</div>
   <div><svg style="filter:hue-rotate(${(r.ecmd&&r.ecmd[0].hue)||0}deg)"><use href="#i-cmd"/></svg><b>${D.name}</b><span class="pl">−${fmtN(pl(D,dtm))}</span><span>${r.where||''}</span></div></div>
   <div class="gheroes"><div>${(r.heroes||[{n:'Major Brandt',lv:1,hue:0}]).map(hero).join('')}</div><div>${(r.ecmd||[]).map(hero).join('')}</div></div></div>
+ <button class="btn gold" onclick="gogOpen('ben',${r.id})">Bonus-Details</button>
  ${r.air?`<div class="gr"><div class="gt">LUFTUNTERSTÜTZUNG</div><div style="display:flex;gap:12px;align-items:center;padding:10px 12px"><svg width="64" height="44" viewBox="0 0 60 40"><path d="M27 2h6l-1 36h-4zM2 16h56v5H2zM20 33h20v4H20z" fill="#8fb565"/></svg><div><b style="font:700 16px Oswald,sans-serif">Bomber Stufe ${r.air.lv}</b><div class="small muted">${Object.keys(AIRC).map(k=>`${AIRC[k].n} ${r.air.comp[k]}`).join(' · ')}</div></div></div>
   ${row('Bombenabwurf: Gegner getötet','<span class="ok">'+fmtN(r.air.kills)+'</span>','–')}${row('Bomber Angriff','+'+Math.round(r.air.bon.atk*100)+' %','–')}${row('Bomber Verteidigung','+'+Math.round(r.air.bon.def*100)+' %','–')}${row('Bomber Gesundheit','+'+Math.round(r.air.bon.hp*100)+' %','–')}</div>`:''}
  <div class="gr"><div class="gt">TRUPPENÜBERSICHT</div><div class="gsurv"><div>${(tot(A)?sv(A)/tot(A)*100:0).toFixed(2).replace('.',',')} % (${fmtN(sv(A))}/${fmtN(tot(A))})<div class="bar"><i style="width:${tot(A)?sv(A)/tot(A)*100:0}%"></i></div></div>
@@ -1028,6 +1115,7 @@ function renderSide(){const gr=now()>=S.gift,st=!S.bought.includes('starter');
  <button class="ev" onclick="openPanel('shop')"><div class="ball" style="background:radial-gradient(circle,#3f6a8a,#1d3346)">${ic('money','')}</div><span>${gr?'Geschenk':'<span class="cd" data-end="'+S.gift+'"></span>'}</span>${gr?'<i class="dot"></i>':''}</button>
  <button class="ev" onclick="act.loginOpen()"><div class="ball" style="background:radial-gradient(circle,#6a4a8a,#2a1d3a)">${ic('gold','')}</div><span>Login</span>${S.login.last!==today()?'<i class="dot"></i>':''}</button>
  <button class="ev" onclick="openPanel('cmd')"><div class="ball" style="background:radial-gradient(circle,#55663a,#263018)">${ic('power','')}</div><span>Kommandant</span></button>
+${window.ReactNativeWebView?`<button class="ev" onclick="sogPost({t:'openOnline'})"><div class="ball" style="background:radial-gradient(circle,#2e6d8a,#12303d)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><span>Online</span></button>`:''}
  `}
 function renderQuest(){const q=QUESTS.find(x=>!S.qdone.includes(x.id));const el=$('#quest');if(!q){el.style.display='none';return}el.style.display='flex';const ok=q.c();
  el.innerHTML=`<div class="t"><small>EMPFOHLENE AUFGABE</small>${q.t}</div><button class="${ok?'claim':''}">${ok?'Abholen':'Los'}</button>`;el.onclick=()=>ok?act.claim(q.id):act.qgo(q.id)}
@@ -1037,7 +1125,7 @@ function renderRaid(){const el=$('#raid');$('#app').classList.toggle('raiding',!
  el.innerHTML=`${ic('tent')} Rebellen greifen an! <span class="cd" data-end="${S.raid.at}"></span>`;el.onclick=()=>openSheet(raidSheet)}
 function showReward(t,g,sub,bad,silent){$('#rwT').textContent=t;$('#rwS').textContent=sub||'';$('#rwG').innerHTML=g?giveHTML(g):'';$('#rw').classList.toggle('bad',!!bad);$('#rwB').textContent=bad?'Verstanden':'Einsammeln';$('#reward').classList.add('on');if(!bad&&!silent)SFX.win()}
 $('#rwB').onclick=()=>{$('#reward').classList.remove('on');SFX.coin()};
-function refresh(){renderChips();renderSide();renderRaid();renderQuest();renderPanel();renderSheet();badges();top();live()}
+function refresh(){if(gogView)gogRender();{const r=S.reports&&S.reports[0],t=document.getElementById('tickt');if(t)t.textContent=r?r.title:'Willkommen, Kommandant!'}renderChips();renderSide();renderRaid();renderQuest();renderPanel();renderSheet();badges();top();live()}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),2600)}
 function addGive(g){for(const k in g){if(k==='gold')S.gold+=g[k];else if(k==='builder')S.builders=2;else if(k==='hero'){if(!S.heroes[g[k]])S.heroes[g[k]]={lv:1,xp:0}}else if(U[k])S.troops[k]+=g[k];else S.res[k]+=g[k]}}
 function setMode(m){mode=m;$('#wbl').textContent=m==='city'?'WELT':'STADT';closeSheet();closePanel();clampCam()}
@@ -1046,7 +1134,7 @@ function focus(gx,gy,z){const c=cam[mode],p=P(gx,gy);c.x=p.x;c.y=p.y+40;if(z)c.z
 
 /* ---------- Actions ---------- */
 window.act={
- plot(pid){hideHint();if(mode!=='city')setMode('city');closePanel();sel.plot=pid;const p=PLOT[pid];focus(p.x+p.s/2,p.y+p.s/2);openSheet(()=>sheetPlot(pid))},
+ plot(pid){if(!window.gogSkip&&S.lv[pid]&&((pid==='barracks')||(pid==='lab')||(pid==='airfield'&&S.air))){hideHint();if(mode!=='city')setMode('city');closePanel();closeSheet();return gogOpen(pid==='barracks'?'train':pid==='lab'?'research':'air')}window.gogSkip=0;hideHint();if(mode!=='city')setMode('city');closePanel();sel.plot=pid;const p=PLOT[pid];focus(p.x+p.s/2,p.y+p.s/2);openSheet(()=>sheetPlot(pid))},
  idle(){const p=PLOTS.find(p=>!S.bq.find(b=>b.pid===p.id)&&S.lv[p.id]<MAXL&&(p.id==='hq'||S.lv[p.id]<S.lv.hq)&&afford(bcost(p.t,S.lv[p.id]+1)));act.plot(p?p.id:'hq')},
  ent(id){const e=ent(id);if(!e)return;sel.ent=id;UK.forEach(u=>pick[u]=S.troops[u]);openSheet(()=>sheetEnt(id))},
  findRebel(){setMode('world');const r=S.ents.filter(e=>e.k==='rebel'&&!e.busy).sort((a,b)=>a.L-b.L||Math.hypot(a.x-BX,a.y-BY)-Math.hypot(b.x-BX,b.y-BY))[0];if(r){focus(r.x+.5,r.y+.5);act.ent(r.id)}},
@@ -1091,7 +1179,7 @@ window.act={
  scout(id){const e=ent(id);if(!e||e.busy)return;if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);const c={money:Math.round(50*e.L*(1-.1*TL('scoutT')))};if(!afford(c))return toast('Nicht genug Geld');pay(c);const trav=Math.max(1,Math.round(travel(e)*.6))*1000;
   const m={id:S.nid++,kind:'scout',eid:id,troops:{},ph:'go',dep:now(),arr:now()+trav,trav};e.busy=m.id;S.marches.push(m);closeSheet();toast('Späher sind unterwegs');refresh();save()},
  rep(id){openSheet(()=>reportDetail(id));const r=S.reports.find(x=>x.id===id);if(r)r.read=true;badges()},
- ptab(k){ptab=k;renderPanel()},
+ ptab(k){if(k==='heroes'){closePanel();return gogOpen('heroes')}ptab=k;renderPanel()},
  rtab(k){rtab=k;renderPanel()},
  tempo(){S.realTempo=!S.realTempo;toast(S.realTempo?'Echtes Forschungstempo':'Test-Tempo (20× schneller)');renderPanel();save()},
  cmp(id){const e=ent(id);if(!e)return;openSheet(()=>`<h2 style="margin-bottom:10px">Statistik-Vergleich</h2>${compareHTML(id)}`)},
@@ -1136,6 +1224,62 @@ function welcome(){if(!S.welcome){if(S.login.last!==today())openSheet(loginSheet
  <p class="small muted">Alle Zeiten sind für den Test stark verkürzt.</p><button class="btn" onclick="act.loginOpen()">Los geht’s</button>`)}
 
 
+/* ---------- GoG-Bildschirme: Kaserne, Forschung, Kommandanten, Flugplatz, Bonus-Details ---------- */
+let gogView=null,gogArg=null;window.gogSkip=0;window.rcat='eco';
+const SIMG=k=>(window.SPR_DATA&&window.SPR_DATA[k])||'';
+const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX'];
+const ustage=t=>t>=7?3:t>=4?2:1;
+function gogOpen(v,arg){gogView=v;gogArg=arg;document.getElementById('gog').classList.add('on');gogRender()}
+function gogClose(){gogView=null;document.getElementById('gog').classList.remove('on')}
+function gogRender(){if(!gogView)return;const b=document.getElementById('gogb'),st=b.scrollTop,f=GOGV[gogView];document.getElementById('gogt').textContent=f[0];document.getElementById('gogh').innerHTML=f[2]?f[2]():'';b.innerHTML=f[1]();b.scrollTop=st;live()}
+const GOGV={
+ train:['Kaserne',gogTrain,()=>`<button class="gbtn" onclick="gogClose();gogSkip=1;act.plot('barracks')">Gebäude · Stufe ${S.lv.barracks}</button>`],
+ research:['Forschung',gogResearch,()=>`<button class="gbtn" onclick="gogClose();gogSkip=1;act.plot('lab')">Gebäude · Stufe ${S.lv.lab}</button>`],
+ heroes:['Kommandanten',gogHeroes,null],
+ air:['Flugplatz',gogAir,()=>`<button class="gbtn" onclick="gogClose();gogSkip=1;act.plot('airfield')">Gebäude · Stufe ${S.lv.airfield}</button>`],
+ ben:['Bonus-Details',gogBen,null]};
+const beatenBy=u=>UK.find(x=>BEATS[x]===u);
+function gogTrain(){const u=trainSel,T=U[u],t=S.tier[u],lock=S.lv.barracks<T.un,mx=maxTrain();trainN=Math.min(Math.max(1,trainN),Math.max(1,mx));
+ const c=mul(ucost(u),trainN),tt=trainN*T.t*tf()/((1+.05*TL('drill'))*(1+.05*S.lv.barracks)),own=allTroops()[u]||0;
+ const list=UK.map(k=>{const L=S.lv.barracks<U[k].un;return`<button class="gl-it ${k===u?'on':''} ${L?'lock':''}" onclick="act.ts('${k}');gogRender()"><span class="rn">${ROM[S.tier[k]]}</span><b>${U[k].n}</b><img src="${SIMG('u_'+k+'_'+ustage(S.tier[k]))}" alt=""></button>`}).join('');
+ const stat=(l,v)=>`<div class="gs"><span>${l}</span><b>${fmtN(v)}</b></div>`;
+ let right=`<h3 class="gname">${T.n} · T${t}</h3><div class="gdesc">Stark gegen <b>${U[BEATS[u]].n}</b>, schwach gegen <b>${U[beatenBy(u)].n}</b>.</div>
+  ${stat('Angriff',Math.round(T.atk*uMul(u,'A')))}${stat('Verteidigung',Math.round(T.def*uMul(u,'D')))}${stat('Gesundheit',Math.round(T.hp*uMul(u,'H')))}`;
+ if(lock)right+=`<p class="warn">Wird ab Kaserne Stufe ${T.un} freigeschaltet.</p>`;
+ else if(S.tq)right+=`<div class="gq"><div class="lbl">${S.tq.n} ${U[S.tq.u].n} · <span class="cd" data-end="${S.tq.end}"></span></div>${pbar(S.tq)}<div style="margin-top:8px">${spd('t','t',S.tq)}</div></div>`;
+ else right+=`<div class="gcost">${costHTML(c)}</div><div class="sl"><input type="range" min="1" max="${Math.max(1,mx)}" value="${trainN}" oninput="act.tn(this.value);gogRender()"><b>${fmtN(trainN)}</b></div>
+  <div class="small muted">Dauer ${fmtT(tt)}</div><div class="gbtns"><button class="gb blue" ${afford(c)&&mx>0?'':'disabled'} onclick="act.train();gogRender()">AUSBILDEN</button></div>`;
+ if(t<TMAXT&&!lock){const req=TREQ[t+1],pc=pcost(u),pl=S.lv.barracks<req;right+=S.pq&&S.pq.u===u?`<div class="gq"><div class="lbl">Beförderung → T${S.pq.to} · <span class="cd" data-end="${S.pq.end}"></span></div>${pbar(S.pq)}</div>`:
+  `<button class="gb gold" ${pl||S.pq||!afford(pc)?'disabled':''} onclick="act.promo('${u}');gogRender()">${pl?`T${t+1} ab Kaserne ${req}`:`Auf T${t+1} befördern`}</button>`}
+ return`<div class="g3"><div class="gl">${list}</div><div class="gc"><div class="spot"></div><img class="uimg" src="${SIMG('u_'+u+'_'+ustage(t))}" alt=""><div class="own">Bestand: ${fmtN(own)}</div></div><div class="gr2">${right}</div></div>`}
+function gogResearch(){const cats=TCAT.map(c=>{const ks=TK.filter(k=>TECH[k].c===c.id),d=ks.reduce((s,k)=>s+TL(k),0),m=ks.reduce((s,k)=>s+TECH[k].max,0)||1;
+  return`<button class="rc ${window.rcat===c.id?'on':''}" onclick="window.rcat='${c.id}';gogRender()"><img src="${SIMG('r_'+c.id)}" alt=""><b>${c.n}</b><span>${Math.round(d/m*100)} %</span></button>`}).join('');
+ const rows=[...new Set(TK.filter(k=>TECH[k].c===window.rcat).map(k=>TECH[k].r))].sort((a,b)=>a-b);
+ const tree=rows.map((r,i)=>`<div class="rcol">${TK.filter(k=>TECH[k].c===window.rcat&&TECH[k].r===r).map(k=>{const t=TECH[k],L=TL(k),mx=L>=t.max,busy=S.rq&&S.rq.t===k,miss=!mx&&treq(k).length;
+   return`<button class="rn2 ${mx?'max':''} ${busy?'busy':''} ${miss?'lock':''}" onclick="openSheet(()=>techCard('${k}'))"><img src="${SIMG('r_'+window.rcat)}" alt=""><i>${mx?'MAX':L+'/'+t.max}</i><b>${t.n}</b></button>`}).join('')}</div>${i<rows.length-1?'<div class="rline"></div>':''}`).join('');
+ const q=S.rq?`<div class="gq" style="margin:0 12px 8px"><div class="lbl">Läuft: ${TECH[S.rq.t].n} Stufe ${S.rq.L} · <span class="cd" data-end="${S.rq.end}"></span></div>${pbar(S.rq)}<div style="margin-top:8px">${spd('r','r',S.rq)}</div></div>`:'';
+ return`<div class="rcats">${cats}</div>${q}<div class="rtree">${tree}</div>`}
+function gogHeroes(){const card=(img,name,lv,role,d,owned,btn)=>`<div class="hc ${owned?'':'off'}"><div class="hi"><img src="${SIMG(img)}" alt=""><div class="hs">${'★'.repeat(Math.max(1,Math.min(6,Math.ceil(lv/2))))}</div><div class="hl">${lv}</div></div><div class="hn"><b>${name}</b><span>${role}</span></div><div class="hd">${d}</div>${btn||''}</div>`;
+ let h=card('h_lord',S.myName||'Feldmarschall',S.cmd.lv,'Oberbefehlshaber','Deine Kommandantenstufe steigt mit dem Hauptquartier und Siegen.',true);
+ h+=Object.keys(HEROES).map(id=>{const H=HEROES[id],o=S.heroes[id],hqok=!H.hq||S.lv.hq>=H.hq;
+  return card('h_'+id,H.n,o?o.lv:1,H.role,H.d,!!o,o?'':`<button class="gb gold sm2" ${hqok&&S.gold>=H.cost?'':'disabled'} onclick="act.hero('${id}');gogRender()">${hqok?(H.cost?ic('gold')+' '+H.cost:'Gratis'):'Ab HQ '+H.hq}</button>`)}).join('');
+ return`<div class="hgrid">${h}</div>`}
+function gogAir(){const a=S.air;if(!a)return`<div class="gq" style="margin:20px">Baue zuerst den Flugplatz (ab Kaserne Stufe 10).</div>`;
+ const stg=a.lv>=48?3:a.lv>=24?2:1,mx=bmaxNow(),lc=airLvCost(a.lv+1),lp=airLvParts(a.lv+1),canLv=a.lv<mx&&afford(lc)&&a.parts>=lp,ks=Object.keys(AIRC);
+ const comp=k=>`<button class="ac" onclick="openSheet(()=>renderAir())"><div class="acc">${AIRC[k].n.slice(0,1)}</div><b>Lv.${a.comp[k]}</b><span>${AIRC[k].n}</span></button>`;
+ return`<div class="airw"><div class="airl">${comp(ks[0])}${comp(ks[1])}</div><div class="airc"><img src="${SIMG('bomber_'+stg)}" alt=""><div class="apow">${ic('power')} Macht ${fmtN(airPow())}</div></div><div class="airr">${comp(ks[2])}${comp(ks[3])}</div>
+  <div class="alv"><span class="sh">${a.lv}</span><b>Bomber</b><small>max. ${mx}/${BMAX} · Teile ${fmtN(a.parts)}</small></div>
+  <div class="aup">${a.lv<mx?`${costHTML(lc)}<button class="gb gold" ${canLv?'':'disabled'} onclick="act.airUp();gogRender()">AUFWERTEN (${a.parts}/${lp} Teile)</button>`:`<span class="small muted">${a.lv>=BMAX?'Höchste Stufe erreicht':'Flugplatz ausbauen für höhere Stufen'}</span>`}</div></div>`}
+function gogBen(){const r=S.reports.find(x=>x.id===gogArg);if(!r||!r.att)return'';const A=r.att,D=r.def,ab=r.bon||{},db=r.dbon||{},atm=u=>A.tier?Math.pow(1.35,A.tier[u]-1):1,dtm=u=>D.tier?Math.pow(1.35,D.tier[u]-1):D.tierAll?Math.pow(1.35,D.tierAll-1):1;
+ const pc=v=>(v>=0?'+':'')+(Math.round(v*1000)/10).toLocaleString('de-DE')+' %';
+ const row=(l,x,y)=>{const sum=Math.abs(x)+Math.abs(y)||1,w=Math.round(Math.abs(x)/sum*100);return`<div class="bn" style="--w:${w}%"><b>${pc(x)} <i class="${x>=y?'up':'dn'}">${x>=y?'▲':'▼'}</i></b><span>${l}</span><b>${pc(y)}</b></div>`};
+ let h=`<div class="bhead"><div><b>${A.name}</b><small>${r.win?'Sieg':'Niederlage'}</small></div><div class="vs">VS</div><div><b>${D.name}</b><small>${r.win?'Niederlage':'Sieg'}</small></div></div><div class="bsec">Grundboni</div>`;
+ h+=row('Truppenangriff',ab.atk||0,db.atk||0)+row('Truppenverteidigung',ab.def||0,db.def||0)+row('Truppengesundheit',ab.hp||0,db.hp||0);
+ h+=`<div class="bsec">Truppenwerte</div>`+UK.filter(u=>A.troops[u]||D.troops[u]).map(u=>{const ub=r.ub&&r.ub[u],e=dtm(u)-1;return['a','Angriff','atk','d','Verteidigung','def','h','Gesundheit','hp'].reduce((s,_,i,ar)=>i%3?s:s+row(`${U[u].n} ${ar[i+1]}`,ub?ub[ar[i]]:atm(u)-1,(1+e)*(1+(db[ar[i+2]]||0))-1),'')}).join('');
+ if(r.air)h+=`<div class="bsec">Luftunterstützung</div>`+row('Bomber Angriff',r.air.bon.atk,0)+row('Bomber Verteidigung',r.air.bon.def,0)+row('Bomber Gesundheit',r.air.bon.hp,0);
+ if(D.wall)h+=`<div class="bsec">Verteidigung</div>`+row('Mauerbonus',0,D.wall*.05);
+ return`<div class="bwrap">${h}</div>`}
+
 /* ---------- Brücke zur App: Konto, Cloud-Spielstand, echte Spieler ---------- */
 const MYN=()=>(S&&S.myName)||'Major Brandt';
 let sogMe=null,sogLastPush=0;
@@ -1164,7 +1308,7 @@ resize();initCams();
 new ResizeObserver(()=>resize()).observe($('#app'));
 if(!S.hint){const h=$('#hint');if(h)h.remove()}
 tick();refresh();requestAnimationFrame(frame);
-setInterval(tick,250);setInterval(save,3000);sogApplyName();sogPost({t:'ready'});
+setInterval(tick,250);setInterval(save,3000);sogApplyName();sogPost({t:'ready'});{const gx=document.getElementById('gogx');if(gx)gx.onclick=gogClose}{const tk=document.getElementById('ticker');if(tk)tk.onclick=()=>openPanel('mail')}
 welcome();
 }
 </script>
