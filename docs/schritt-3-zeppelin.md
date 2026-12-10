@@ -221,3 +221,46 @@ XP für Kommandant und jeden Marsch-Offizier: 7984
 - Spielstand-Migration vom Bomber.
 - Ausbau-Aufträge mit Beschleunigern.
 - Zeppelin-Bildschirm mit Modulen.
+
+---
+## 7. Schritt 3b – Im Spiel umgesetzt (Stand 10.12.2026)
+Abgenommen und unverändert übernommen: Grundschaden 250 · 1,20^(L−1), Bombenteppich ×1,5 ab Stufe 5, Eiserner-Himmel-Mitflug ×1,0, die 4 Module mit Kosten und Zeiten, die Migration vom Bomber.
+
+**Kämpfe**
+- Fliegt der Zeppelin mit (Häkchen im Marsch-Fenster), bekommt `cSide` den Zeppelin. Er hat Schaden je Runde, den Bombenteppich bzw. die Mitflug-Salve in Runde 0, Durchschlag und die Unterstützung der Panzerhülle.
+- Das gilt für Rebellenlager und Städte. Die Vorhersage im Marsch-Fenster rechnet den Zeppelin mit ein.
+- **Der alte Bomben-Abwurf vor dem Kampf entfällt** (`bombRun` gibt nichts mehr zurück). Der alte pauschale Bomber-Bonus auf Angriff, Verteidigung und Leben entfällt ebenfalls.
+- Forschung, angepasst an den Zeppelin:
+  - Bombentechnik: +5 % Zeppelin-Schaden je Stufe
+  - Flugabwehr-Schutz: DEF, wenn der Zeppelin mitfliegt
+  - Strahltriebwerke: Marschtempo mit Zeppelin, dazu das Triebwerke-Modul
+- **Kampfbericht:** Der Abschnitt „Kriegs-Zeppelin“ zeigt Stufe, Module, den Schaden gesamt, Runde 0, den Anteil am eigenen Schaden und die Panzerhülle. Alte Bomber-Berichte werden weiter angezeigt.
+- Zeppelin-Teile gibt es wie bisher bei Siegen und im Shop.
+
+**Migration** (`migrateAir`, läuft beim Laden alter Spielstände):
+- Bomber-Stufe → ⌈Stufe · 30 / 70⌉.
+- Die Bauteile werden genauso umgerechnet und auf die Module übertragen, höchstens 20 und höchstens die neue Stufe:
+  - Bombenschacht → Bombenschacht
+  - Notfallsysteme → Zielsystem
+  - Panzerrumpf → Panzerhülle
+  - Triebwerke → Triebwerke
+- Die alten Werte bleiben unter `S.air.from` gespeichert.
+- Beispiel: Bomber St. 35 (Bombenschacht 20, Panzerrumpf 10, Notfallsysteme 5) → Zeppelin St. 15 (Bombenschacht 9, Panzerhülle 5, Zielsystem 3).
+
+**Ausbau und Module mit Beschleunigern**
+- Stufe und Module sind Aufträge (`S.zq`). Es läuft immer nur ein Auftrag gleichzeitig, dafür gibt es einen Hangar.
+- Bezahlt wird beim Start. Die Grenzen: Stufe höchstens Flugplatz-Stufe, Module höchstens Zeppelin-Stufe und 20.
+- Am Timer stehen die Knöpfe „Beschleuniger“ und Gold. Es passen Bau- und Universal-Beschleuniger, auch per „Restzeit abschließen“.
+- Der Auftrag erscheint auch als Chip in der Bauleiste.
+
+**Zeppelin-Bildschirm** (Flugplatz)
+- Hangar-Bild mit Stufe (max. = Flugplatz), Status (bereit / im Einsatz), Zeppelin-Teile und „Teile kaufen“.
+- Werte: Grundschaden, Schaden mit Modulen und Forschung, Bombenteppich, Durchschlag, Bomben-Wucht.
+- Ausbau-Box mit Kosten, Teilen und Dauer, bzw. mit dem laufenden Auftrag samt Timer und Beschleunigern.
+- 4 Modul-Karten mit Stufe x/20, Wirkung jetzt → nächste Stufe, Kosten, Teilen, Dauer und „Verbessern“.
+- Synergie-Box für Jussi & Patrick:
+  - Jussis Luftschlag und der Paar-Bonus (nur wenn beide im Marsch sind)
+  - Eiserner Himmel + Zeppelin (ab Paar-Stufe 20)
+  - der Hinweis, dass Patrick den Zeppelin nur über den Paar-Bonus stärkt
+  - Vergleich: Schaden je Runde ohne Offiziere, mit Duo und in Runde 0 mit Duo
+- Auf der Weltkarte und im Marsch-Fenster ist der Zeppelin gezeichnet statt des Flugzeugs.
