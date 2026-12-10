@@ -1,29 +1,89 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { WebView } from 'react-native-webview';
+import { WebView, WebViewMessageEvent } from 'react-native-webview';
+import type { Session } from '@supabase/supabase-js';
 import { PROTOTYPE_HTML } from './game/prototypeHtml';
 import OnlineApp from './OnlineApp';
+import { supabase } from './lib/supabase';
 
 // Steel of Glory
-// "Spiel": das komplette Spiel (Stadt, Truppen, Forschung, Flugplatz, Kampfberichte) in einer WebView.
-//   Fester baseUrl = feste Herkunft, damit der Spielstand (localStorage) erhalten bleibt.
-// "Online": Konto, Server-Stadt, Rangliste und Team-Funktionen (Supabase).
+// "Spiel": das komplette Spiel in einer WebView (fester baseUrl = Spielstand bleibt erhalten).
+// "Online": Konto, Rangliste, Team-Funktionen.
+// Brücke: Spielstand wird mit dem Konto auf dem Server gespeichert, echte Spieler kommen auf die Weltkarte.
 export default function App() {
   const [mode, setMode] = useState<'game' | 'online'>('game');
+  const [session, setSession] = useState<Session | null>(null);
+  const web = useRef<WebView>(null);
+  const ready = useRef(false);
+  const lastSave = useRef(0);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const send = useCallback((msg: object) => {
+    const js = `window.sogRecv && window.sogRecv(${JSON.stringify(msg)}); true;`;
+    web.current?.injectJavaScript(js);
+  }, []);
+
+  const pushPlayers = useCallback(async () => {
+    if (!session || !ready.current) return;
+    const { data, error } = await supabase.rpc('sog_world_players', { p_limit: 60 });
+    if (!error && data) send({ t: 'players', list: data });
+  }, [session, send]);
+
+  // Konto + Spielstand vom Server in das Spiel geben
+  const linkAccount = useCallback(async () => {
+    if (!ready.current) return;
+    if (!session) { send({ t: 'me', online: false }); return; }
+    const { data, error } = await supabase.rpc('sog_proto_load');
+    if (error || !data) { send({ t: 'me', online: false, needsRegister: true }); return; }
+    send({ t: 'cloud', me: { id: session.user.id, name: data.name, badge: data.badge }, state: data.state ?? null });
+    pushPlayers();
+  }, [session, send, pushPlayers]);
+
+  useEffect(() => { linkAccount(); }, [linkAccount]);
+  useEffect(() => {
+    const iv = setInterval(pushPlayers, 60000);
+    return () => clearInterval(iv);
+  }, [pushPlayers]);
+  // Beim Zurückwechseln vom Online-Tab (z. B. nach Login/Registrierung) neu verknüpfen
+  useEffect(() => { if (mode === 'game') linkAccount(); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const onMessage = useCallback(async (ev: WebViewMessageEvent) => {
+    let m: any;
+    try { m = JSON.parse(ev.nativeEvent.data); } catch { return; }
+    if (m.t === 'ready') { ready.current = true; linkAccount(); return; }
+    if (m.t === 'save' && session) {
+      const n = Date.now();
+      if (n - lastSave.current < 15000 && !m.force) return;
+      lastSave.current = n;
+      const { error } = await supabase.rpc('sog_proto_save', { p_state: m.state, p_power: Math.round(m.power || 0) });
+      send({ t: 'saved', ok: !error });
+      return;
+    }
+    if (m.t === 'openOnline') setMode('online');
+  }, [session, linkAccount, send]);
+
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="light-content" />
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <View style={styles.root}>
-          {/* Die WebView bleibt immer geladen, damit der Spielstand beim Wechseln nicht neu startet */}
+          {/* WebView bleibt geladen, damit das Spiel beim Wechseln nicht neu startet */}
           <View style={[styles.root, mode !== 'game' && styles.hidden]}>
             <WebView
+              ref={web}
               originWhitelist={['*']}
               source={{ html: PROTOTYPE_HTML, baseUrl: 'https://game.steelofglory.app/' }}
               style={styles.web}
               javaScriptEnabled
               domStorageEnabled
+              onMessage={onMessage}
+              onLoadStart={() => { ready.current = false; }}
               scrollEnabled={false}
               bounces={false}
               overScrollMode="never"

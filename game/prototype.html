@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;background:#0b0e0f;color:var(--text);font:15px/1.
 button{font:inherit;color:inherit}
 .ic{width:1em;height:1em;vertical-align:-.15em;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tbadge{display:inline-block;font:700 11px/1 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#d4a73a;color:#111;padding:3px 6px;border-radius:4px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -388,7 +389,7 @@ function newState(){const lv={};PLOTS.forEach(p=>lv[p.id]=0);Object.assign(lv,{h
   tech:{},cmd:{lv:1,xp:0},marches:[],reports:[],qdone:[],bought:[],stat:{trained:0,wins:0,gathers:0},ents:[],last:now(),gift:0,nid:1,hint:1,welcome:1};S.stat.defWins=0;S.cmd=S.heroes.brandt;
  PLOTS.forEach(p=>{if(TYPES[p.t].prod&&S.lv[p.id])S.stash[p.id]=rateP(p)*90});
  buildTerrain();for(let i=0;i<10;i++)spawn('city');for(let i=0;i<28;i++)spawn('rebel');for(let i=0;i<30;i++)spawn('field');return S}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sogPush()}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2){s.lv.hosp=0;s.lv.wall=1;s.stash={};s.wounded={inf:0,tank:0,art:0};s.healq=null;s.raid=null;s.nextRaid=0;s.login={day:0,last:''};s.sound=true;s.music=false;s.stat.defWins=0;s.v=3}
  if(s&&s.v===3){s.tier={inf:1,tank:1,art:1};s.pq=null;s.heroes={brandt:s.cmd};s.ev={start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)};s.v=4}
  if(s&&s.v===4){s.troops.fj=s.troops.fj||0;s.tier.fj=s.tier.fj||1;s.wounded.fj=s.wounded.fj||0;s.v=5}
@@ -433,7 +434,7 @@ const ucost=u=>{const o={};for(const r in U[u].cost)o[r]=Math.round(U[u].cost[r]
 const pcost=u=>mul(U[u].cost,60*S.tier[u]),ptime=u=>Math.round(40*S.tier[u]*tf());
 function evPts(n,why){if(n<1)return;n=Math.round(n);S.ev.pts+=n;fx.push({k:'text',scene:mode,x:cam[mode].x,y:cam[mode].y+60,t0:now(),dur:1300,txt:`+${fmtN(n)} Eventpunkte`,col:'#c9a0ff'})}
 const npcPts=(i,t)=>Math.floor((30+hash(i,S.ev.seed,4)*270)*Math.min(t,EV_DUR)/60000*(.9+.2*hash(i,Math.floor(t/60000),5)));
-function evRank(){const t=now()-S.ev.start,list=NAMES.slice(0,12).map((n,i)=>({n,p:npcPts(i,t)}));list.push({n:'Du (Major Brandt)',p:S.ev.pts,me:1});return list.sort((a,b)=>b.p-a.p)}
+function evRank(){const t=now()-S.ev.start,list=NAMES.slice(0,12).map((n,i)=>({n,p:npcPts(i,t)}));list.push({n:'Du ('+MYN()+')',p:S.ev.pts,me:1});return list.sort((a,b)=>b.p-a.p)}
 function evTick(n){if(n<S.ev.start+EV_DUR)return false;const r=evRank(),pos=r.findIndex(x=>x.me)+1,rw=EV_RANK.find(([k])=>pos<=k);
  addReport({kind:'ev',win:pos<=10,title:`Rebellenjagd beendet: Platz ${pos}`});if(rw){addGive(rw[1]);setTimeout(()=>showReward(`Event-Platz ${pos}!`,rw[1],'Die Rebellenjagd ist vorbei. Eine neue Runde hat begonnen.'),400)}else toast(`Rebellenjagd beendet – Platz ${pos}`);
  S.ev={start:n,pts:0,ms:[],seed:Math.floor(Math.random()*1e6)};return true}
@@ -496,7 +497,7 @@ function addAirBon(ab,on){if(!on)return ab;const b=airBon();return{atk:ab.atk+b.
 function bombRun(m,D){if(!m.air||!S.air)return null;const b=airBon(),k={};UK.forEach(u=>{k[u]=Math.floor((D[u]||0)*b.bomb);D[u]=(D[u]||0)-k[u]});return k}
 function stInit(){if(!S.st)S.st={kills:0,lost:0,wounded:0,atkWin:0,atkLoss:0,cityWin:0,cityLoss:0,plunder:0,scouts:0,rebels:S.stat.wins||0,maxPow:0}}
 const ctm=e=>u=>Math.pow(1.35,(e.tier||1)-1);
-function cityUpd(e){const n=now();if(!e.army){const L=e.L,tot=25*L*L,w=UK.map(()=>Math.random()+.4),ws=w.reduce((a,b)=>a+b,0);e.max={};UK.forEach((u,i)=>e.max[u]=Math.round(tot*w[i]/ws));e.army={...e.max};
+function cityUpd(e){if(e.real){e.power=e.rp;return e}const n=now();if(!e.army){const L=e.L,tot=25*L*L,w=UK.map(()=>Math.random()+.4),ws=w.reduce((a,b)=>a+b,0);e.max={};UK.forEach((u,i)=>e.max[u]=Math.round(tot*w[i]/ws));e.army={...e.max};
  e.tier=Math.min(5,1+Math.floor(L/2));e.wall=L;e.rmax=1500*L;e.res={};RES.forEach(r=>e.res[r]=e.rmax);e.ut=n;e.kills=Math.floor(L*L*200*(.5+hash(e.id,7,3)))}
  const mins=(n-e.ut)/60000;if(mins>0){UK.forEach(u=>e.army[u]=Math.min(e.max[u],Math.round(e.army[u]+e.max[u]*.03*mins)));RES.forEach(r=>e.res[r]=Math.min(e.rmax,Math.round(e.res[r]+e.rmax*.02*mins)));e.ut=n}
  e.power=Math.round(UK.reduce((s,u)=>s+e.army[u]*PWU[u]*Math.pow(1.35,e.tier-1),0)+e.L*1500);return e}
@@ -514,7 +515,7 @@ function battle(m,t){const L=t.L,A={...m.troops},D0={...t.army};stInit();const D
  let loot=null,xp=0;if(f.win){loot={};RES.forEach(r=>loot[r]=Math.round(L*L*60*(.6+Math.random()*.8)));loot.gold=L*3;m.loot=loot;S.stat.wins++;S.st.rebels++;S.st.atkWin++;
   S.ents=S.ents.filter(e=>e!==t);spawn('rebel');xp=L*45;cmdXP(xp);evPts(L*150)}else S.st.atkLoss++;
  addReport({kind:'atk',win:f.win,title:f.win?`Sieg gegen Rebellenlager Stufe ${L}`:`Niederlage gegen Rebellenlager Stufe ${L}`,where:`X ${t.x} · Y ${t.y}`,
-  heroes:heroList(),ub:myUB(),ecmd:[{n:'Rebellenführer',lv:L,hue:20}],att:{name:'Major Brandt',troops:A,dead,wounded:wd,tier:{...S.tier}},def:{name:`Rebellenlager Stufe ${L}`,troops:D0,dead:f.dLost,wounded:{},tier:null},air:m.air?airRep(bk):null,sa:f.sa,sd:f.sd,bon:addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),dbon:{atk:0,hp:0},loot,xp});
+  heroes:heroList(),ub:myUB(),ecmd:[{n:'Rebellenführer',lv:L,hue:20}],att:{name:MYN(),troops:A,dead,wounded:wd,tier:{...S.tier}},def:{name:`Rebellenlager Stufe ${L}`,troops:D0,dead:f.dLost,wounded:{},tier:null},air:m.air?airRep(bk):null,sa:f.sa,sd:f.sd,bon:addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),dbon:{atk:0,hp:0},loot,xp});
  battleFx(t.x,t.y,f.win);
  if(f.win)setTimeout(()=>showReward('Sieg!',loot,`Rebellenlager Stufe ${L} besiegt · ${kills} Gegner getötet · +${xp} Kommandanten-Erfahrung.`,false,true),900);
  else toast('Niederlage – Bericht unter „Berichte“')}
@@ -525,7 +526,7 @@ function cityBattle(m,e){cityUpd(e);stInit();const A={...m.troops},D0={...e.army
  if(f.win){const cap=carry(m.troops),avail=RES.reduce((s,r)=>s+e.res[r]*.6,0),k=avail?Math.min(1,cap/avail):0;loot={};RES.forEach(r=>{loot[r]=Math.floor(e.res[r]*.6*k);e.res[r]-=loot[r]});
   m.loot=loot;if(S.air)S.air.parts+=e.L*5;S.st.cityWin++;S.st.atkWin++;S.st.plunder+=RES.reduce((s,r)=>s+loot[r],0);e.burn=now()+180000;xp=e.L*60;cmdXP(xp);evPts(e.L*200+kills)}else{S.st.cityLoss++;S.st.atkLoss++;evPts(kills*.5)}
  addReport({kind:'city',win:f.win,title:f.win?`${e.name} geplündert`:`Angriff auf ${e.name} gescheitert`,where:`X ${e.x} · Y ${e.y}`,
-  heroes:heroList(),ub:myUB(),ecmd:[{n:'General von '+e.name,lv:Math.min(10,Math.ceil(e.L*1.1)),hue:(e.id*67)%360},{n:'Oberst',lv:Math.max(1,e.L-2),hue:(e.id*67+90)%360}],att:{name:'Major Brandt',troops:A,dead,wounded:wd,tier:{...S.tier}},air:m.air?airRep(bk):null,def:{name:`${e.name} (Stufe ${e.L})`,troops:D0,dead:ddead,wounded:dw,tierAll:e.tier,wall:e.wall},sa:f.sa,sd:f.sd,bon:addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),dbon:db,loot,xp});
+  heroes:heroList(),ub:myUB(),ecmd:[{n:'General von '+e.name,lv:Math.min(10,Math.ceil(e.L*1.1)),hue:(e.id*67)%360},{n:'Oberst',lv:Math.max(1,e.L-2),hue:(e.id*67+90)%360}],att:{name:MYN(),troops:A,dead,wounded:wd,tier:{...S.tier}},air:m.air?airRep(bk):null,def:{name:`${e.name} (Stufe ${e.L})`,troops:D0,dead:ddead,wounded:dw,tierAll:e.tier,wall:e.wall},sa:f.sa,sd:f.sd,bon:addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),dbon:db,loot,xp});
  battleFx(e.x,e.y,f.win);
  if(f.win)setTimeout(()=>showReward(`${e.name} geplündert!`,loot,`${fmtN(kills)} Gegner getötet · +${xp} Kommandanten-Erfahrung. Die Beute kommt mit deinen Truppen zurück.`,false,true),900);
  else setTimeout(()=>showReward('Angriff gescheitert',null,`${e.name} war zu stark. Spähe vorher aus und schicke Truppen, die gegen ihre Armee stark sind.`,true),900)}
@@ -755,7 +756,7 @@ function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=
    else if(e.k==='city'){const s=.2;poly([P(x-s,y-s),P(x+1+s,y-s),P(x+1+s,y+1+s),P(x-s,y+1+s)],'#6a8450');gbox(x,y,x+1,y+.12,0,8,'#8c8270');gbox(x,y,x+.12,y+1,0,8,'#8c8270');
     gbox(x+.25,y+.25,x+.8,y+.8,0,14+e.L,'#a89c84');roofX(x+.22,y+.22,x+.83,y+.83,14+e.L,9,['#7a3a2e','#3d5a7a','#55663a'][e.id%3],'#a89c84');gbox(x,y+.88,x+1,y+1,0,8,'#8c8270');gbox(x+.88,y,x+1,y+1,0,8,'#8c8270');
     flag(x+.5,y+.5,24+e.L,16,['#c0392b','#2e6db0','#5f7f3a'][e.id%3],n);if(e.burn>n){for(let i=0;i<3;i++){const fp=P(x+.3+i*.2,y+.5+(i%2)*.2,14);ctx.fillStyle=`rgba(255,${120+Math.sin(n/80+i)*50},30,.9)`;ctx.beginPath();ctx.arc(fp.x,fp.y,4+Math.sin(n/90+i*2)*1.5,0,7);ctx.fill()}smoke(x+.5,y+.5,22,n)}
-    const l=P(x+.5,y+.5,-20);label(l.x,l.y+4,e.name,e.burn>n?'Geplündert':`Lv ${e.L}${e.power?' · '+fmtN(e.power):''}`)}});});
+    const l=P(x+.5,y+.5,-20);label(l.x,l.y+4,e.real?(e.badge?e.name+' ['+e.badge+']':e.name)+' ★':e.name,e.burn>n?'Geplündert':`Lv ${e.L}${e.power?' · '+fmtN(e.power):''}`)}});});
  // marches
  S.marches.forEach(m=>{const e=ent(m.eid);if(!e)return;const a=P(BX+.5,BY+.5),b=P(e.x+.5,e.y+.5);let f,st,en;
   if(m.ph==='go'){st=m.dep;en=m.arr;f=(n-st)/(en-st)}else if(m.ph==='gat'){f=1}else{st=m.ret-m.trav;en=m.ret;f=1-(n-st)/(en-st)}f=Math.min(1,Math.max(0,f));
@@ -870,7 +871,7 @@ function renderResearch(){const done=TK.reduce((s,k)=>s+TL(k),0);let h=`<div cla
  const rows=[...new Set(TK.filter(k=>TECH[k].c===rtab).map(k=>TECH[k].r))];
  return h+rows.map(r=>`<h3>REIHE ${r}</h3>`+TK.filter(k=>TECH[k].c===rtab&&TECH[k].r===r).map(techCard).join('')).join('')}
 function sheetEnt(id){const e=ent(id);if(!e)return'<p class="muted">Dieses Ziel gibt es nicht mehr.</p>';if(e.k==='city')cityUpd(e);const tm=travel(e),coord=`X ${e.x} · Y ${e.y}`;let h;
- if(e.k==='city')return`<div class="sh-head"><div class="big">${ic('fort','')}</div><div><h2>${e.name}</h2><div class="muted">Stadt Stufe ${e.L} · ${coord}</div></div></div>
+ if(e.k==='city')return`<div class="sh-head"><div class="big">${ic('fort','')}</div><div><h2>${e.name}${e.badge?` <span class="tbadge">${e.badge}</span>`:''}</h2><div class="muted">${e.real?'Echter Spieler · Hauptquartier':'Stadt'} Stufe ${e.L} · ${coord}</div></div></div>
   ${cityInfo(e)}${e.busy?`<p class="warn">Dort sind bereits deine Truppen.</p>`:troopPick(e,id)}`;
  if(e.k==='rebel')h=`<div class="sh-head"><div class="big">${ic('tent','')}</div><div><h2>Rebellenlager</h2><div class="muted">Stufe ${e.L} · ${coord} · Marsch ${fmtT(tm)}</div></div></div>
   <div class="box"><div class="lbl">Besatzung</div><div class="cost">${UK.map(u=>`<span>${ub(u)} ${e.army[u]||0}</span>`).join('')}</div><div class="small muted" style="margin-top:6px">Beute bei Sieg: Rohstoffe, ${e.L*3} Gold und Kommandanten-Erfahrung</div></div>`;
@@ -878,7 +879,7 @@ function sheetEnt(id){const e=ent(id);if(!e)return'<p class="muted">Dieses Ziel 
  if(e.busy)return h+`<p class="warn">Dort sind bereits deine Truppen.</p>`;
  if(!UK.some(u=>S.troops[u]>0))return h+`<p class="warn">Keine Truppen in der Stadt.</p><button class="btn sec" onclick="act.plot('barracks')">Zur Kaserne</button>`;
  return h+troopPick(e,id)}
-function npcStats(e){cityUpd(e);const h=k=>hash(e.id,k,11),L=e.L,aw=Math.round(L*L*3*(.5+h(2))),cw=Math.round(aw*.4);
+function npcStats(e){cityUpd(e);if(e.real)return{power:e.rp,maxPow:e.rp,kills:e.kills,lost:0,wounded:0,atkWin:0,atkLoss:0,defWin:0,defLoss:0,cityWin:0,rebels:0,plunder:0,scouts:0,trained:0,troops:usum(e.army),bld:0,cmd:0,hq:e.L,tier:e.tier};const h=k=>hash(e.id,k,11),L=e.L,aw=Math.round(L*L*3*(.5+h(2))),cw=Math.round(aw*.4);
  return{power:e.power,maxPow:Math.round(e.power*(1+h(6)*.3)),kills:e.kills,lost:Math.round(e.kills*(.4+h(1)*.6)),wounded:Math.round(e.kills*(.3+h(7)*.4)),atkWin:aw,atkLoss:Math.round(aw*(.1+h(3)*.4)),
   defWin:Math.round(L*L*(.5+h(8))),defLoss:Math.round(L*L*.6*(.3+h(9))),cityWin:cw,rebels:Math.round(L*L*5*(.5+h(4))),plunder:Math.round(cw*2500*L*(.6+h(10))),scouts:Math.round(L*15*(.5+h(5))),
   trained:Math.round(L*L*150*(.6+h(12))),troops:usum(e.army),bld:Math.min(170,Math.round(L*15+h(13)*10)),cmd:Math.min(10,Math.ceil(L*1.1)),hq:Math.min(10,L+1),tier:e.tier}}
@@ -887,7 +888,7 @@ function myStats(){stInit();const st=S.st;return{power:power(),maxPow:st.maxPow,
 function compareHTML(id){const e=ent(id);if(!e)return'';const a=myStats(),b=npcStats(e),q=(x,y)=>x+y?x/(x+y)*100:50,wr=o=>o.atkWin+o.atkLoss?Math.round(o.atkWin/(o.atkWin+o.atkLoss)*100):0;
  const row=(l,x,y,lowBetter,fmt=fmtN)=>{const mw=lowBetter?x<y:x>y,tw=lowBetter?y<x:y>x;return`<div class="crow"><div class="l">${l}</div><div class="v"><span class="${mw?'win':''}">${fmt(x)}</span><span class="${tw?'win':''}">${fmt(y)}</span></div><div class="cbar"><i style="width:${lowBetter?q(y,x):q(x,y)}%"></i><u></u></div></div>`};
  const pc=v=>v+' %';
- return`<div class="cmp"><div><svg><use href="#i-cmd"/></svg><b>Du</b><span>Major Brandt</span></div><div style="font:700 20px Oswald,sans-serif;color:var(--accent)">VS</div><div><svg style="filter:hue-rotate(${(e.id*67)%360}deg)"><use href="#i-cmd"/></svg><b>${e.name}</b><span>Stadt Stufe ${e.L}</span></div></div>
+ return`<div class="cmp"><div><svg><use href="#i-cmd"/></svg><b>Du</b><span>${MYN()}</span></div><div style="font:700 20px Oswald,sans-serif;color:var(--accent)">VS</div><div><svg style="filter:hue-rotate(${(e.id*67)%360}deg)"><use href="#i-cmd"/></svg><b>${e.name}</b><span>Stadt Stufe ${e.L}</span></div></div>
  <h3>ÜBERSICHT</h3>${row('Macht',a.power,b.power,false,fmtP)}${row('Höchste Macht',a.maxPow,b.maxPow,false,fmtP)}${row('Hauptquartier',a.hq,b.hq)}${row('Kommandantenstufe',a.cmd,b.cmd)}${row('Höchste Truppenstufe',a.tier,b.tier,false,v=>'T'+v)}${row('Truppen gesamt',a.troops,b.troops)}${row('Gebäudestufen gesamt',a.bld,b.bld)}
  <h3>KAMPF</h3>${row('Getötete Feinde',a.kills,b.kills)}${row('Eigene Gefallene',a.lost,b.lost,true)}${row('Verwundete (gerettet)',a.wounded,b.wounded)}${row('Angriffe gewonnen',a.atkWin,b.atkWin)}${row('Angriffe verloren',a.atkLoss,b.atkLoss,true)}${row('Siegquote',wr(a),wr(b),false,pc)}${row('Verteidigungen gewonnen',a.defWin,b.defWin)}${row('Verteidigungen verloren',a.defLoss,b.defLoss,true)}
  <h3>PLÜNDERN & AUFKLÄRUNG</h3>${row('Städte geplündert',a.cityWin,b.cityWin)}${row('Rohstoffe geplündert',a.plunder,b.plunder)}${row('Rebellenlager besiegt',a.rebels,b.rebels)}${row('Spähberichte',a.scouts,b.scouts)}${row('Truppen ausgebildet',a.trained,b.trained)}
@@ -969,13 +970,13 @@ function renderEvent(){const r=evRank(),pos=r.findIndex(x=>x.me)+1,shown=r.slice
  <div class="box small"><div class="lbl">So gibt es Punkte</div><div class="kv"><span>Rebellenlager besiegen</span><b>150 × Stufe</b></div><div class="kv"><span>Stadt verteidigen</span><b>300</b></div><div class="kv"><span>Gebäude ausbauen</span><b>40 × Stufe</b></div><div class="kv"><span>Truppen ausbilden</span><b>2 × Stufe je Einheit</b></div><div class="kv"><span>Rohstoffe sammeln</span><b>1 je 10</b></div></div>
  <p class="small muted">Die anderen Namen sind Beispiel-Gegner. Mit dem Server treten hier echte Spieler gegeneinander an.</p>`}
 function renderCmd(){stInit();const st=S.st,tabs=`<div class="tabs">${[['stats','Statistik'],['rank','Rangliste'],['heroes','Kommandanten']].map(([k,n])=>`<button class="${ptab===k?'on':''}" onclick="act.ptab('${k}')">${n}</button>`).join('')}</div>`;
- if(ptab==='stats'){const ab=st.atkWin+st.atkLoss;return tabs+`<div class="cmdcard"><svg><use href="#i-cmd"/></svg><div><h2>Major Brandt</h2><div class="muted">Kommandant Stufe ${S.cmd.lv} · Stadt Stufe ${S.lv.hq}</div><div class="pw" style="display:inline-flex;margin-top:6px"><svg class="ic"><use href="#i-power"/></svg>${fmtN(power())}</div></div></div>
+ if(ptab==='stats'){const ab=st.atkWin+st.atkLoss;return tabs+`<div class="cmdcard"><svg><use href="#i-cmd"/></svg><div><h2>${MYN()}</h2><div class="muted">Kommandant Stufe ${S.cmd.lv} · Stadt Stufe ${S.lv.hq}</div><div class="pw" style="display:inline-flex;margin-top:6px"><svg class="ic"><use href="#i-power"/></svg>${fmtN(power())}</div></div></div>
   <h3>MACHT-AUFSCHLÜSSELUNG</h3>${(()=>{const p=powerParts();return`<div class="box" style="margin-top:0"><div class="kv"><span>Gebäude</span><b>${fmtP(p.bld)}</b></div><div class="kv"><span>Forschung</span><b>${fmtP(p.tech)}</b></div><div class="kv"><span>Truppen</span><b>${fmtP(p.troops)}</b></div><div class="kv"><span>Kommandanten</span><b>${fmtP(p.heroes)}</b></div><div class="kv"><span>Bomber</span><b>${fmtP(p.air)}</b></div><div class="kv" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span><b>Gesamt</b></span><b>${fmtP(power())}</b></div></div>`})()}
   <h3>TRUPPENWERTE (MIT ALLEN BONI)</h3><div class="box" style="margin-top:0"><table class="rtab" style="margin-top:0"><tr><th>Einheit</th><th>Angriff</th><th>Verteid.</th><th>Gesundh.</th></tr>${UK.map(u=>`<tr><td>${ub(u,1)} ${U[u].n}</td><td>${Math.round(U[u].atk*uMul(u,'A'))}</td><td>${Math.round(U[u].def*uMul(u,'D'))}</td><td>${Math.round(U[u].hp*uMul(u,'H'))}</td></tr>`).join('')}</table><div class="small muted" style="margin-top:6px">Kampfkraft = Angriff × (Gesundheit + 2 × Verteidigung), plus Konterbonus</div></div>
   <h3>KAMPF</h3><div class="stg"><div><b>${fmtN(st.kills)}</b><span>Getötete Feinde</span></div><div><b>${fmtN(st.lost)}</b><span>Eigene Gefallene</span></div><div><b>${fmtN(st.wounded)}</b><span>Verwundete (gerettet)</span></div><div><b>${ab?Math.round(st.atkWin/ab*100):0} %</b><span>Siegquote</span></div>
   <div><b>${st.atkWin}</b><span>Angriffe gewonnen</span></div><div><b>${st.atkLoss}</b><span>Angriffe verloren</span></div><div><b>${st.cityWin}</b><span>Städte geplündert</span></div><div><b>${st.rebels}</b><span>Rebellenlager besiegt</span></div></div>
   <h3>WIRTSCHAFT & AUFKLÄRUNG</h3><div class="stg"><div><b>${fmtN(st.plunder)}</b><span>Rohstoffe geplündert</span></div><div><b>${S.stat.gathers}</b><span>Sammelmärsche</span></div><div><b>${st.scouts}</b><span>Spähberichte</span></div><div><b>${fmtN(st.maxPow)}</b><span>Höchste Macht</span></div><div><b>${fmtN(S.stat.trained)}</b><span>Truppen ausgebildet</span></div><div><b>${PLOTS.reduce((s,p)=>s+S.lv[p.id],0)}</b><span>Gebäudestufen gesamt</span></div></div>`+settingsHTML()}
- if(ptab==='rank'){const cs=S.ents.filter(e=>e.k==='city').map(cityUpd),me={name:'Du (Major Brandt)',power:power(),kills:st.kills,me:1},pr=[...cs,me].sort((a,b)=>b.power-a.power),kr=[...cs,me].sort((a,b)=>b.kills-a.kills);
+ if(ptab==='rank'){const cs=S.ents.filter(e=>e.k==='city').map(cityUpd),me={name:'Du ('+MYN()+')',power:power(),kills:st.kills,me:1},pr=[...cs,me].sort((a,b)=>b.power-a.power),kr=[...cs,me].sort((a,b)=>b.kills-a.kills);
   const list=(arr,key)=>arr.slice(0,10).map((x,i)=>`<div class="rank r${i+1} ${x.me?'me':'tap'}" ${x.me?'':`onclick="act.cmp(${x.id})"`}><b>${i+1}</b><span class="nm">${x.name}</span><span>${fmtN(x[key])}</span></div>`).join('')+(arr.findIndex(x=>x.me)>=10?`<div class="rank me"><b>${arr.findIndex(x=>x.me)+1}</b><span class="nm">${me.name}</span><span>${fmtN(me[key])}</span></div>`:'');
   return tabs+`<h3 style="margin-top:0">MACHT</h3>${list(pr,'power')}<h3>GETÖTETE FEINDE</h3>${list(kr,'kills')}<p class="small muted">Tippe auf einen Namen, um seine Statistiken mit deinen zu vergleichen. Die anderen Städte sind Beispiel-Gegner.</p>`}
  return tabs+`<h3 style="margin-top:0">KOMMANDANTEN</h3><p class="small muted" style="margin-top:0">Alle freigeschalteten Kommandanten wirken gleichzeitig und sammeln bei jedem Sieg Erfahrung.</p>`+Object.keys(HEROES).map(id=>{const H=HEROES[id],h=S.heroes[id],need=h?100*h.lv:0,hqok=!H.hq||S.lv.hq>=H.hq;
@@ -1110,12 +1111,36 @@ function welcome(){if(!S.welcome){if(S.login.last!==today())openSheet(loginSheet
  <div class="box small"><div class="kv"><span>1. Gebäude antippen und ausbauen</span></div><div class="kv"><span>2. In der Kaserne Truppen ausbilden</span></div><div class="kv"><span>3. Unten links auf „Welt“ – Rebellen angreifen, Rohstoffe sammeln</span></div><div class="kv"><span>4. Weiße Blasen über Gebäuden antippen = Rohstoffe einsammeln</span></div><div class="kv"><span>5. Andere Städte ausspähen, angreifen und plündern – alles mit Kampfberichten und Statistik</span></div></div>
  <p class="small muted">Alle Zeiten sind für den Test stark verkürzt.</p><button class="btn" onclick="act.loginOpen()">Los geht’s</button>`)}
 
+
+/* ---------- Brücke zur App: Konto, Cloud-Spielstand, echte Spieler ---------- */
+const MYN=()=>(S&&S.myName)||'Major Brandt';
+let sogMe=null,sogLastPush=0;
+function sogPost(o){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(o))}catch(e){}}
+function sogPush(force){if(!sogMe||!S||S.owner!==sogMe.id)return;const n=Date.now();if(!force&&n-sogLastPush<15000)return;sogLastPush=n;
+ const st={...S,ents:S.ents.filter(e=>!e.real)};sogPost({t:'save',state:st,power:power(),force:!!force})}
+function sogApplyName(){const el=document.getElementById('cname');if(el)el.textContent=MYN()}
+function sogPlayers(list){if(!S)return;const seen={};S.realPos=S.realPos||{};
+ list.forEach(p=>{seen[p.id]=1;let e=S.ents.find(x=>x.real&&x.pid===p.id);
+  if(!e){let pos=S.realPos[p.id];if(!pos||S.ents.some(x=>x.x===pos.x&&x.y===pos.y)){const f=freeTile(14);if(!f)return;pos={x:f.x,y:f.y};S.realPos[p.id]=pos}
+   e={id:S.nid++,x:pos.x,y:pos.y,k:'city',real:1,pid:p.id,busy:0};S.ents.push(e)}
+  const pb=p.pub||{},tr=pb.troops||{},ti=pb.tier||{};
+  e.name=p.name;e.badge=p.badge||'';e.rp=Number(p.power)||0;e.L=Math.max(1,Math.min(MAXL,pb.hq||1));e.wall=pb.wall||1;e.kills=Number(pb.kills)||0;
+  e.tier=Math.max(1,...UK.map(u=>ti[u]||1));if(!e.busy){e.army={};UK.forEach(u=>e.army[u]=Math.max(0,Math.floor(tr[u]||0)))}e.max={...e.army};
+  e.rmax=1500*e.L;if(!e.res){e.res={};RES.forEach(r=>e.res[r]=e.rmax)}e.ut=now()});
+ S.ents=S.ents.filter(e=>!e.real||seen[e.pid]||e.busy)}
+window.sogRecv=function(m){try{
+ if(m.t==='me'){sogMe=null;if(!m.online&&!window._sogHint){window._sogHint=1;setTimeout(()=>toast(m.needsRegister?'Wähle im Tab „Online“ deinen Namen, um online zu spielen':'Melde dich im Tab „Online“ an, um online zu spielen'),2500)}return}
+ if(m.t==='cloud'){const me=m.me;sogMe=me;const cs=m.state;
+  if(cs&&cs.lv&&(S.owner!==me.id||(cs.sv||0)>(S.sv||0)+5000)){cs.owner=me.id;cs.myName=me.name;try{localStorage.setItem(KEY,JSON.stringify(cs))}catch(e){}location.reload();return}
+  S.owner=me.id;S.myName=me.name;sogApplyName();save();sogPush(true);if(!window._sogOk){window._sogOk=1;toast('Online verbunden: '+me.name)}return}
+ if(m.t==='players'){sogPlayers(m.list||[]);return}
+}catch(e){console.log(e)}};
 S=load();if(S)buildTerrain();else newState();if(S.lv.airfield==null)S.lv.airfield=0;if(S.tech&&('eco' in S.tech||'atk' in S.tech||'log' in S.tech)){const o=S.tech;S.tech={indust:o.eco||0,ballist:o.atk||0,logist:o.log||0,drill:o.drill||0};if(S.rq&&!TECH[S.rq.t])S.rq=null}stInit();S.raid=null;if(!S.sound)$('#sndw').style.display='none';
 resize();initCams();
 new ResizeObserver(()=>resize()).observe($('#app'));
 if(!S.hint){const h=$('#hint');if(h)h.remove()}
 tick();refresh();requestAnimationFrame(frame);
-setInterval(tick,250);setInterval(save,3000);
+setInterval(tick,250);setInterval(save,3000);sogApplyName();sogPost({t:'ready'});
 welcome();
 }
 </script>

@@ -4,15 +4,9 @@ import {
   ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable,
   RefreshControl, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, Session } from '@supabase/supabase-js';
+import type { Session } from '@supabase/supabase-js';
 
-// ---------- Server ----------
-const SUPABASE_URL = 'https://fpewxnxrnbyiqhhfugsz.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_Qa248F8lziwL9Y_e0HhVoA_qVaBx_Zh';
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
-});
+import { supabase } from './lib/supabase';
 
 // ---------- Texte & Farben ----------
 const C = { bg: '#14181a', panel: '#1f2629', panel2: '#283236', line: '#3f4b50', text: '#eef1ee', muted: '#a3afac', accent: '#e0a83e', gold: '#ffd36a', good: '#8bc873', bad: '#e5735f' };
