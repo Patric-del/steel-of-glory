@@ -134,10 +134,42 @@ Rechenbeispiel: Duo auf Stufe 40 mit 3 Sternen, Werte für den ganzen Marsch ink
   - das Duo auf Stufe 1
   - 5 Silber-Marken und 1 Gold-Marke
 
-## 8. Zur Prüfung offen
+## 8. Entscheidungen (abgenommen)
 
-1. Soll das Duo **ab Start freigeschaltet** sein? Bisher ja, weil ihr beide das Gesicht des Spiels seid. In GoG müsste man es sich über Gold-Ziehungen und Fragmente erarbeiten.
-2. Soll das Duo **beide Marsch-Plätze** belegen? Bisher ja. Alternative: Es belegt einen Platz, und ein Offizier kommt dazu.
-3. Rekrutierungs-Chancen, Garantie nach 50 Ziehungen und der Preis einer Gold-Marke.
-4. Sternfaktor 0,15 je Stern, also +75 % bei 5 Sternen, sowie die XP-Kurve L^1,6.
-5. Die Marschgröße ist schon als Wert hinterlegt. Im Spiel gibt es aber noch keine Truppen-Obergrenze pro Marsch. Die kommt mit Schritt 1, der Kampfsimulation.
+1. Das Duo ist ab Start freigeschaltet und belegt beide Marsch-Plätze, mit gemeinsamer Stufe, gemeinsamen Sternen und Synergie.
+2. Rekrutierungs-Chancen, Garantie nach 50 Ziehungen, Gold-Marke 300 Gold (Platzhalter), Sternfaktor 0,15 und XP-Kurve L^1,6 bleiben so.
+3. Die Marschgröße wird mit Schritt 1 (Kampfsimulation) angeschlossen.
+
+## 9. Prüfprotokoll
+
+Der Code prüft die Offiziers-Daten beim Start selbst (`offValidate()`):
+- Gibt es die Seltenheit?
+- Stimmt die Zahl der Fähigkeiten?
+- Sind alle Wert-Schlüssel bekannt?
+- Sind die Zahlen positiv?
+
+Aktuell gibt es keine Fehler.
+
+**Werte auf Stufe 1 und auf Max-Stufe mit 5 Sternen:**
+
+| Offizier | Stufe 1 | Max-Stufe, 5 Sterne |
+|---|---|---|
+| Kraus (Grün, Stufe 40) | Bauzeit −2 % | Bauzeit −10,3 % · Baukosten −8,1 % |
+| Weber (Grün, Stufe 40) | Produktion +3 % | Produktion +13,4 % · Traglast +13,4 % |
+| Hahn (Grün, Stufe 40) | Inf.-Angriff +2 % | Inf.-Angriff +9,0 % · Inf.-Verteidigung +9,0 % |
+| Vogel (Grün, Stufe 40) | Marschtempo +3 % | Marschtempo +12,1 % · Traglast +9,0 % |
+| Brandt (Blau, Stufe 50) | Inf.-Angriff +3 % | Inf.-Angriff +15,5 % · Inf.-Leben +15,5 % · Marschgröße +8,6 % |
+| Roth (Blau, Stufe 50) | Pz.-Angriff +3 % | Pz.-Angriff +15,5 % · Pz.-Verteidigung +15,5 % · Marschtempo +8,6 % |
+| Sommer (Blau, Stufe 50) | Forschungszeit −3 % | Forschungszeit −15,5 % · Forschungskosten −10,4 % · Produktion +8,6 % |
+| Kranz (Lila, Stufe 60) | Art.-Angriff +4 % | Art.-Angriff +22,5 % · Art.-Leben +17,6 % · Mauer +22,5 % · Leben alle +9,7 % |
+| Wolff (Lila, Stufe 60) | Pz.-Leben +4 % | Pz.-Leben +22,5 % · Pz.-Angriff +17,6 % · Marschgröße +13,5 % · Mörser-Angriff +15,6 % |
+| Falk (Lila, Stufe 60) | Baukosten −3 % | Baukosten −15,6 % · Ressourcenkosten −15,6 % · Bauzeit −15,6 % · Forschungskosten −9,7 % |
+
+**Test der Obergrenzen:** Für den Test wurden Falks Werte künstlich auf 60 % angehoben. Das Ergebnis wurde sauber begrenzt: Bauzeit auf −35 %, Baukosten auf −25 %.
+Die Obergrenzen gelten in den Basis-Posten und zusätzlich als Sicherheitsnetz auch für Marsch-Werte.
+
+**Bildpfade des Duos:**
+- `assets/commanders/legendary_cmd_1.png` (dazu `imgAlt`: `.jpg`)
+- `assets/commanders/legendary_cmd_2.png` (dazu `imgAlt`: `.jpg`)
+
+Beide Formate liegen im Projekt.

@@ -599,9 +599,9 @@ SOG.officers={
  // Legendäres Duo – ein gemeinsamer Datensatz (gemeinsame Stufe, Sterne, Duo-Fragmente)
  duo:{id:'ironclad_skyward',n:'Ironclad & Skyward',r:'gold',
   members:[
-   {id:'patrick',n:'Patrick „Ironclad“',img:'assets/commanders/legendary_cmd_1.png',spr:'legendary_cmd_1',role:'Panzer · Durchbruch',
+   {id:'patrick',n:'Patrick „Ironclad“',img:'assets/commanders/legendary_cmd_1.png',imgAlt:'assets/commanders/legendary_cmd_1.jpg',spr:'legendary_cmd_1',role:'Panzer · Durchbruch',
     sk:[{s:'tank_atk',base:5,perLv:.15},{s:'tank_hp',base:4,perLv:.12},{s:'marchSize',base:3,perLv:.10}]},
-   {id:'jussi',n:'Jussi „Skyward“',img:'assets/commanders/legendary_cmd_2.png',spr:'legendary_cmd_2',role:'Artillerie · Zeppelin',
+   {id:'jussi',n:'Jussi „Skyward“',img:'assets/commanders/legendary_cmd_2.png',imgAlt:'assets/commanders/legendary_cmd_2.jpg',spr:'legendary_cmd_2',role:'Artillerie · Zeppelin',
     sk:[{s:'art_atk',base:5,perLv:.15},{s:'zepDmg',base:6,perLv:.20},{s:'art_def',base:4,perLv:.12}]}],
   // Synergie (immer aktiv, weil das Duo nur gemeinsam marschiert): Wert = base + perStar·Sterne
   synergy:[{s:'tank_atk',base:3,perStar:2},{s:'art_atk',base:3,perStar:2},{s:'marchSize',base:2,perStar:2},{s:'zepDmg',base:5,perStar:3}],
@@ -610,9 +610,16 @@ SOG.officers={
    {lv:20,n:'Eiserner Himmel',type:'aktiv',d:'Erste Kampfrunde: Zeppelin und Artillerie feuern eine Vorab-Salve. Schaden = (8 % + 1 % je Stern) des gesamten Artillerie-Angriffs.',base:8,perStar:1},
    {lv:40,n:'Unzertrennlich', type:'passiv',d:'Wenn Panzer UND Artillerie im Marsch sind: Leben aller Truppen + (5 % + 1 % je Stern).',base:5,perStar:1}],
   basePost:{s:'buildTime',base:4,perLv:.08},  // falls das Duo einen Basis-Posten besetzt
-  startOwned:true,startLv:1,startStars:0}     // OFFEN: Duo ab Start freigeschaltet?
+  startOwned:true,startLv:1,startStars:0}     // entschieden: Duo ab Start freigeschaltet, belegt beide Marsch-Plätze
 };
 const OFF=SOG.officers;
+/* Selbstprüfung der Offiziers-Daten (läuft beim Start, Fehler landen in der Konsole) */
+const OFF_STATS=['buildTime','buildCost','researchTime','researchCost','resProd','resCost','load','marchSpeed','marchSize','all_hp','zepDmg','wallDef',...['inf','tank','art','siege'].flatMap(u=>[u+'_atk',u+'_def',u+'_hp'])];
+function offValidate(){const err=[];Object.entries(OFF.list).forEach(([id,o])=>{if(!OFF.rarity[o.r])err.push(id+': Seltenheit');if(!o.sk.length||o.sk.length>OFF.skillUnlock.length)err.push(id+': Anzahl Fähigkeiten');
+  o.sk.forEach(k=>{if(!OFF_STATS.includes(k.s))err.push(id+': unbekannter Wert '+k.s);if(!(k.base>0&&k.perLv>=0))err.push(id+': Zahl '+k.s)})});
+ OFF.duo.members.forEach(m=>m.sk.forEach(k=>{if(!OFF_STATS.includes(k.s))err.push(m.id+': unbekannter Wert '+k.s)}));OFF.duo.synergy.forEach(k=>{if(!OFF_STATS.includes(k.s))err.push('Synergie: '+k.s)});
+ Object.keys(OFF.caps).forEach(k=>{if(!OFF_STATS.includes(k))err.push('Obergrenze: '+k)});if(err.length)console.warn('Offiziers-Daten:',err);return err}
+offValidate();
 const offXpNext=(L,r)=>Math.round(OFF.xpBase*Math.pow(L,OFF.xpExp)*OFF.rarity[r].xpMul);
 const offSkVal=(sk,L,S)=>(sk.base+sk.perLv*(L-1))*(1+OFF.starMul*S);
 /* aktive Fähigkeiten eines Offiziers (nach Stufe freigeschaltet) → {stat: Prozent} */
@@ -623,7 +630,7 @@ function duoStats(){const d=S.off&&S.off.duo;if(!d||!d.owned)return{};const D=OF
  D.synergy.forEach(sy=>out[sy.s]=(out[sy.s]||0)+sy.base+sy.perStar*d.stars);return out}
 /* Summe für einen Marsch: list = Offiziers-IDs oder ['duo'] (max. 2 Plätze, Duo belegt beide) */
 function marchOffBonus(list){const out={};(list||[]).slice(0,OFF.marchSlots).forEach(id=>{const st=id==='duo'?duoStats():offStats(id);Object.entries(st).forEach(([k,v])=>out[k]=(out[k]||0)+v)});
- Object.keys(out).forEach(k=>out[k]=out[k]/100);return out}
+ Object.keys(out).forEach(k=>{out[k]=out[k]/100;if(OFF.caps[k]!=null)out[k]=Math.min(out[k],OFF.caps[k])});return out}
 /* Basis-Boni aus den Posten (passiv), mit Obergrenzen */
 function baseOffBonus(){const out={};if(!S.off)return out;Object.entries(S.off.posts).forEach(([p,id])=>{if(!id)return;
   if(id==='duo'){const d=S.off.duo,b=OFF.duo.basePost;out[b.s]=(out[b.s]||0)+offSkVal(b,d.lv,d.stars);return}
