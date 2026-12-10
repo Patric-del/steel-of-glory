@@ -164,3 +164,60 @@ Formel: (150 + 100·(HQ−1) + VIP flach) · (1 + Offiziere %)
 - VIP-Bildschirm mit Stufe, Fortschritt und Boni.
 - Beschleuniger-Auswahl an jedem Timer: einzeln einsetzen oder „Restzeit abschließen“.
 - Beschleuniger und VIP-Punkte als Belohnungen.
+
+---
+## 7. Schritt 2b – Oberfläche und Belohnungen (Stand 10.12.2026)
+Abgenommen und unverändert übernommen: VIP dauerhaft (`permanent:true`), Punkte-Schwellen und Login-Kurve, die Boni-Werte mit den Grenzen 50 % Tempo und 60 % Produktion sowie der Startvorrat.
+
+**VIP-Bildschirm** (Seitenleiste „VIP“, die Kugel zeigt die aktuelle Stufe)
+- Tab „VIP-Stufe“:
+  - Schild mit der Stufe und ein Fortschrittsbalken („Noch x bis VIP y“).
+  - Login-Serie mit den heute bzw. morgen fälligen Punkten und dem Knopf zum Login-Bonus.
+  - VIP-Punkte-Gegenstände einsetzen. Ein Aufstieg wird mit einem Belohnungsfenster gefeiert.
+  - Stufenwähler 1–12 mit einer Tabelle „Jetzt (VIP x)“ gegen die gewählte Stufe. Verbesserungen sind grün markiert.
+- Tab „Beschleuniger-Lager“: alle Beschleuniger mit Anzahl sowie die VIP-Punkte-Gegenstände.
+- Gibt es unbenutzte VIP-Punkte-Gegenstände, zeigt die Seitenleiste einen roten Punkt.
+
+**Beschleuniger an Timern**
+- Jeder laufende Timer hat jetzt zwei Knöpfe:
+  - „Beschleuniger (n)“: n ist die Zahl der passenden Stück.
+  - Der bisherige Gold-Knopf.
+- Das gilt für Bau, Forschung, Ausbildung, Tier-Beförderung und Heilung.
+- Das Beschleuniger-Fenster läuft live mit, die Restzeit zählt sekündlich herunter.
+  - **Restzeit abschließen (ohne Überschuss):** zeigt den Plan mit Symbolen, die gedeckte Zeit, die VIP-Freizeit, den Gold-Rest und zum Vergleich die Kosten „nur mit Gold“.
+  - **Gratis beenden:** erscheint beim Bau, wenn die Restzeit unter der VIP-Freizeit liegt.
+  - **Einzeln einsetzen:** pro passendem Beschleuniger die Knöpfe „1×“ und „n×“ (höchstens so viele, wie gebraucht werden). Ist ein Stück größer als die Restzeit, wird das markiert.
+- Ist der Auftrag fertig, schließt sich das Fenster und das Ergebnis wird sofort verbucht.
+
+**Belohnungen**
+- Das Belohnungssystem (`addGive` und `giveHTML`) kennt jetzt:
+  - Beschleuniger (`univ_5m`, `research_15m` …)
+  - VIP-Punkte-Gegenstände (`vp100` … `vp5000`)
+  - direkte VIP-Punkte (`vp`)
+- Login 7 Tage:
+
+  | Tag | zusätzlich |
+  |---|---|
+  | 1 | 2 × Universal 5 Min. |
+  | 2 | Bau 15 Min. |
+  | 3 | Forschung 15 Min. |
+  | 4 | Ausbildung 15 Min. |
+  | 5 | Lazarett 15 Min. + 100 VIP-Punkte |
+  | 6 | Universal 60 Min. |
+  | 7 | Universal 3 Std. + 500 VIP-Punkte |
+
+  Dazu kommen jeden Tag die täglichen VIP-Punkte aus der Serie.
+- Event-Meilensteine:
+
+  | Meilenstein | zusätzlich |
+  |---|---|
+  | 1.000 Punkte | 2 × Universal 15 Min. |
+  | 3.000 Punkte | 500 VIP-Punkte |
+  | 6.000 Punkte | 2 × Universal 60 Min. |
+  | 10.000 Punkte | Universal 8 Std. + 1.000 VIP-Punkte |
+
+- **Sieg gegen ein Rebellenlager**, zusätzlich zur Beute:
+  - 60 %: (1 + ⌊Stufe/2⌋) × Universal 1 Min.
+  - 30 %: ein zweckgebundener 5-Min.-Beschleuniger
+  - (15 % + 3 % · Stufe): 100 VIP-Punkte
+  - Die Funde stehen im Sieg-Fenster und im Kampfbericht unter „Beute“.
