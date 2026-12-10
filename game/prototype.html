@@ -1233,7 +1233,7 @@ SOG.combat={
  // XP = besiegte Kampfkraft · perPow (Sieg) bzw. · perPow · lossShare (Niederlage); gleich für Kommandant und jeden Marsch-Offizier
  xp:{perPow:0.02,lossShare:0.3},
  // Zeppelin (Modul 3): Schaden je Runde = baseDmg · (1 + Zeppelin-Schaden-%), wirkt wie Artillerie-Feuer
- zep:{baseDmg:0},
+ zep:{baseDmg:0},                 // ersetzt durch SOG.zeppelin (Schritt 3): Runden-Schaden = zepBase(L) · (1 + Zeppelin-Schaden-%)
  // Vorschlag Rebellenlager (für Modul 8): Größe(L) = perL · L (wächst wie die Marschgröße), Tier = ceil(L/3), feste Mischung
  npcRebel:{perL:110,mix:{inf:.40,tank:.25,art:.25,siege:.10}}
 };
@@ -1261,12 +1261,15 @@ function cSide(o){const parts=[],flags=[],off=normOff(o.off||[]).slice(0,OFF.mar
   if(pl>=D.skills[1].lv&&(tr.tank||0)>0&&(tr.art||0)>0){const v=duoSkillVal(D.skills[1])/100;parts.push({n:'Unzertrennlich',v:{all_hp:v}})}
   else flags.push(`Unzertrennlich inaktiv (Paar-Stufe ${pl} < ${D.skills[1].lv}${(tr.tank&&tr.art)?'':' oder nicht Panzer + Artillerie'})`)}
  if(o.wall){parts.push({n:`Mauer Stufe ${o.wall.lv}`,v:{all_atk:o.wall.v,all_def:o.wall.v,all_hp:o.wall.v}})}
- const ob=parts.find(p=>p.n.startsWith('Offiziere'));if(CB.zep.baseDmg&&o.zeppelin)zep=CB.zep.baseDmg*(1+((ob&&ob.v.zepDmg)||0));
- return{name:o.name,troops:{...tr},tier:o.tier||1,bon:cBonus(parts),parts,flags,salvo,zep,off,ctx:o.ctx||'attack',hospFree:o.hospFree??Infinity}}
+ const ob=parts.find(p=>p.n.startsWith('Offiziere'));let zs=null,zsalvo=0;
+ if(o.zeppelin){zs=zepStats(o.zeppelin,(ob&&ob.v.zepDmg)||0);zep=zs.dmg;parts.push({n:`Kriegs-Zeppelin Stufe ${zs.L}`,v:{...zs.sup,zepDmg:zs.modPct}});
+  if(zs.salvo){zsalvo+=zs.salvo;flags.push(`Bombenteppich: Zeppelin-Salve in Runde 0 (${ZEP.salvo.mul.toFixed(1).replace('.',',')} × Runden-Schaden)`)}
+  if(salvo>0){zsalvo+=zs.dmg*ZEP.eiserner.share;flags.push('Eiserner Himmel: Jussis Zeppelin fliegt die Vorab-Salve mit')}}
+ return{name:o.name,troops:{...tr},tier:o.tier||1,bon:cBonus(parts),parts,flags,salvo,zep,zsalvo,zov:zs?{atk:zs.atk,pierce:zs.pierce}:null,zs,off,ctx:o.ctx||'attack',hospFree:o.hospFree??Infinity}}
 /* Schaden einer Gattung auf die lebenden Reihen des Gegners verteilen → Schaden in HP je Zielgattung */
-function cHit(X,u,pool,Y,n,dmg){const st=X.st[u],rows=UK.filter(v=>n.Y[v]>1e-9).sort((a,b)=>SOG.troops[a].row-SOG.troops[b].row);if(!rows.length||pool<=0)return;
+function cHit(X,u,pool,Y,n,dmg,ov){const st=ov||X.st[u],pc=ov?ov.pierce||0:0,rows=UK.filter(v=>n.Y[v]>1e-9).sort((a,b)=>SOG.troops[a].row-SOG.troops[b].row);if(!rows.length||pool<=0)return;
  const w=CB.reach[u].slice(0,rows.length),ws=w.reduce((a,b)=>a+b,0);
- w.forEach((wi,i)=>{const v=rows[i],sv=Y.st[v];dmg[v]=(dmg[v]||0)+pool*(wi/ws)*MULT(u,v)*(st.atk/(st.atk+sv.def))})}
+ w.forEach((wi,i)=>{const v=rows[i],sv=Y.st[v];dmg[v]=(dmg[v]||0)+pool*(wi/ws)*MULT(u,v)*(st.atk/(st.atk+sv.def*(1-pc)))})}
 /* Schaden anwenden, Überschaden fließt nach hinten */
 function cApply(Y,nY,dmg){const kill={};let carry=0;UK.slice().sort((a,b)=>SOG.troops[a].row-SOG.troops[b].row).forEach(v=>{const d=(dmg[v]||0)+carry;carry=0;if(!d)return;
   const hp=Y.st[v].hp,can=nY[v]*hp;if(d>=can){kill[v]=nY[v];carry=d-can;nY[v]=0}else{kill[v]=d/hp;nY[v]-=d/hp}});return kill}
@@ -1275,14 +1278,15 @@ function cApply(Y,nY,dmg){const kill={};let carry=0;UK.slice().sort((a,b)=>SOG.t
 function simBattle(A,D){const S2=[A,D].map(s=>({...s,st:Object.fromEntries(UK.map(u=>[u,cStats(u,cTier(s,u),s.bon)])),n:{...s.troops}}));
  const[a,d]=S2,p0=[cPow(a,a.troops),cPow(d,d.troops)],log=[];
  // Runde 0: Vorab-Salve (Eiserner Himmel) und Zeppelin-Anflug
- if(a.salvo>0||a.zep>0){const dmg={};if(a.salvo>0)cHit(a,'art',a.salvo*(a.n.art||0)*a.st.art.atk,d,{Y:d.n},dmg);if(a.zep>0)cHit(a,'art',a.zep,d,{Y:d.n},dmg);
-  const k=cApply(d,d.n,dmg);log.push({r:0,note:'Vorab-Salve',aDmg:Object.values(dmg).reduce((x,y)=>x+y,0),aKill:k,dDmg:0,dKill:{},left:[{...a.n},{...d.n}]})}
+ const sumD=o=>Object.values(o).reduce((x,y)=>x+y,0);
+ if(a.salvo>0||a.zsalvo>0){const dmg={},dz={};if(a.salvo>0)cHit(a,'art',a.salvo*(a.n.art||0)*a.st.art.atk,d,{Y:d.n},dmg);if(a.zsalvo>0){cHit(a,'art',a.zsalvo,d,{Y:d.n},dz,a.zov);for(const v in dz)dmg[v]=(dmg[v]||0)+dz[v]}
+  const k=cApply(d,d.n,dmg);log.push({r:0,note:'Vorab-Salve',aDmg:sumD(dmg),zDmg:sumD(dz),aKill:k,dDmg:0,dKill:{},left:[{...a.n},{...d.n}]})}
  let win=null,end='';
  for(let r=1;r<=CB.maxRounds;r++){const dA={},dD={};
   UK.forEach(u=>{if(a.n[u]>0)cHit(a,u,a.n[u]*a.st[u].atk*CB.dmgScale,d,{Y:d.n},dA);if(d.n[u]>0)cHit(d,u,d.n[u]*d.st[u].atk*CB.dmgScale,a,{Y:a.n},dD)});
-  if(a.zep>0)cHit(a,'art',a.zep,d,{Y:d.n},dA);
+  const dz={};if(a.zep>0){cHit(a,'art',a.zep,d,{Y:d.n},dz,a.zov);for(const v in dz)dA[v]=(dA[v]||0)+dz[v]}
   const kD=cApply(d,d.n,dA),kA=cApply(a,a.n,dD);
-  log.push({r,aDmg:Object.values(dA).reduce((x,y)=>x+y,0),aKill:kD,dDmg:Object.values(dD).reduce((x,y)=>x+y,0),dKill:kA,left:[{...a.n},{...d.n}]});
+  log.push({r,zDmg:sumD(dz),aDmg:Object.values(dA).reduce((x,y)=>x+y,0),aKill:kD,dDmg:Object.values(dD).reduce((x,y)=>x+y,0),dKill:kA,left:[{...a.n},{...d.n}]});
   const fa=cPow(a,a.n)/p0[0],fd=cPow(d,d.n)/p0[1],ra=fa<=1-CB.routAt,rd=fd<=1-CB.routAt;
   if(rd||ra){win=rd&&ra?(fa>fd?'A':'D'):rd?'A':'D';end=(fd<=1e-6?'Verteidiger vernichtet':fa<=1e-6?'Angreifer vernichtet':(win==='A'?'Verteidiger gibt auf':'Angreifer zieht sich zurück'))+` (Runde ${r})`;break}}
  if(!win){win='D';end=`Runde ${CB.maxRounds} erreicht – Verteidiger hält`}
@@ -1298,10 +1302,41 @@ function cText(res,ttl){const f=x=>x>=100?Math.round(x).toLocaleString('de-DE'):
  const pb=ps=>ps.map(p=>`${p.n}: `+Object.entries(p.v).filter(([k,v])=>v&&/_(atk|def|hp)$|marchSize|zepDmg/.test(k)).map(([k,v])=>`${k} +${(v*100).toFixed(1).replace('.',',')} %`).join(', ')).join(' | ');
  L.push(`Boni Angreifer: ${pb(res.aParts)||'keine'}`);if(res.flags.length)L.push(`Duo: ${res.flags.join(' · ')}`);L.push(`Boni Verteidiger: ${pb(res.dParts)||'keine'}`);
  L.push('','| Runde | Schaden A→D | Gefallen bei D | Schaden D→A | Gefallen bei A | übrig A | übrig D |','|---|---|---|---|---|---|---|');
- res.rounds.forEach(r=>L.push(`| ${r.r===0?'0 (Salve)':r.r} | ${f(r.aDmg)} | ${tr(r.aKill)} | ${f(r.dDmg)} | ${tr(r.dKill)} | ${tr(r.left[0])} | ${tr(r.left[1])} |`));
+ res.rounds.forEach(r=>L.push(`| ${r.r===0?'0 (Salve)':r.r} | ${f(r.aDmg)}${r.zDmg?` (Zeppelin ${f(r.zDmg)})`:''} | ${tr(r.aKill)} | ${f(r.dDmg)} | ${tr(r.dKill)} | ${tr(r.left[0])} | ${tr(r.left[1])} |`));
  L.push('',`**Ergebnis: ${res.win==='A'?'SIEG Angreifer':'SIEG Verteidiger'}** – ${res.end}`);
  [['Angreifer',res.A],['Verteidiger',res.D]].forEach(([n,s])=>L.push(`${n}: verloren ${tr(s.lost)} → verwundet ${tr(s.wounded)}, gefallen ${tr(s.dead)} · Kampfkraft ${f(s.pow0)} → ${f(s.powLeft)}`));
  L.push(`XP für Kommandant und jeden Marsch-Offizier: ${res.xp}`);return L.join('\n')}
+/* =====================================================================
+   KRIEGS-ZEPPELIN (Roadmap-Schritt 3) – Datenmodell, Formeln, Simulation.
+   Ersetzt später den Bomber (S.air). Noch nicht mit battle()/UI verdrahtet.
+   ===================================================================== */
+SOG.zeppelin={
+ maxLv:30,                        // Zeppelin-Stufe ≤ Flugplatz-Stufe (Flugplatz ab Kaserne 10)
+ base0:250,grow:1.20,             // Grundschaden je Runde: 250 · 1,20^(L−1)  (Ziel: ca. 15–25 % des Marsch-Schadens)
+ atk0:40,atkGrow:1.12,            // Bomben-Wucht für die Panzerungs-Formel: 40 · 1,12^(L−1)  → Schaden · W/(W + DEF_Ziel·(1−Durchschlag))
+ salvo:{unlockLv:5,mul:1.5},      // „Bombenteppich“ in Runde 0 ab Stufe 5: 1,5 × Runden-Schaden
+ eiserner:{share:1.0},            // Duo-Synergie: Ist „Eiserner Himmel“ aktiv, fliegt der Zeppelin mit → + 1,0 × Runden-Schaden in Runde 0
+ // Ausbau: Kosten und Zeit je Stufe L (Zeit in Minuten, im Prototyp wie Forschung beschleunigt)
+ lvCost:L=>({steel:Math.round(3000*Math.pow(1.15,L-1)),fuel:Math.round(3000*Math.pow(1.15,L-1)),ammo:Math.round(1500*Math.pow(1.15,L-1))}),
+ lvParts:L=>10*L,lvMin:L=>Math.round(15*Math.pow(1.22,L-1)),
+ // Module: 4 Plätze, Stufe 0…20 und höchstens Zeppelin-Stufe
+ modMax:20,
+ mods:{
+  bomb:{n:'Bombenschacht', d:'Zeppelin-Schaden',        per:{zepDmg:.03}},          // +3 % je Stufe → max. +60 %
+  aim: {n:'Zielsystem',    d:'Durchschlag (ignoriert DEF)',per:{pierce:.02}},        // 2 % je Stufe → max. 40 %
+  hull:{n:'Panzerhülle',   d:'Unterstützung: DEF & Leben aller Truppen',per:{all_def:.01,all_hp:.01}},
+  eng: {n:'Triebwerke',    d:'Marschtempo & Aufklärung',per:{marchSpeed:.01,scout:.02}}},
+ modCost:m=>({steel:Math.round(1000*Math.pow(1.13,m-1)),fuel:Math.round(800*Math.pow(1.13,m-1))}),modParts:m=>3*m,modMin:m=>Math.round(8*Math.pow(1.18,m-1))
+};
+const ZEP=SOG.zeppelin;
+const zepBase=L=>ZEP.base0*Math.pow(ZEP.grow,L-1),zepAtk=L=>ZEP.atk0*Math.pow(ZEP.atkGrow,L-1);
+/* Werte eines Zeppelins z = {lv, mods:{bomb,aim,hull,eng}}; offPct = Zeppelin-Schaden-% der Marsch-Offiziere (Jussi, Paar-Bonus) */
+function zepStats(z,offPct){const L=Math.max(1,Math.min(ZEP.maxLv,z.lv||1)),m=z.mods||{},lv=k=>Math.min(ZEP.modMax,L,m[k]||0);
+ const modPct=ZEP.mods.bomb.per.zepDmg*lv('bomb'),pct=(offPct||0)+modPct,base=zepBase(L),dmg=base*(1+pct);
+ return{L,base,offPct:offPct||0,modPct,pct,dmg,atk:zepAtk(L),pierce:ZEP.mods.aim.per.pierce*lv('aim'),salvo:L>=ZEP.salvo.unlockLv?dmg*ZEP.salvo.mul:0,
+  sup:{all_def:ZEP.mods.hull.per.all_def*lv('hull'),all_hp:ZEP.mods.hull.per.all_hp*lv('hull')},marchSpeed:ZEP.mods.eng.per.marchSpeed*lv('eng'),scout:ZEP.mods.eng.per.scout*lv('eng')}}
+/* Ausbau-Aufträge (für Beschleuniger: Art 'z' nimmt Bau- und Universal-Beschleuniger) */
+const zepLvTime=L=>Math.max(1,Math.round(ZEP.lvMin(L)*60/tempoDiv()*tf())),zepModTime=m=>Math.max(1,Math.round(ZEP.modMin(m)*60/tempoDiv()*tf()));
 /* =====================================================================
    VIP & BESCHLEUNIGER (Roadmap-Schritt 2) – Datenmodell, Formeln, Verrechnung.
    Noch ohne eigene Bildschirme. Alle Zahlen offen zum Prüfen.
@@ -1334,7 +1369,7 @@ SOG.limits={buildTime:.50,researchTime:.50,trainTime:.50,healTime:.50,resProd:.6
 SOG.speedups={
  dur:{'1m':60,'5m':300,'15m':900,'60m':3600,'3h':10800,'8h':28800},
  types:{univ:'Universal',build:'Bau',research:'Forschung',train:'Ausbildung',heal:'Lazarett'},
- fit:{b:['build','univ'],r:['research','univ'],t:['train','univ'],p:['train','univ'],h:['heal','univ']},  // zweckgebunden zuerst, dann universal
+ fit:{z:['build','univ'],b:['build','univ'],r:['research','univ'],t:['train','univ'],p:['train','univ'],h:['heal','univ']},  // zweckgebunden zuerst, dann universal
  start:{univ_5m:5,univ_60m:1,build_15m:3,research_15m:2,train_15m:2,heal_5m:3}
 };
 const VIP=SOG.vip,SPD=SOG.speedups;
@@ -1352,7 +1387,7 @@ const vipXP=x=>Math.round(x*(1+vipB('xp')));
 const vipCombat=()=>{const a=vipB('all_atk'),d=vipB('all_def');return a||d?[{n:`VIP ${vipLv()}`,v:{all_atk:a,all_def:d}}]:[]};
 /* ---------- Beschleuniger ---------- */
 const spItems=()=>S.items||(S.items={...SPD.start});
-function spQueue(k,key){return k==='b'?S.bq.find(b=>b.pid===key):k==='t'?S.tq:k==='h'?S.healq:k==='p'?S.pq:k==='r'?S.rq:null}
+function spQueue(k,key){return k==='z'?S.zq:k==='b'?S.bq.find(b=>b.pid===key):k==='t'?S.tq:k==='h'?S.healq:k==='p'?S.pq:k==='r'?S.rq:null}
 /* Einen Beschleuniger-Typ einsetzen. Es werden nie mehr Stück verbraucht als die Restzeit braucht. */
 function useSpeed(k,key,item,n=1){const q=spQueue(k,key);if(!q)return{ok:false,why:'Kein laufender Auftrag'};const i=item.indexOf('_'),ty=item.slice(0,i),d=item.slice(i+1);
  if(!SPD.fit[k].includes(ty))return{ok:false,why:'Beschleuniger passt nicht zu diesem Auftrag'};const inv=spItems(),dur=SPD.dur[d],rem=Math.max(0,(q.end-now())/1000);
