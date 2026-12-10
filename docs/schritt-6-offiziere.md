@@ -213,3 +213,14 @@ Die Bauzeit in der Max-Tabelle ist also gewollt. Sie zählt aber nur in der Baul
 - **XP aus Kämpfen:** Offiziere im Marsch bekommen dieselbe XP wie der Kommandant, wenn sie gegen Rebellen siegen.
 - **Startbestand:** 10 Silber-Marken, 2 Gold-Marken, 20 Handbücher I, 3 Handbücher II.
 - **Noch offen:** Die Kampf-Boni der Offiziere werden mit Schritt 1 (Kampfsimulation) verrechnet.
+
+## 12. UI v2 – Spielgefühl statt Tabelle (Stand 10.12.2026)
+- **Kader:** Karten mit Seltenheits-Rahmen aus Metall (Gold und Lila mit Glanz-Animation), Stufe im Sechseck, Rang als Schulterstück, Sterne, Status-Plakette **STAB** (blau) oder **IM EINSATZ** (rot, pulsierend). Gesperrte Offiziere sind grau, mit Fragment-Leiste.
+- **Detail:** großes Porträt, Beförderungs-Box mit nächstem Rang, XP-Leiste, Bücherregal und Fähigkeiten als Symbol-Kacheln mit Flavour-Namen (zum Beispiel Panzerkeil oder Feuerwalze).
+- **Duo:** Banner mit Patrick links, Jussi rechts und Wappen in der Mitte. Darunter der Gespann-Bonus als vier große Werte und die Duo-Fähigkeiten als Karten mit Schlachtfeld-Text. Die Zahl steht nur klein als Wert darunter.
+- **Stab & Einsatz:** zwei getrennte Zonen. Basis-Stab (blau, „wirkt dauerhaft in der Stadt“) und Einsatz (rot, mit den Gruppen „bereit“ und „unterwegs“).
+- **Rekrutierung:** Silber-Büro und Gold-Generalstab mit Medaille und Strahlen. „Goldene Garantie“ zeigt, wie viele Ziehungen es noch bis Legendär sind. Ziehen startet ein Overlay mit verdeckten Karten, die sich nacheinander umdrehen. Der Titel richtet sich nach dem besten Fund.
+- **Beförderung:** Overlay mit Rangabzeichen, Stern-Animation und Bonus-Text.
+- **Marsch:** Box „Offiziere im Einsatz“ mit zwei Plätzen. Das Duo füllt beide Plätze und ist mit ⚡ verbunden. Darunter Bonus-Chips.
+- Platzhalter-Porträt „Bild folgt“ für die 6 Offiziere ohne Bild.
+- Die Werte und Formeln sind gegenüber Schritt 6 unverändert, es wurde nur die Darstellung geändert.

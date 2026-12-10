@@ -561,6 +561,175 @@ input[type=range]{accent-color:#e8b84f}
 .of-mchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.of-mchips button{background:#1e2427;border:1px solid rgba(201,162,74,.35);border-radius:14px;padding:4px 10px;font:500 12px Oswald;color:#e8dfc0}
 .of-mchips button.on{background:var(--brassH);color:#2a1a04}.of-mchips button.gold{border-color:#e8b84f}
 @media (orientation:portrait){.of-det,.of-dgrid,.of-rgrid,.of-pgrid{grid-template-columns:1fr}}
+/* ===== Offiziere v2 ===== */
+.oc-duo .oc-plate b{white-space:normal}
+.oc-green{--rc:#5fbf4a;--rl:#c6ffb0;--rd:#1f5a14}.oc-blue{--rc:#4f8fd6;--rl:#c4e2ff;--rd:#163a6a}.oc-purple{--rc:#b06ae6;--rl:#ecd0ff;--rd:#4a1d6e}.oc-gold{--rc:#e8b84f;--rl:#fff3c4;--rd:#7a5418}
+.oc-tabs{display:flex;gap:4px;padding:10px 14px 0;position:relative;z-index:1}.oc-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#2c3437,#171c1e);border:1px solid rgba(201,162,74,.35);border-bottom:0;border-radius:8px 8px 0 0;color:#cfd4c8;font:400 13px 'Russo One',Oswald;letter-spacing:.06em;text-transform:uppercase;padding:10px 6px;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 100%,0 100%)}
+.oc-tabs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.oc-tabs button.on{background:var(--brassH);color:#2a1a04;transform:translateY(1px)}
+.oc-body{padding:12px 14px 22px;border-top:2px solid #c9a24a;background:radial-gradient(ellipse at 50% 0,rgba(232,184,79,.08),transparent 60%)}
+.oc-kh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:400 14px 'Russo One';letter-spacing:.08em;color:#e8d8a8}
+.oc-legend{display:flex;gap:10px;align-items:center;font:500 11px Oswald;letter-spacing:.06em;color:#bdb79f}.oc-legend i{width:10px;height:10px;transform:rotate(45deg);display:inline-block;margin-right:-4px;border:1px solid #000}.oc-legend .g{background:#e8b84f}.oc-legend .p{background:#b06ae6}.oc-legend .b{background:#4f8fd6}.oc-legend .c{background:#5fbf4a}
+.oc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 12px}
+.oc-card{position:relative;padding:3px;border:0;border-radius:10px;background:linear-gradient(160deg,var(--rl),var(--rc) 30%,var(--rd) 70%,var(--rc));cursor:pointer;text-align:left;box-shadow:0 6px 14px rgba(0,0,0,.6),0 0 0 1px #000;transition:transform .12s}
+.oc-card:active{transform:scale(.97)}
+.oc-card::before,.oc-card::after{content:"";position:absolute;width:14px;height:14px;background:var(--rl);transform:rotate(45deg);z-index:3;box-shadow:0 0 6px var(--rc);border:2px solid var(--rd)}
+.oc-card::before{top:-5px;left:calc(50% - 7px)}.oc-card::after{bottom:-5px;left:calc(50% - 7px)}
+.oc-glow{position:absolute;inset:3px;border-radius:8px;background:radial-gradient(circle at 50% 35%,var(--rc),transparent 65%);opacity:.55}
+.oc-pic{position:relative;border-radius:8px 8px 0 0;overflow:hidden;aspect-ratio:1/1.08;background:#0d1012}
+.oc-pic .of-pic{width:100%;height:100%;object-fit:cover;display:block}
+.oc-duopic{display:flex}.oc-duopic img{width:50%;height:100%;object-fit:cover;object-position:50% 18%}.oc-duopic img+img{clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);margin-left:-6%;width:56%}
+.oc-link{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:var(--brassH);display:grid;place-items:center;font-size:16px;box-shadow:0 0 14px #ffd970;border:2px solid #2a1a04}
+.oc-gold .oc-pic::after,.oc-purple .oc-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-120%);animation:ocshine 4.5s ease-in-out infinite}
+@keyframes ocshine{0%,70%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+.oc-plate{position:relative;z-index:1;padding:7px 8px 9px;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#232a2d,#0f1314);border-top:2px solid var(--rc)}
+.oc-plate b{display:block;font:400 12px 'Russo One',Oswald;letter-spacing:.02em;color:#fff3dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #000}.oc-plate span{display:block;font:500 11px Oswald;letter-spacing:.06em;text-transform:uppercase;color:var(--rl);opacity:.85}
+.oc-hex{position:absolute;top:8px;left:8px;z-index:2;width:34px;height:38px;display:grid;place-items:center;background:var(--brassH);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font:600 20px/1 Teko;color:#2a1a04;padding-top:3px;filter:drop-shadow(0 2px 2px #000)}
+.oc-hex.lg{width:52px;height:58px;font-size:30px}
+.oc-rank{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:32px;filter:drop-shadow(0 2px 2px #000)}.oc-rank.lg{position:static;width:58px;height:66px}
+.oc-stars{display:flex;gap:1px;margin-top:2px}.oc-stars i{font-style:normal;font-size:14px;color:#3a3f42;text-shadow:0 1px 0 #000}.oc-stars i.on{color:#ffd970;text-shadow:0 0 6px rgba(255,200,80,.8),0 1px 0 #000}.oc-stars.lg i{font-size:24px}
+.oc-stars i.new{animation:starpop 1s .5s both}@keyframes starpop{0%{transform:scale(3) rotate(-60deg);opacity:0}60%{transform:scale(.8)}100%{transform:none;opacity:1}}
+.oc-lock .oc-pic .of-pic{filter:grayscale(1) brightness(.4)}.oc-lock{background:linear-gradient(160deg,#5a6064,#2a2f32)!important}.oc-lockic{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);font-size:30px;z-index:2;opacity:.8}
+.oc-frag{position:relative;height:14px;border-radius:7px;background:#07090a;border:1px solid #000;overflow:hidden;margin-top:3px}.oc-frag i{display:block;height:100%;background:linear-gradient(90deg,var(--rd),var(--rc))}.oc-frag em{position:absolute;inset:0;display:grid;place-items:center;font:600 12px/1 Teko;color:#fff;font-style:normal;padding-top:2px}
+.oc-gem{position:absolute;top:8px;right:8px;z-index:2;background:var(--brassH);color:#2a1a04;font:400 11px 'Russo One';padding:3px 7px;border-radius:3px;box-shadow:0 0 10px #ffd970}
+.oc-badge{position:absolute;left:6px;right:6px;bottom:6px;z-index:2;display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 4px;border-radius:3px;font:500 10px Oswald;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.oc-badge svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;flex:none}
+.oc-badge.base{background:linear-gradient(90deg,#1b3d5e,#2d6aa0);color:#d8ecff;border:1px solid #7fb8ec}
+.oc-badge.war{background:linear-gradient(90deg,#6a1a10,#c0391f);color:#ffe2d8;border:1px solid #ff8a6a;animation:warp 1.4s ease-in-out infinite}@keyframes warp{50%{box-shadow:0 0 12px #ff5a30}}
+.oc-badge.ready{background:linear-gradient(90deg,#2a3a16,#4d6a2a);color:#e2ffc4;border:1px solid #9fe07a}
+.oc-back{background:rgba(10,12,12,.85);border:1px solid #c9a24a;color:#f6e3a8;border-radius:4px;font:400 12px 'Russo One';letter-spacing:.08em;padding:5px 12px;margin-bottom:8px}
+.oc-det{display:grid;grid-template-columns:minmax(220px,34%) 1fr;gap:16px}
+.oc-hero{position:relative;padding:4px;border-radius:12px;background:linear-gradient(160deg,var(--rl),var(--rc) 30%,var(--rd) 70%,var(--rc));align-self:start;box-shadow:0 0 24px color-mix(in srgb,var(--rc) 40%,transparent),0 8px 20px #000}
+.oc-hero .of-pic{position:relative;width:100%;aspect-ratio:1/1.1;object-fit:cover;display:block;border-radius:9px}
+.oc-hero .oc-badge{bottom:auto;top:12px;left:70px;right:12px}.oc-nm{position:absolute;left:4px;right:4px;bottom:4px;padding:22px 12px 10px;border-radius:0 0 9px 9px;background:linear-gradient(transparent,rgba(0,0,0,.92) 40%)}
+.oc-nm b{display:block;font:400 20px 'Russo One';letter-spacing:.03em;color:#fff3dc}.oc-nm span{font:500 12px Oswald;letter-spacing:.1em;text-transform:uppercase}
+.oc-side{display:flex;flex-direction:column;gap:10px}
+.oc-promo{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;background:linear-gradient(135deg,rgba(232,184,79,.14),rgba(0,0,0,.4));border:1px solid rgba(232,184,79,.5)}
+.oc-promo.ready{animation:promop 1.6s ease-in-out infinite}@keyframes promop{50%{box-shadow:0 0 18px rgba(255,210,100,.6)}}
+.oc-pr{flex:1}.oc-rk{font:400 18px 'Russo One';letter-spacing:.06em;color:#ffd970;text-transform:uppercase}
+.oc-bar{position:relative;height:20px;border-radius:10px;background:#07090a;border:1px solid #000;overflow:hidden;margin:6px 0;box-shadow:inset 0 2px 4px #000}.oc-bar i{display:block;height:100%;border-radius:10px}
+.oc-bar.xp i{background:linear-gradient(180deg,#8fd0ff,#2d6aa8)}.oc-bar.frag i{background:linear-gradient(180deg,#fff0b0,#d9a03a 60%,#9a6a1e)}
+.oc-bar em{position:absolute;inset:0;display:grid;place-items:center;font:600 15px/1 Teko;font-style:normal;color:#fff;text-shadow:0 1px 1px #000;padding-top:2px;letter-spacing:.04em}
+.oc-btn{display:block;width:100%;border:1px solid #000;border-radius:6px;padding:10px;font:400 14px 'Russo One',Oswald;letter-spacing:.08em;color:#fff;background:linear-gradient(180deg,#5a656c,#2a3236);box-shadow:0 4px 0 #0f1416,inset 0 1px 0 rgba(255,255,255,.25);position:relative;overflow:hidden}
+.oc-btn.gold{background:linear-gradient(180deg,#fff6d0,#f2cf78 35%,#c99536 70%,#8a6020);color:#2a1a04;box-shadow:0 4px 0 #5a3c0e,inset 0 1px 0 rgba(255,255,255,.8)}
+.oc-btn.steel{background:linear-gradient(180deg,#e8eef2,#9aa7ae 40%,#5f6b72 75%,#3a444a);color:#11171a;box-shadow:0 4px 0 #232a2e,inset 0 1px 0 #fff}
+.oc-btn:disabled{filter:grayscale(.8) brightness(.6)}.oc-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #000}
+.oc-btn em{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font:600 16px/1 Teko;font-style:normal}.oc-btn .tk{width:14px;height:14px}
+.oc-btn.gold:not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:btnshine 2.6s ease-in-out infinite}
+.oc-xp{padding:10px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid rgba(111,176,255,.35)}.oc-xph b{font:400 18px 'Russo One';color:#cfe8ff}.oc-xph span{font:600 16px Teko;color:#7f9bb3;margin-left:4px}
+.oc-books{display:flex;gap:8px}.oc-book{flex:1;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;background:linear-gradient(180deg,#2a3236,#151a1c);border:1px solid #3d4a52;color:#e8eef2}
+.oc-book:disabled{opacity:.4}.oc-bk{width:26px;height:32px;border-radius:2px 4px 4px 2px;display:grid;place-items:center;font:400 11px 'Russo One';color:#fff;box-shadow:inset 3px 0 0 rgba(0,0,0,.35),0 2px 3px #000}
+.oc-book.b1 .oc-bk{background:linear-gradient(90deg,#2d6a3a,#4f9a5a)}.oc-book.b2 .oc-bk{background:linear-gradient(90deg,#1f4a86,#3f7ac6)}.oc-book.b3 .oc-bk{background:linear-gradient(90deg,#6a2a8a,#a05ad6)}
+.oc-book span{font:600 15px/1 Teko;color:#9fe0ff}.oc-book em{margin-left:auto;font:500 12px Oswald;font-style:normal;color:#c9c2a6}
+.oc-sec{font:400 13px 'Russo One';letter-spacing:.12em;text-transform:uppercase;color:#e8c36a;display:flex;align-items:center;gap:8px;margin:6px 0 2px}.oc-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(232,184,79,.6),transparent)}
+.oc-sec small{font:500 11px Oswald;letter-spacing:.06em;color:#a9a38a;text-transform:none}.oc-sec.gold{color:#ffd970;font-size:15px}
+.oc-skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.oc-skill{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 6px;border-radius:8px;background:linear-gradient(180deg,rgba(40,48,52,.9),rgba(14,17,18,.9));border:1px solid rgba(201,162,74,.35)}
+.oc-skill.off{opacity:.5;filter:grayscale(.7)}
+.oc-skic{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#4a5a3a,#1a2214);border:2px solid #e8b84f;box-shadow:0 0 10px rgba(232,184,79,.35),inset 0 0 8px #000;margin-bottom:4px}
+.oc-skic svg{width:24px;height:24px;fill:none;stroke:#ffe39a;stroke-width:2;stroke-linejoin:round}.oc-skic em{position:absolute;right:-4px;bottom:-4px;font-size:14px;font-style:normal}
+.oc-skill b{font:400 12px 'Russo One';letter-spacing:.02em;color:#fff3dc}.oc-skill span{font:500 10px Oswald;color:#a9a38a;letter-spacing:.04em;text-transform:uppercase}.oc-skill i{margin-top:3px;font:600 20px/1 Teko;font-style:normal;color:#9fe07a;text-shadow:0 0 6px rgba(140,255,100,.4)}
+.oc-skill.off i{color:#c9b88a;font-size:15px}
+.oc-posts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.oc-ptitle{width:100%;font:500 11px Oswald;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:3px}.oc-ptitle.base{background:rgba(45,106,160,.25);color:#a8d2ff;border-left:3px solid #4f8fd6}.oc-ptitle.war{background:rgba(192,57,31,.2);color:#ffb8a0;border-left:3px solid #c0391f;margin-top:4px}
+.oc-postbtn{flex:1;min-width:110px;display:flex;align-items:center;gap:6px;justify-content:center;padding:8px;border-radius:6px;background:linear-gradient(180deg,#1b3d5e,#10263c);border:1px solid #2d6aa0;color:#d8ecff;font:500 12px Oswald;letter-spacing:.06em;text-transform:uppercase}
+.oc-postbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}.oc-postbtn em{font-style:normal;font-size:10px;opacity:.8}.oc-postbtn.on{background:linear-gradient(180deg,#4f8fd6,#2d6aa0);box-shadow:0 0 10px rgba(111,176,255,.6);color:#fff}.oc-postbtn:disabled{opacity:.4}
+.oc-unlock{padding:12px;border-radius:8px;background:rgba(0,0,0,.4);border:1px solid rgba(232,184,79,.4)}.oc-unlock b{display:block;font:400 16px 'Russo One';color:#ffd970}.oc-unlock span{font-size:12px;color:#c9c2a6}
+/* Duo */
+.oc-banner{position:relative;display:grid;grid-template-columns:1fr 210px 1fr;min-height:250px;border-radius:12px;overflow:hidden;padding:4px;background:linear-gradient(160deg,#fff3c4,#e8b84f 30%,#7a5418 70%,#e8b84f);box-shadow:0 0 30px rgba(232,184,79,.45),0 10px 24px #000}
+.oc-bglow{position:absolute;inset:4px;border-radius:9px;background:radial-gradient(ellipse at 50% 40%,#5a3c10,#120d06 75%)}
+.oc-mem{position:relative;overflow:hidden;border-radius:9px 0 0 9px}.oc-mem.r{border-radius:0 9px 9px 0;order:3}
+.oc-mem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.oc-mem::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.92))}.oc-mem:not(.r)::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent 70%,rgba(18,13,6,.9));}.oc-mem.r::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(270deg,transparent 70%,rgba(18,13,6,.9))}
+.oc-mt{position:absolute;left:12px;right:12px;bottom:58px;z-index:2}.oc-mem.r .oc-mt{text-align:right}
+.oc-mt b{font:400 22px 'Russo One';color:#fff3dc;text-shadow:0 2px 4px #000}.oc-mt em{display:block;font:400 15px 'Russo One';font-style:normal;color:#ffd970;letter-spacing:.06em;text-shadow:0 0 10px rgba(255,200,80,.6)}.oc-mt span{font:500 11px Oswald;letter-spacing:.12em;text-transform:uppercase;color:#e8dfc0}
+.oc-mskills{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;display:flex;gap:5px}.oc-mem.r .oc-mskills{flex-direction:row-reverse}
+.oc-ms{flex:1;display:flex;flex-direction:column;align-items:center;padding:4px 2px;border-radius:6px;background:rgba(0,0,0,.6);border:1px solid rgba(232,184,79,.5);text-align:center}.oc-ms.off{opacity:.45}
+.oc-ms svg{width:18px;height:18px;fill:none;stroke:#ffe39a;stroke-width:2}.oc-ms b{font:500 10px Oswald;color:#fff3dc;letter-spacing:.02em;line-height:1.1}.oc-ms i{font:600 15px/1 Teko;font-style:normal;color:#9fe07a}
+.oc-bmid{position:relative;z-index:2;order:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px;text-align:center}
+.oc-emb{width:46px;height:46px;border-radius:50%;background:var(--brassH);display:grid;place-items:center;font-size:24px;box-shadow:0 0 24px #ffd970;border:3px solid #2a1a04;animation:embp 2s ease-in-out infinite}@keyframes embp{50%{box-shadow:0 0 40px #ffd970}}
+.oc-btitle{font:400 24px/1 'Russo One';letter-spacing:.08em;background:linear-gradient(180deg,#fff7d6,#ffd970 45%,#c9902c 70%,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}.oc-btitle small{font-size:16px}
+.oc-bsub{font:500 11px Oswald;letter-spacing:.14em;text-transform:uppercase;color:#e8dfc0}
+.oc-bmid .oc-hex{position:static}.oc-bmid .oc-badge{position:static;white-space:normal;font-size:9.5px;padding:4px 6px}
+.oc-synrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.oc-syn{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:8px;background:linear-gradient(180deg,rgba(90,60,16,.5),rgba(10,8,4,.6));border:1px solid rgba(232,184,79,.55);text-align:center}
+.oc-syn b{font:600 24px/1 Teko;color:#ffd970;text-shadow:0 0 8px rgba(255,200,80,.6)}.oc-syn span{font:500 11px Oswald;color:#e8dfc0;letter-spacing:.04em;text-transform:uppercase}
+.oc-abils{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oc-abil{display:flex;gap:10px;padding:10px;border-radius:10px;background:linear-gradient(135deg,rgba(90,60,16,.55),rgba(14,11,6,.9));border:2px solid #c9a24a;box-shadow:inset 0 0 20px rgba(0,0,0,.6)}
+.oc-abil.off{filter:grayscale(.75);opacity:.7}.oc-aic{width:74px;height:74px;flex:none;border-radius:10px;background:radial-gradient(circle,#3a2a12,#0d0a05);border:2px solid #e8b84f;padding:6px;box-shadow:0 0 14px rgba(232,184,79,.4)}.oc-aic svg{width:100%;height:100%}
+.oc-atype{display:inline-block;font:500 10px Oswald;letter-spacing:.12em;padding:2px 6px;border-radius:3px}.oc-atype.aktiv{background:#c0391f;color:#fff}.oc-atype.passiv{background:#2d6aa0;color:#fff}
+.oc-at b{display:block;font:400 18px 'Russo One';color:#fff3dc;letter-spacing:.04em;margin:2px 0}.oc-at p{margin:0 0 6px;font:italic 400 12.5px/1.35 Inter,sans-serif;color:#e0d6b8}
+.oc-achip{display:inline-block;background:rgba(0,0,0,.5);border:1px solid #9fe07a;color:#c6ffaa;font:600 15px/1 Teko;padding:4px 8px 2px;border-radius:4px;letter-spacing:.04em}.oc-alock{margin-top:6px;font:500 12px Oswald;color:#ffd970}
+.oc-duoup{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+/* Stab & Einsatz */
+.oc-zones{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.oc-zone{border-radius:10px;padding:10px;position:relative}.oc-zone.base{background:linear-gradient(160deg,rgba(45,106,160,.22),rgba(8,14,22,.85));border:2px solid #2d6aa0}.oc-zone.war{background:linear-gradient(160deg,rgba(192,57,31,.22),rgba(22,10,8,.85));border:2px solid #a8321e}
+.oc-zh{display:flex;align-items:center;gap:8px;font:400 16px 'Russo One';letter-spacing:.1em;margin-bottom:8px}.oc-zh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}.oc-zh small{font:500 11px Oswald;letter-spacing:.04em;opacity:.8;margin-left:auto}
+.oc-zone.base .oc-zh{color:#a8d2ff}.oc-zone.war .oc-zh{color:#ffb8a0}
+.oc-postg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.oc-post{position:relative;text-align:center;padding:8px 6px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid rgba(127,184,236,.4)}.oc-post.lock{opacity:.5}.oc-post.full{border-color:#7fb8ec;box-shadow:0 0 12px rgba(111,176,255,.25)}
+.oc-ph{display:flex;align-items:center;justify-content:center;gap:4px;font:500 12px Oswald;letter-spacing:.08em;text-transform:uppercase;color:#cfe8ff}.oc-ph svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.oc-pslot{width:84px;height:84px;margin:6px auto;border-radius:50%;overflow:hidden;border:3px solid #4f8fd6;background:#0b1520;cursor:pointer;box-shadow:inset 0 0 12px #000,0 0 10px rgba(79,143,214,.4)}
+.oc-pslot .of-pic,.oc-pslot .of-duopic{width:100%;height:100%;object-fit:cover}.oc-plus{width:100%;height:100%;display:grid;place-items:center;font:300 40px Oswald;color:#7fb8ec}
+.oc-pn{font:400 12px 'Russo One';color:#fff3dc;min-height:16px}.oc-pb{display:flex;flex-direction:column;gap:3px;margin-top:5px}.oc-pb span{display:flex;align-items:center;justify-content:center;gap:4px;font:600 15px/1 Teko;color:#6f8597;padding:2px;border-radius:3px;background:rgba(0,0,0,.3)}
+.oc-pb span.on{color:#9fe07a}.oc-pb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.oc-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:1px solid #7fb8ec;background:#10263c;color:#d8ecff;font-size:11px;padding:0}
+.oc-pick{margin-top:10px}.oc-pickg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin:6px 0}
+.oc-pickg button{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;text-align:left;padding:5px;border-radius:6px;background:rgba(0,0,0,.4);border:1px solid rgba(127,184,236,.4);color:inherit}
+.oc-pickg .of-pic,.oc-pickg .of-duopic{width:40px;height:40px;border-radius:50%;object-fit:cover;overflow:hidden;flex:none}.oc-pickg b{font:400 12px 'Russo One';color:#fff3dc;flex:1}.oc-pickg span{width:100%;padding-left:48px;font:500 11px Oswald;color:#9fe07a}
+.oc-sub{font:500 11px Oswald;letter-spacing:.12em;text-transform:uppercase;color:#ffb8a0;margin:6px 0 4px}
+.oc-chips{display:flex;flex-wrap:wrap;gap:6px}.oc-chip{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:22px;background:rgba(0,0,0,.45);border:1px solid}
+.oc-chip.ready{border-color:#9fe07a}.oc-chip.war{border-color:#ff8a6a;animation:warp 1.4s ease-in-out infinite}.oc-chip .of-pic,.oc-chip .of-duopic{width:34px;height:34px;border-radius:50%;object-fit:cover;overflow:hidden}
+.oc-chip b{font:400 12px 'Russo One';color:#fff3dc}.oc-chip em{font:500 10px Oswald;font-style:normal;color:#ffd970}
+/* Rekrutierung */
+.oc-recruit{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}
+.oc-rbox{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px;border-radius:12px;isolation:isolate}
+.oc-rbox.silver{background:linear-gradient(180deg,#3a444a,#14191c);border:2px solid #9aa7ae}.oc-rbox.gold{background:linear-gradient(180deg,#4a3410,#140e05);border:2px solid #e8b84f;box-shadow:0 0 24px rgba(232,184,79,.35)}
+.oc-rlight{position:absolute;left:50%;top:60px;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(rgba(255,255,255,.07) 0 8deg,transparent 8deg 16deg);border-radius:50%;animation:spin 18s linear infinite;z-index:-1}
+.oc-rbox.gold .oc-rlight{background:repeating-conic-gradient(rgba(255,210,100,.14) 0 8deg,transparent 8deg 16deg)}
+.oc-medal{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:400 34px 'Russo One';border:4px solid;box-shadow:0 6px 14px #000,inset 0 4px 10px rgba(255,255,255,.5)}
+.oc-medal.s{background:radial-gradient(circle at 35% 30%,#fff,#b6c0c6 45%,#5d686e);border-color:#e8eef2;color:#3a444a}.oc-medal.g{background:radial-gradient(circle at 35% 30%,#fff8d8,#f2c55a 45%,#9a6a1e);border-color:#fff3c4;color:#6a4810;animation:embp 2s ease-in-out infinite}
+.oc-rbox>b{font:400 18px 'Russo One';letter-spacing:.08em;color:#fff3dc;text-transform:uppercase}.oc-rbox>small{font:500 12px Oswald;color:#c9c2a6;letter-spacing:.04em}
+.oc-odds{display:flex;gap:10px;font:600 16px/1 Teko;color:#e8dfc0}.oc-odds i{display:inline-block;width:10px;height:10px;transform:rotate(45deg);margin-right:4px;border:1px solid #000}
+.oc-rbtns{display:flex;gap:8px;width:100%;margin-top:4px}.oc-rbtns .oc-btn{flex:1}
+.oc-pity{display:flex;gap:10px;align-items:center;width:100%;padding:8px;border-radius:8px;background:rgba(0,0,0,.45);border:1px solid rgba(232,184,79,.5);text-align:left}
+.oc-pmed{width:42px;height:42px;flex:none;border-radius:50%;background:var(--brassH);display:grid;place-items:center;font-size:22px;color:#2a1a04;box-shadow:0 0 14px #ffd970}
+.oc-ptx{flex:1}.oc-ptx b{font:400 14px 'Russo One';color:#ffd970;letter-spacing:.06em}.oc-ptx span{display:block;font:500 12px Oswald;color:#e8dfc0}.oc-ptx strong{color:#ffd970;font-size:15px}
+.oc-buy{width:100%;padding:7px;border-radius:6px;border:1px dashed #e8b84f;background:rgba(0,0,0,.35);color:#ffd970;font:500 13px Oswald;letter-spacing:.06em}.oc-buy:disabled{opacity:.45}
+#pull{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 45%,rgba(40,48,52,.97),rgba(5,6,7,.98));overflow:hidden;animation:fadein .25s}
+#pull.gold{background:radial-gradient(ellipse at 50% 45%,rgba(90,60,16,.97),rgba(8,5,2,.98))}#pull.purple{background:radial-gradient(ellipse at 50% 45%,rgba(70,30,100,.97),rgba(8,4,10,.98))}
+.pl-rays{position:absolute;left:50%;top:50%;width:1400px;height:1400px;margin:-700px 0 0 -700px;background:repeating-conic-gradient(rgba(255,255,255,.05) 0 6deg,transparent 6deg 12deg);animation:spin 30s linear infinite;pointer-events:none}
+#pull.gold .pl-rays{background:repeating-conic-gradient(rgba(255,210,100,.16) 0 6deg,transparent 6deg 12deg)}#pull.purple .pl-rays{background:repeating-conic-gradient(rgba(200,140,255,.12) 0 6deg,transparent 6deg 12deg)}
+.pl-title{position:relative;font:400 34px 'Russo One';letter-spacing:.12em;background:linear-gradient(180deg,#fff7d6,#ffd970 45%,#c9902c 70%,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000);animation:logoin .7s cubic-bezier(.2,1.4,.4,1) both}
+.pl-grid{position:relative;display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,92px))}.pl-grid.n1{grid-template-columns:150px}
+.pl-card{perspective:600px;aspect-ratio:3/4;animation:plin .35s var(--d) both}.pl-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:plrot .55s calc(var(--d) + .3s) both}
+@keyframes plin{0%{transform:translateY(-60px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
+@keyframes plrot{0%{transform:rotateY(0)}100%{transform:rotateY(180deg)}}
+.pl-back,.pl-front{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.pl-back{background:repeating-linear-gradient(45deg,#2a3236 0 8px,#1d2326 8px 16px);border:3px solid #c9a24a;display:grid;place-items:center}.pl-back span{font:400 22px 'Russo One';color:#c9a24a}
+.pl-front{transform:rotateY(180deg);padding:3px;background:linear-gradient(160deg,var(--rl),var(--rc) 30%,var(--rd) 70%,var(--rc));box-shadow:0 0 20px var(--rc)}
+.pl-front .of-pic,.pl-front .of-duopic{position:relative;width:100%;height:68%;object-fit:cover;border-radius:6px 6px 0 0;display:flex;overflow:hidden}.pl-front .of-duopic img{width:50%;object-fit:cover}
+.pl-front b{position:relative;display:block;background:#0f1314;font:400 10.5px 'Russo One';color:#fff3dc;padding:4px 3px 0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-front em{position:relative;display:block;background:#0f1314;border-radius:0 0 6px 6px;font:600 14px/1 Teko;font-style:normal;color:#ffd970;text-align:center;padding:2px 2px 5px;height:calc(32% - 22px)}.pl-front em.new{color:#9fe07a;text-shadow:0 0 8px #9fe07a}
+.pl-ok{position:relative;width:auto;padding:10px 40px;animation:fadein .4s 1.4s both}
+#promo{position:absolute;inset:0;z-index:61;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(90,60,16,.95),rgba(8,5,2,.97));overflow:hidden;animation:fadein .25s}
+#promo .pl-rays{background:repeating-conic-gradient(rgba(255,210,100,.16) 0 6deg,transparent 6deg 12deg)}
+.pm-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;animation:celein .6s cubic-bezier(.2,1.5,.4,1)}.pm-box small{font:500 13px Oswald;letter-spacing:.4em;color:#e8c36a}
+.pm-box .oc-rank{width:90px;height:104px;filter:drop-shadow(0 0 20px #ffd970)}.pm-box b{font:400 26px 'Russo One';color:#fff3dc}.pm-rank{font:400 34px 'Russo One';letter-spacing:.1em;text-transform:uppercase;background:linear-gradient(180deg,#fff7d6,#ffd970 45%,#c9902c 70%,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pm-txt{font:600 20px Teko;color:#9fe07a;letter-spacing:.06em}.pm-box .oc-btn{width:auto;padding:10px 34px;margin-top:6px}
+/* Marsch-Plätze */
+.oc-march{margin-top:10px;padding:10px;border-radius:8px;background:linear-gradient(160deg,rgba(192,57,31,.18),rgba(10,8,6,.6));border:1px solid #a8321e}
+.oc-mh{display:flex;align-items:center;gap:6px;font:400 13px 'Russo One';letter-spacing:.1em;color:#ffb8a0;margin-bottom:6px}.oc-mh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
+.oc-mrow{display:flex;gap:6px;align-items:center}.oc-mslot{flex:1;display:flex;align-items:center;gap:8px;padding:5px;border-radius:30px;background:rgba(0,0,0,.45);border:2px dashed #6a3a30;min-height:50px}
+.oc-mslot.full{border-style:solid;border-color:#ff8a6a}.oc-mslot.duo{border-color:#e8b84f;box-shadow:0 0 12px rgba(232,184,79,.45)}
+.oc-mslot img,.oc-mslot .of-pic{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 18%;flex:none}.oc-mslot span{width:40px;text-align:center;font:300 26px Oswald;color:#7a4a40}.oc-mslot b{font:400 12px 'Russo One';color:#fff3dc}
+.oc-mlink{width:26px;height:26px;flex:none;border-radius:50%;background:var(--brassH);display:grid;place-items:center;font-size:13px;box-shadow:0 0 10px #ffd970;margin:0 -14px;z-index:1}
+.oc-mnote{font:500 12px Oswald;color:#ffd970;margin-top:4px;letter-spacing:.04em}
+.oc-mchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.oc-mchips button{display:flex;align-items:center;gap:5px;padding:2px 10px 2px 2px;border-radius:20px;background:rgba(0,0,0,.45);border:1px solid rgba(255,138,106,.4);color:#e8dfc0;font:500 12px Oswald}
+.oc-mchips .of-pic,.oc-mchips .of-duopic{width:28px;height:28px;border-radius:50%;object-fit:cover;overflow:hidden}.oc-mchips button.on{background:linear-gradient(90deg,#8a2a18,#c0391f);border-color:#ffb8a0;color:#fff}.oc-mchips button.gold{border-color:#e8b84f}.oc-mchips button.gold.on{background:var(--brassH);color:#2a1a04}
+.oc-mbon{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.oc-mbon span{display:flex;align-items:center;gap:4px;padding:2px 8px 0;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid #6a9a4a;font:600 16px/1.4 Teko;color:#9fe07a}.oc-mbon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+@media (orientation:portrait){.oc-det,.oc-zones,.oc-recruit,.oc-abils,.oc-duoup{grid-template-columns:1fr}.oc-banner{grid-template-columns:1fr 1fr}.oc-bmid{grid-column:1/-1;order:0}.oc-synrow{grid-template-columns:repeat(2,1fr)}}
+.pl-front .bf,.oc-pslot .bf,.oc-chip .bf,.oc-mchips .bf,.oc-pickg .bf,.oc-mslot .bf{display:none}
+.pl-front em{font-size:12.5px;line-height:1.05;overflow:hidden}
+@media (orientation:portrait){.oc-tabs button{font-size:10.5px;letter-spacing:.02em;padding:9px 2px;gap:3px}.oc-tabs svg{width:14px;height:14px}.oc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 9px}.oc-plate b{font-size:10.5px}.oc-plate span{font-size:9.5px}.oc-legend{display:none}.pl-grid{grid-template-columns:repeat(4,minmax(0,78px))}.oc-postg{grid-template-columns:repeat(3,minmax(0,1fr))}.oc-pslot{width:64px;height:64px}}
 #vign{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.42) 100%)}
 
 </style>
@@ -1566,7 +1735,7 @@ function cityInfo(e){const sc=S.scout&&S.scout[e.id],age=sc?Math.round((now()-sc
  <button class="btn sec" onclick="act.scout(${e.id})">Ausspähen · ${ic('ammo')} ${Math.round(50*e.L*(1-.1*TL('scoutT')))}</button></div>`}
 function troopPick(e,id){if(!UK.some(u=>S.troops[u]>0))return`<p class="warn">Keine Truppen in der Stadt.</p><button class="btn sec" onclick="act.plot('barracks')">Zur Kaserne</button>`;
  return`<h3>TRUPPEN AUSWÄHLEN</h3>`+UK.filter(u=>S.troops[u]>0).map(u=>`<div class="sl">${ub(u)}<input type="range" min="0" max="${S.troops[u]}" value="${pick[u]}" oninput="act.sl('${u}',this.value,${id})"><b id="sv-${u}">${pick[u]}</b></div>`).join('')+
-  `<div class="btns" style="margin-top:8px"><button class="btn sm sec" onclick="act.all(${id},1)">Alle</button><button class="btn sm sec" onclick="act.all(${id},0)">Keine</button></div><div class="box" id="sum">${sumHTML(id)}</div><div class="box">${offMarchPick(id)}</div>
+  `<div class="btns" style="margin-top:8px"><button class="btn sm sec" onclick="act.all(${id},1)">Alle</button><button class="btn sm sec" onclick="act.all(${id},0)">Keine</button></div><div class="box" id="sum">${sumHTML(id)}</div>${offMarchPick(id)}
   ${S.air&&e.k!=='field'?`<button class="opt ${pickAir&&!S.air.busy?'sel':''} ${S.air.busy?'lock':''}" ${S.air.busy?'':`onclick="act.airToggle(${id})"`}><svg width="28" height="22" viewBox="0 0 60 40"><path d="M27 2h6l-1 36h-4zM2 16h56v5H2zM20 33h20v4H20z" fill="#8fb565"/></svg><div class="t"><b>Bomber mitschicken (Stufe ${S.air.lv})</b><span>${S.air.busy?'Ist gerade unterwegs':`Bombenabwurf ${Math.round(airBon().bomb*100)} % vor dem Kampf · +${Math.round(airBon().atk*100)} % Angriff`}</span></div></button>`:''}
   <button class="btn ${e.k==='field'?'green':''}" onclick="act.send(${id})">${e.k==='field'?'Sammeln':e.k==='city'?'Angreifen & plündern':'Angreifen'}</button><p class="small muted">${S.marches.length}/${maxM()} Märsche unterwegs</p>`}
 function sumHTML(id){const e=ent(id),tot=UK.reduce((a,u)=>a+pick[u],0);if(!tot)return'<span class="muted small">Wähle mindestens eine Einheit.</span>';
@@ -1806,83 +1975,118 @@ const offBusy=()=>new Set(S.marches.flatMap(m=>m.off||[]));
 const offPosted=()=>new Set(Object.values(S.off.posts).filter(Boolean));
 const offStatus=id=>{for(const[p,v]of Object.entries(S.off.posts))if(v===id)return'Posten: '+OFF.posts[p].n;return offBusy().has(id)?'Im Marsch':''};
 function offPortrait(id,big){const d=window.SPR_DATA||{};if(id==='duo')return`<div class="of-duopic"><img src="${d.legendary_cmd_1||''}"><img src="${d.legendary_cmd_2||''}"></div>`;
- if(d['h_'+id]&&id!=='kranz')return`<img class="of-pic" src="${d['h_'+id]}" alt="">`; // Kranz-Altbild (Weltkriegs-Abzeichen) bewusst nicht verwendenconst o=OFF.list[id],c=OFF.rarity[o.r].col,ini=o.n.replace(/^(Dr\.|Feldwebel|Hauptmann|Unteroffizier|Leutnant|Major|Oberst|Oberstleutnant)\s+/,'').split(' ').map(w=>w[0]).join('').slice(0,2);
- return`<svg class="of-pic" viewBox="0 0 100 100"><defs><radialGradient id="pg_${id}" cx=".5" cy=".3"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14181a"/></radialGradient></defs><rect width="100" height="100" fill="url(#pg_${id})"/><path d="M18 100c3-20 16-28 32-28s29 8 32 28z" fill="#2b3329"/><circle cx="50" cy="46" r="17" fill="#c9a27a"/><path d="M30 38c2-12 38-12 40 0l-3 4H33z" fill="#2f3a24"/><rect x="31" y="38" width="38" height="5" rx="2" fill="#1d2416"/><text x="50" y="94" text-anchor="middle" font-family="Teko,Oswald" font-size="18" fill="#fff" opacity=".85">${ini}</text></svg>`}
-const stars=(n,max=5)=>`<span class="of-stars">${'★'.repeat(n)}<i>${'★'.repeat(max-n)}</i></span>`;
-function offCard(id){if(id==='duo'){const d=S.off.duo;return`<button class="of-card r-gold" onclick="offAct.tab('duo')">${offPortrait('duo')}<div class="of-cb"><b>Ironclad &amp; Skyward</b><span>Legendäres Duo</span>${stars(d.stars)}</div><div class="of-lv">${d.lv}</div><div class="of-tag">DUO</div></button>`}
- const o=OFF.list[id],own=S.off.owned[id],st=own?offStatus(id):'',loose=S.off.loose[id]||0,need=OFF.rarity[o.r].starFrags[0];
- return`<button class="of-card r-${o.r} ${own?'':'locked'}" onclick="offAct.sel('${id}')">${offPortrait(id)}<div class="of-cb"><b>${o.n}</b><span>${o.role}</span>${own?stars(own.stars):`<span class="of-fr">${loose}/${need} Fragmente</span>`}</div>${own?`<div class="of-lv">${own.lv}</div>`:''}${st?`<div class="of-st">${st}</div>`:''}</button>`}
-function offTabs(){const t=window.offTab;return`<div class="of-tabs">${[['kader','Kader'],['duo','Duo'],['posten','Posten'],['rekrut','Rekrutierung']].map(([k,n])=>`<button class="${t===k?'on':''}" onclick="offAct.tab('${k}')">${n}</button>`).join('')}</div>`}
-function offHead(){return`<div class="of-tok"><span title="Silber-Marken"><i class="tk s"></i>${S.off.tokens.silver}</span><span title="Gold-Marken"><i class="tk g"></i>${S.off.tokens.gold}</span><span title="Handbücher">📘 ${S.off.books.b1}/${S.off.books.b2}/${S.off.books.b3}</span></div>`}
-function skillRows(sks,L,Sx,unlockArr=OFF.skillUnlock,maxLv=80){return sks.map((sk,i)=>{const ul=unlockArr[i],on=L>=ul,v=offSkVal(sk,Math.max(L,1),Sx),nv=offSkVal(sk,Math.min(maxLv,L+1),Sx);
- return`<div class="of-sk ${on?'':'off'}"><div class="of-ski">${i+1}</div><div class="of-skt"><b>${STATN[sk.s]||sk.s}</b><span>${on?`Jetzt ${fmtPct(sk.s,v)} · nächste Stufe ${fmtPct(sk.s,nv)}`:`Ab Stufe ${ul} · startet mit ${fmtPct(sk.s,offSkVal(sk,ul,Sx))}`}</span></div></div>`}).join('')}
-function xpBox(o,r,id){const max=OFF.rarity[r].maxLv,need=o.lv>=max?0:offXpNext(o.lv,r),p=need?Math.min(100,o.xp/need*100):100,b=S.off.books;
- return`<div class="of-xp"><div class="lbl">Stufe ${o.lv} / ${max}</div><div class="of-bar"><i style="width:${p}%"></i><span>${o.lv>=max?'Maximal':`${fmtN(o.xp)} / ${fmtN(need)} XP`}</span></div>
- <div class="of-books">${Object.entries(OFF.books).map(([k,bk])=>`<button class="gb ${b[k]&&o.lv<max?'blue':''} sm2" ${b[k]&&o.lv<max?'':'disabled'} onclick="offAct.book('${id}','${k}')">${bk.n}<small>+${fmtN(bk.xp)} XP · ×${b[k]}</small></button>`).join('')}</div></div>`}
-function starBox(o,r,id,lab='Fragmente'){const need=o.stars>=5?0:OFF.rarity[r].starFrags[o.stars],p=need?Math.min(100,o.frags/need*100):100;
- return`<div class="of-star"><div class="lbl">Rang: ${OFF.ranks[o.stars]} · ${stars(o.stars)}</div><div class="of-bar gold"><i style="width:${p}%"></i><span>${o.stars>=5?'Höchster Rang':`${lab} ${o.frags} / ${need}`}</span></div>
- <button class="gb gold sm2" ${need&&o.frags>=need?'':'disabled'} onclick="offAct.star('${id}')">${o.stars>=5?'Maximal':`Befördern zu ${OFF.ranks[o.stars+1]} (alle Fähigkeiten +${Math.round(OFF.starMul*100)} %)`}</button></div>`}
+ if(d['h_'+id]&&id!=='kranz')return`<img class="of-pic" src="${d['h_'+id]}" alt="">`; /* Kranz-Altbild (Weltkriegs-Abzeichen) bewusst nicht verwenden */const o=OFF.list[id],c=OFF.rarity[o.r].col,ini=o.n.replace(/^(Dr\.|Feldwebel|Hauptmann|Unteroffizier|Leutnant|Major|Oberst|Oberstleutnant)\s+/,'').split(' ').map(w=>w[0]).join('').slice(0,2);
+ return`<svg class="of-pic" viewBox="0 0 100 110" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="pg_${id}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".55" stop-color="#2a2f2a"/><stop offset="1" stop-color="#0c0e0d"/></radialGradient><linearGradient id="pu_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5638"/><stop offset="1" stop-color="#1e2416"/></linearGradient></defs>
+ <rect width="100" height="110" fill="url(#pg_${id})"/><g opacity=".18" fill="#fff"><circle cx="20" cy="20" r="1"/><circle cx="80" cy="30" r="1.2"/><circle cx="70" cy="12" r=".8"/><circle cx="30" cy="38" r=".7"/></g>
+ <path d="M10 110c2-24 18-34 40-34s38 10 40 34z" fill="url(#pu_${id})"/><path d="M38 78l12 14 12-14v-6H38z" fill="#2e3826"/><path d="M44 80l6 8 6-8" fill="none" stroke="#e8b84f" stroke-width="2"/>
+ <path d="M18 92h16l4 6H14z M66 92h16l4 6H62z" fill="#c9a24a"/><rect x="42" y="58" width="16" height="16" rx="4" fill="#b88a68"/><ellipse cx="50" cy="48" rx="15" ry="18" fill="#c99a76"/><path d="M35 50c0-14 30-14 30 0" fill="#3a2a1e"/>
+ <path d="M30 40c1-12 39-13 40 0l2 3H28z" fill="#2c3622"/><path d="M28 42h44l-3 5H31z" fill="#1a2014"/><circle cx="50" cy="35" r="3.2" fill="#e8b84f"/>
+ <rect x="0" y="94" width="100" height="16" fill="rgba(0,0,0,.35)"/><text x="50" y="106" text-anchor="middle" font-family="Teko,Oswald" font-size="12" fill="#fff" opacity=".7" letter-spacing="2" class="bf">BILD FOLGT</text></svg>`}
+/* ---------- Offiziers-Oberfläche v2: Spiel-Optik ---------- */
+const SKN={buildTime:'Pionier-Drill',buildCost:'Sparsame Logistik',researchTime:'Geniestreich',researchCost:'Fördermittel',resProd:'Volle Depots',resCost:'Rationierung',load:'Schwerlast-Konvoi',marchSpeed:'Gewaltmarsch',marchSize:'Verstärkung',
+ inf_atk:'Sturmangriff',inf_def:'Eingraben',inf_hp:'Zähe Truppe',tank_atk:'Panzerkeil',tank_def:'Verbundpanzerung',tank_hp:'Feldinstandsetzung',art_atk:'Feuerwalze',art_def:'Stellungswechsel',art_hp:'Bunkerbesatzung',siege_atk:'Mauerbrecher',siege_def:'Schutzschilde',siege_hp:'Notreparatur',all_hp:'Sanitätsdienst',zepDmg:'Luftschlag',wallDef:'Festungsbau'};
+const SKI={build:'<path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-5h4v5"/>',res:'<path d="M5 9h14l-1 11H6zM9 9V6a3 3 0 0 1 6 0v3"/>',research:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',march:'<path d="M5 12l7-7 7 7M5 19l7-7 7 7"/>',
+ inf:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',tank:'<path d="M3 15h18v3H3zM6 15v-3h9l2 3M10 12V9h4M14 10h6"/>',art:'<path d="M4 18l8-8M12 10l6-6 2 2-6 6M5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/>',siege:'<path d="M5 19l6-10 6 10zM11 9V4M8 4h6"/>',zep:'<path d="M3 10c0-3 5-5 10-5s8 2 8 5-3 5-8 5-10-2-10-5zM8 15l-1 3h6l-1-3"/>',wall:'<path d="M3 20V9h3V6h3v3h6V6h3v3h3v11z"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'};
+const skIcon=k=>{const g=/^build/.test(k)?'build':/^research/.test(k)?'research':/^res|load/.test(k)?'res':/^march/.test(k)?'march':/^inf/.test(k)?'inf':/^tank/.test(k)?'tank':/^art/.test(k)?'art':/^siege/.test(k)?'siege':k==='zepDmg'?'zep':k==='wallDef'?'wall':'heart';return`<svg viewBox="0 0 24 24">${SKI[g]}</svg>`};
+function rankIns(s,big){const pips=[1,2,3,0,2,0][s],leaf=s>=3,gen=s===5;let g='';
+ if(leaf)g+=`<path d="M20 36c-6-3-8-9-6-15 4 2 6 7 6 15zm0 0c6-3 8-9 6-15-4 2-6 7-6 15z" fill="url(#rg)" stroke="#5a3c0e" stroke-width=".8"/>`;
+ for(let i=0;i<pips;i++){const y=leaf?14-i*6:30-i*8;g+=`<path d="M20 ${y-4}l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="url(#rg)" stroke="#5a3c0e" stroke-width=".6"/>`}
+ if(gen)g+=`<path d="M20 6l2.4 5 5.5.6-4 3.8 1.1 5.4L20 18l-5 2.8 1.1-5.4-4-3.8 5.5-.6z" fill="url(#rg)" stroke="#5a3c0e" stroke-width=".8"/>`;
+ return`<svg class="oc-rank ${big?'lg':''}" viewBox="0 0 40 46"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e2b453"/><stop offset="1" stop-color="#9a6a1e"/></linearGradient></defs><path d="M8 2h24l4 6v36H4V8z" fill="#2a3326" stroke="#c9a24a" stroke-width="1.5"/><path d="M8 2h24l4 6H4z" fill="#3a4632"/>${g}</svg>`}
+const starRow=(n,cls='')=>`<div class="oc-stars ${cls}">${[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}">★</i>`).join('')}</div>`;
+const statusBadge=id=>{for(const[p,v]of Object.entries(S.off.posts))if(v===id)return`<div class="oc-badge base">${`<svg viewBox="0 0 24 24">${SKI[p==='research'?'research':p==='res'?'res':'build']}</svg>`}STAB · ${OFF.posts[p].n}</div>`;return offBusy().has(id)?`<div class="oc-badge war"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M5 9V5h4"/></svg>IM EINSATZ</div>`:''};
+function offCard(id){const dd=window.SPR_DATA||{};
+ if(id==='duo'){const d=S.off.duo;return`<button class="oc-card oc-gold oc-duo" onclick="offAct.tab('duo')"><div class="oc-glow"></div><div class="oc-pic oc-duopic"><img src="${dd.legendary_cmd_1||''}"><img src="${dd.legendary_cmd_2||''}"><div class="oc-link">⚡</div>${statusBadge('duo')}</div>
+  <div class="oc-hex">${d.lv}</div><div class="oc-gem">DUO</div><div class="oc-plate"><b>Ironclad &amp; Skyward</b><span>Legendäres Kommandanten-Duo</span>${starRow(d.stars)}</div></button>`}
+ const o=OFF.list[id],own=S.off.owned[id],loose=S.off.loose[id]||0,need=OFF.rarity[o.r].starFrags[0];
+ return`<button class="oc-card oc-${o.r} ${own?'':'oc-lock'}" onclick="offAct.sel('${id}')"><div class="oc-glow"></div><div class="oc-pic">${offPortrait(id)}${own?statusBadge(id):''}</div>
+  ${own?`<div class="oc-hex">${own.lv}</div>${rankIns(own.stars)}`:`<div class="oc-lockic">🔒</div>`}
+  <div class="oc-plate"><b>${o.n}</b><span>${o.role}</span>${own?starRow(own.stars):`<div class="oc-frag"><i style="width:${Math.min(100,loose/need*100)}%"></i><em>${loose}/${need}</em></div>`}</div></button>`}
+function offTabs(){const t=window.offTab;return`<div class="oc-tabs">${[['kader','Kader','inf'],['duo','Duo','zep'],['posten','Stab & Einsatz','build'],['rekrut','Rekrutierung','heart']].map(([k,n,ic])=>`<button class="${t===k?'on':''}" onclick="offAct.tab('${k}')"><svg viewBox="0 0 24 24">${SKI[ic]}</svg>${n}</button>`).join('')}</div>`}
+function offHead(){return`<div class="of-tok"><span title="Silber-Marken"><i class="tk s"></i>${S.off.tokens.silver}</span><span title="Gold-Marken"><i class="tk g"></i>${S.off.tokens.gold}</span><span title="Handbücher I / II / III">📘 ${S.off.books.b1} · ${S.off.books.b2} · ${S.off.books.b3}</span></div>`}
+function skillTiles(sks,L,Sx,maxLv){return`<div class="oc-skills">${sks.map((sk,i)=>{const ul=OFF.skillUnlock[i],on=L>=ul,v=offSkVal(sk,Math.max(L,ul),Sx);
+ return`<div class="oc-skill ${on?'':'off'}"><div class="oc-skic">${skIcon(sk.s)}${on?'':'<em>🔒</em>'}</div><b>${SKN[sk.s]||sk.s}</b><span>${STATN[sk.s]}</span><i>${on?fmtPct(sk.s,v):'ab Stufe '+ul}</i></div>`}).join('')}</div>`}
+function bookShelf(o,r,id){const max=OFF.rarity[r].maxLv,b=S.off.books,need=o.lv>=max?0:offXpNext(o.lv,r),p=need?Math.min(100,o.xp/need*100):100;
+ return`<div class="oc-xp"><div class="oc-xph"><b>Stufe ${o.lv}</b><span>/ ${max}</span></div><div class="oc-bar xp"><i style="width:${p}%"></i><em>${o.lv>=max?'MAXIMAL':`${fmtN(o.xp)} / ${fmtN(need)} XP`}</em></div>
+ <div class="oc-books">${Object.entries(OFF.books).map(([k,bk],i)=>`<button class="oc-book b${i+1}" ${b[k]&&o.lv<max?'':'disabled'} onclick="offAct.book('${id}','${k}')"><div class="oc-bk">${'I'.repeat(i+1)}</div><span>+${fmtN(bk.xp)}</span><em>×${b[k]}</em></button>`).join('')}</div></div>`}
+function promoBox(o,r,id,lab){const need=o.stars>=5?0:OFF.rarity[r].starFrags[o.stars],p=need?Math.min(100,o.frags/need*100):100,ready=need&&o.frags>=need;
+ return`<div class="oc-promo ${ready?'ready':''}">${rankIns(o.stars,1)}<div class="oc-pr"><div class="oc-rk">${OFF.ranks[o.stars]}</div>${starRow(o.stars,'lg')}
+  <div class="oc-bar frag"><i style="width:${p}%"></i><em>${o.stars>=5?'HÖCHSTER RANG':`${lab} ${o.frags} / ${need}`}</em></div>
+  <button class="oc-btn gold" ${ready?'':'disabled'} onclick="offAct.star('${id}')">${o.stars>=5?'GENERAL':`BEFÖRDERN ➜ ${OFF.ranks[o.stars+1].toUpperCase()}`}</button></div></div>`}
 function offDetail(id){const o=OFF.list[id],own=S.off.owned[id],R=OFF.rarity[o.r];
- if(!own){const loose=S.off.loose[id]||0,need=R.starFrags[0];return`<div class="of-det"><button class="of-back" onclick="offAct.sel(null)">‹ Kader</button><div class="of-dl r-${o.r}">${offPortrait(id,1)}</div><div class="of-dr">
-  <div class="of-rar" style="color:${R.col}">${R.n}</div><h3 class="gname">${o.n}</h3><div class="gdesc">${o.role} · noch nicht im Kader</div>
-  <div class="gq"><div class="lbl">Freischalten mit Fragmenten</div><div class="of-bar gold"><i style="width:${Math.min(100,loose/need*100)}%"></i><span>${loose} / ${need}</span></div><button class="gb gold sm2" ${loose>=need?'':'disabled'} onclick="offAct.unlock('${id}')">Freischalten</button><div class="small muted" style="margin-top:6px">Fragmente gibt es bei der Rekrutierung.</div></div>
-  <h3>Fähigkeiten</h3>${skillRows(o.sk,0,0,OFF.skillUnlock,R.maxLv)}</div></div>`}
- const st=offStatus(id);
- return`<div class="of-det"><button class="of-back" onclick="offAct.sel(null)">‹ Kader</button><div class="of-dl r-${o.r}">${offPortrait(id,1)}<div class="of-dlv">${own.lv}</div></div><div class="of-dr">
-  <div class="of-rar" style="color:${R.col}">${R.n} · ${o.role}</div><h3 class="gname">${o.n}</h3>${st?`<div class="of-stl">${st}</div>`:''}
-  ${xpBox(own,o.r,id)}${starBox(own,o.r,id)}<h3>Fähigkeiten</h3>${skillRows(o.sk,own.lv,own.stars,OFF.skillUnlock,R.maxLv)}
-  <h3>Einsatz</h3><div class="of-posts">${Object.entries(OFF.posts).map(([p,P])=>{const cur=S.off.posts[p],lock=S.lv.hq<P.hq;return`<button class="gb ${cur===id?'gold':'blue'} sm2" ${lock||offBusy().has(id)?'disabled':''} onclick="offAct.post('${p}','${cur===id?'':id}')">${cur===id?'Aus ':'In '}${P.n}${lock?` (ab HQ ${P.hq})`:''}</button>`}).join('')}</div></div></div>`}
+ const head=`<button class="oc-back" onclick="offAct.sel(null)">‹ KADER</button>`;
+ if(!own){const loose=S.off.loose[id]||0,need=R.starFrags[0];return`${head}<div class="oc-det"><div class="oc-hero oc-${o.r} oc-lock"><div class="oc-glow"></div>${offPortrait(id,1)}<div class="oc-nm"><b>${o.n}</b><span style="color:${R.col}">${R.n} · ${o.role}</span></div></div>
+  <div class="oc-side"><div class="oc-unlock"><b>Noch nicht im Kader</b><span>Sammle Fragmente bei der Rekrutierung.</span><div class="oc-bar frag"><i style="width:${Math.min(100,loose/need*100)}%"></i><em>${loose} / ${need}</em></div><button class="oc-btn gold" ${loose>=need?'':'disabled'} onclick="offAct.unlock('${id}')">REKRUTIEREN</button></div>
+  <div class="oc-sec">Fähigkeiten</div>${skillTiles(o.sk,0,0,R.maxLv)}</div></div>`}
+ const posts=Object.entries(OFF.posts).map(([p,P])=>{const cur=S.off.posts[p],lock=S.lv.hq<P.hq;return`<button class="oc-postbtn ${cur===id?'on':''}" ${lock||offBusy().has(id)?'disabled':''} onclick="offAct.post('${p}','${cur===id?'':id}')"><svg viewBox="0 0 24 24">${SKI[p]}</svg>${P.n}${lock?`<em>HQ ${P.hq}</em>`:cur===id?'<em>aktiv</em>':''}</button>`}).join('');
+ return`${head}<div class="oc-det"><div class="oc-hero oc-${o.r}"><div class="oc-glow"></div>${offPortrait(id,1)}<div class="oc-hex lg">${own.lv}</div>${statusBadge(id)}<div class="oc-nm"><b>${o.n}</b><span style="color:${R.col}">${R.n} · ${o.role}</span></div></div>
+ <div class="oc-side">${promoBox(own,o.r,id,'Fragmente')}${bookShelf(own,o.r,id)}<div class="oc-sec">Fähigkeiten</div>${skillTiles(o.sk,own.lv,own.stars,R.maxLv)}
+ <div class="oc-sec">Einsatzort</div><div class="oc-posts"><div class="oc-ptitle base">Basis-Stab</div>${posts}<div class="oc-ptitle war">${offBusy().has(id)?'Gerade im Einsatz':'Ohne Posten bereit für Märsche'}</div></div></div></div>`}
 function offKader(){const ids=Object.keys(OFF.list).sort((a,b)=>RAR_ORDER[OFF.list[a].r]-RAR_ORDER[OFF.list[b].r]||(!!S.off.owned[b]-!!S.off.owned[a]));
- const own=ids.filter(i=>S.off.owned[i]).length;return`<div class="of-sum">${own+1} von ${ids.length+1} Offizieren im Kader · das Duo zählt als ein Gespann</div><div class="of-grid">${offCard('duo')}${ids.map(offCard).join('')}</div>`}
-function offDuo(){const d=S.off.duo,D=OFF.duo,R=OFF.rarity.gold,syn=D.synergy.map(s=>`<div class="gs"><span>${STATN[s.s]}</span><b>${fmtPct(s.s,s.base+s.perStar*d.stars)}</b></div>`).join(''),dd=window.SPR_DATA||{};
- const mem=D.members.map(m=>`<div class="of-mem"><div class="of-mp"><img src="${dd[m.spr]||''}" alt=""><div class="of-mn"><b>${m.n}</b><span>${m.role}</span></div></div>${skillRows(m.sk,d.lv,d.stars,OFF.skillUnlock,R.maxLv)}</div>`).join('');
- const busy=offBusy().has('duo'),post=Object.entries(S.off.posts).find(([p,v])=>v==='duo');
- return`<div class="of-duo"><div class="of-dhead"><div class="of-dt"><div class="of-rar" style="color:${R.col}">Legendär · festes Gespann</div><h3 class="gname">Ironclad &amp; Skyward</h3>
-  <div class="gdesc">Patrick und Jussi marschieren immer gemeinsam und belegen beide Offiziers-Plätze eines Marsches. Stufe, Sterne und Duo-Fragmente teilen sie sich.</div>${busy?'<div class="of-stl">Im Marsch</div>':post?`<div class="of-stl">Posten: ${OFF.posts[post[0]].n}</div>`:''}</div></div>
- <div class="of-dgrid"><div>${xpBox(d,'gold','duo')}${starBox(d,'gold','duo','Duo-Fragmente')}<div class="gr"><div class="gt">Duo-Synergie (${d.stars} ★)</div><div style="padding:6px 12px">${syn}</div></div>
-  <div class="gr"><div class="gt">Duo-Fähigkeiten</div>${D.skills.map(s=>`<div class="of-sk ${d.lv>=s.lv?'':'off'}"><div class="of-ski">${s.type==='aktiv'?'⚡':'∞'}</div><div class="of-skt"><b>${s.n} · ${s.type}</b><span>${d.lv>=s.lv?'':`Ab Stufe ${s.lv} · `}${s.d} Jetzt: ${s.base+s.perStar*d.stars} %</span></div></div>`).join('')}</div></div>
-  <div class="of-mems">${mem}</div></div></div>`}
-function offPosten(){const bb=baseOffBonus(),busy=offBusy(),posted=offPosted();
- const cards=Object.entries(OFF.posts).map(([p,P])=>{const id=S.off.posts[p],lock=S.lv.hq<P.hq,keys={build:['buildTime','buildCost'],res:['resProd','resCost'],research:['researchTime','researchCost']}[p];
-  const nm=id==='duo'?'Ironclad & Skyward':id?OFF.list[id].n:'';return`<div class="of-post ${lock?'lock':''}"><div class="of-ph">${P.n}</div><div class="of-pslot" onclick="${lock?'':`offAct.pick('${p}')`}">${id?offPortrait(id):`<div class="of-plus">${lock?'🔒':'+'}</div>`}</div>
-  <div class="of-pn">${lock?`Ab Hauptquartier Stufe ${P.hq}`:id?nm:'Frei – antippen zum Besetzen'}</div><div class="of-pb">${keys.map(k=>`<div class="gs"><span>${STATN[k]}</span><b>${bb[k]?fmtPct(k,bb[k]*100):'–'}</b></div>`).join('')}</div>
-  ${id?`<button class="gb sm2" style="background:#3a4246" onclick="offAct.post('${p}','')">Abziehen</button>`:''}</div>`}).join('');
- let pick='';if(window.offPick){const p=window.offPick,keys={build:['buildTime','buildCost'],res:['resProd','resCost'],research:['researchTime','researchCost']}[p];
-  const cand=['duo',...Object.keys(S.off.owned)].filter(id=>!busy.has(id)&&S.off.posts[p]!==id).map(id=>{const st=id==='duo'?{[OFF.duo.basePost.s]:offSkVal(OFF.duo.basePost,S.off.duo.lv,S.off.duo.stars)}:offStats(id),val=keys.reduce((s,k)=>s+(st[k]||0),0);return{id,val,st}}).sort((a,b)=>b.val-a.val);
-  pick=`<div class="gr"><div class="gt">Offizier für „${OFF.posts[p].n}“ wählen</div><div class="of-pick">${cand.map(c=>`<button class="of-prow" onclick="offAct.post('${p}','${c.id}')">${offPortrait(c.id)}<div><b>${c.id==='duo'?'Ironclad & Skyward':OFF.list[c.id].n}</b><span>${keys.filter(k=>c.st[k]).map(k=>STATN[k]+' '+fmtPct(k,c.st[k])).join(' · ')||'kein passender Bonus'}${posted.has(c.id)?' · wechselt den Posten':''}</span></div></button>`).join('')}</div><button class="gb sm2" style="background:#3a4246;margin:8px" onclick="offAct.pick(null)">Abbrechen</button></div>`}
- const free=['duo',...Object.keys(S.off.owned)].filter(id=>!busy.has(id)&&!posted.has(id));
- return`<div class="of-pgrid">${cards}</div>${pick}<div class="gr"><div class="gt">Für Märsche bereit</div><div class="of-ready">${free.map(id=>`<span>${id==='duo'?'Ironclad & Skyward (2 Plätze)':OFF.list[id].n}</span>`).join('')||'<span>Niemand – alle sind im Posten oder unterwegs</span>'}</div>
- <div class="small muted" style="padding:0 12px 10px">Obergrenzen aus allen Posten: Zeiten höchstens −35 %, Kosten höchstens −25 %.</div></div>`}
+ const own=ids.filter(i=>S.off.owned[i]).length;
+ return`<div class="oc-kh"><span>KADER ${own+1}/${ids.length+1}</span><div class="oc-legend"><i class="g"></i>Legendär<i class="p"></i>Episch<i class="b"></i>Selten<i class="c"></i>Gewöhnlich</div></div><div class="oc-grid">${offCard('duo')}${ids.map(offCard).join('')}</div>`}
+const DUO_FL=['Bevor der erste Schuss fällt, verdunkelt Jussis Zeppelin den Himmel – und Patricks Geschütze eröffnen eine vernichtende Vorab-Salve auf die feindlichen Linien.','Solange Panzer und Artillerie Seite an Seite kämpfen, weicht keiner zurück. Die Truppen halten stand, wo andere längst gefallen wären.'];
+const DUO_IC=['<svg viewBox="0 0 64 64"><path d="M8 22c0-6 10-10 22-10s20 4 20 10-8 10-20 10S8 28 8 22z" fill="#c9cfd2" stroke="#2a2a2a" stroke-width="1.5"/><path d="M18 31l-2 5h14l-2-5" fill="#6b7377"/><g stroke="#ffb030" stroke-width="2.5" stroke-linecap="round"><path d="M22 40l-4 14M32 40v16M42 40l4 14"/></g><g fill="#ff5a20"><circle cx="18" cy="56" r="3"/><circle cx="32" cy="58" r="3"/><circle cx="46" cy="56" r="3"/></g></svg>','<svg viewBox="0 0 64 64"><path d="M22 10l14 5v12c0 9-6 15-14 18-8-3-14-9-14-18V15z" fill="#4d6a3a" stroke="#c9a24a" stroke-width="2"/><path d="M42 18l14 5v12c0 9-6 15-14 18-8-3-14-9-14-18V23z" fill="#7a5a2a" stroke="#c9a24a" stroke-width="2"/><path d="M26 44h12v6H26z" fill="#e8b84f"/></svg>'];
+function offDuo(){const d=S.off.duo,D=OFF.duo,dd=window.SPR_DATA||{},busy=offBusy().has('duo'),post=Object.entries(S.off.posts).find(([p,v])=>v==='duo');
+ const syn=D.synergy.map(s=>`<div class="oc-syn"><div class="oc-skic">${skIcon(s.s)}</div><b>${fmtPct(s.s,s.base+s.perStar*d.stars)}</b><span>${STATN[s.s]}</span></div>`).join('');
+ const mem=D.members.map((m,i)=>`<div class="oc-mem ${i?'r':''}"><img src="${dd[m.spr]||''}"><div class="oc-mt"><b>${m.n.split(' ')[0]}</b><em>„${m.n.split('„')[1].replace('“','')}“</em><span>${m.role}</span></div><div class="oc-mskills">${m.sk.map((sk,k)=>{const on=d.lv>=OFF.skillUnlock[k];return`<div class="oc-ms ${on?'':'off'}" title="${STATN[sk.s]}">${skIcon(sk.s)}<b>${SKN[sk.s]}</b><i>${on?fmtPct(sk.s,offSkVal(sk,d.lv,d.stars)):'Stufe '+OFF.skillUnlock[k]}</i></div>`}).join('')}</div></div>`).join('');
+ const abil=D.skills.map((s,i)=>{const on=d.lv>=s.lv,val=s.base+s.perStar*d.stars;return`<div class="oc-abil ${on?'':'off'}"><div class="oc-aic">${DUO_IC[i]}</div><div class="oc-at"><div class="oc-atype ${s.type}">${s.type==='aktiv'?'⚡ AKTIV':'∞ PASSIV'}</div><b>${s.n}</b><p>${DUO_FL[i]}</p><div class="oc-achip">${i?`Leben aller Truppen +${val} %`:`Salve: ${val} % des Artillerie-Angriffs`}</div>${on?'':`<div class="oc-alock">🔒 Ab Duo-Stufe ${s.lv}</div>`}</div></div>`}).join('');
+ return`<div class="oc-duov"><div class="oc-banner"><div class="oc-bglow"></div>${mem}<div class="oc-bmid"><div class="oc-emb">⚡</div><div class="oc-btitle">IRONCLAD<br><small>&amp;</small><br>SKYWARD</div><div class="oc-bsub">Legendäres Kommandanten-Duo</div>${starRow(d.stars,'lg')}<div class="oc-hex lg">${d.lv}</div>
+  ${busy?`<div class="oc-badge war">IM EINSATZ</div>`:post?`<div class="oc-badge base">STAB · ${OFF.posts[post[0]].n}</div>`:'<div class="oc-badge ready">EINSATZBEREIT · belegt beide Marsch-Plätze</div>'}</div></div>
+ <div class="oc-sec gold">Gespann-Bonus <small>steigt mit jedem Stern</small></div><div class="oc-synrow">${syn}</div>
+ <div class="oc-sec gold">Duo-Fähigkeiten</div><div class="oc-abils">${abil}</div>
+ <div class="oc-duoup">${promoBox(d,'gold','duo','Duo-Fragmente')}${bookShelf(d,'gold','duo')}</div></div>`}
+function offPosten(){const bb=baseOffBonus(),busy=offBusy(),posted=offPosted(),keysOf={build:['buildTime','buildCost'],res:['resProd','resCost'],research:['researchTime','researchCost']};
+ const nm=id=>id==='duo'?'Ironclad & Skyward':OFF.list[id].n;
+ const posts=Object.entries(OFF.posts).map(([p,P])=>{const id=S.off.posts[p],lock=S.lv.hq<P.hq,keys=keysOf[p];return`<div class="oc-post ${lock?'lock':''} ${id?'full':''}"><div class="oc-ph"><svg viewBox="0 0 24 24">${SKI[p]}</svg>${P.n}</div>
+  <div class="oc-pslot" onclick="${lock?'':`offAct.pick('${p}')`}">${id?offPortrait(id):`<div class="oc-plus">${lock?'🔒':'+'}</div>`}</div><div class="oc-pn">${lock?`Ab HQ-Stufe ${P.hq}`:id?nm(id):'Posten frei'}</div>
+  <div class="oc-pb">${keys.map(k=>`<span class="${bb[k]?'on':''}">${skIcon(k)}${bb[k]?fmtPct(k,bb[k]*100):'—'}</span>`).join('')}</div>${id?`<button class="oc-x" onclick="offAct.post('${p}','')">✕</button>`:''}</div>`}).join('');
+ let pick='';if(window.offPick){const p=window.offPick,keys=keysOf[p];const cand=['duo',...Object.keys(S.off.owned)].filter(id=>!busy.has(id)&&S.off.posts[p]!==id).map(id=>{const st=id==='duo'?{[OFF.duo.basePost.s]:offSkVal(OFF.duo.basePost,S.off.duo.lv,S.off.duo.stars)}:offStats(id);return{id,st,val:keys.reduce((s,k)=>s+(st[k]||0),0)}}).sort((a,b)=>b.val-a.val);
+  pick=`<div class="oc-pick"><div class="oc-sec">Wer übernimmt „${OFF.posts[p].n}“?</div><div class="oc-pickg">${cand.map(c=>`<button onclick="offAct.post('${p}','${c.id}')">${offPortrait(c.id)}<b>${nm(c.id)}</b><span>${keys.filter(k=>c.st[k]).map(k=>fmtPct(k,c.st[k])+' '+STATN[k]).join(' · ')||'kein Bonus für diesen Posten'}</span></button>`).join('')}</div><button class="oc-btn" onclick="offAct.pick(null)">ABBRECHEN</button></div>`}
+ const ready=['duo',...Object.keys(S.off.owned)].filter(id=>!busy.has(id)&&!posted.has(id)),war=[...busy];
+ const chip=(id,cls)=>`<div class="oc-chip ${cls}">${offPortrait(id)}<b>${nm(id)}</b>${id==='duo'?'<em>2 Plätze</em>':''}</div>`;
+ return`<div class="oc-zones"><div class="oc-zone base"><div class="oc-zh"><svg viewBox="0 0 24 24">${SKI.build}</svg>BASIS-STAB<small>arbeitet in der Stadt · wirkt dauerhaft</small></div><div class="oc-postg">${posts}</div>${pick}</div>
+ <div class="oc-zone war"><div class="oc-zh"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M5 9V5h4"/></svg>EINSATZ<small>zieht mit in den Kampf · 2 Plätze pro Marsch</small></div>
+  <div class="oc-sub">Bereit</div><div class="oc-chips">${ready.map(id=>chip(id,'ready')).join('')||'<span class="muted small">Niemand frei</span>'}</div>
+  <div class="oc-sub">Unterwegs</div><div class="oc-chips">${war.map(id=>chip(id,'war')).join('')||'<span class="muted small">Kein Offizier im Marsch</span>'}</div></div></div>`}
 function offRekrut(){const t=S.off.tokens,pity=S.off.pity||0,P=OFF.recruit.pity.goldLegendary,R=OFF.recruit;
- const odds=k=>['gold','purple','blue','green'].map(r=>`<span style="color:${OFF.rarity[r].col}">${OFF.rarity[r].n} ${R[k][r]} %</span>`).join(' · ');
- const res=window.offLast.map((q,i)=>{let rar,nm,txt;if(q.type==='duoFrags'){rar='gold';nm='Ironclad & Skyward';txt=`+${q.amount} Duo-Fragmente`}else{rar=OFF.list[q.id].r;nm=OFF.list[q.id].n;txt=q.type==='new'?'NEU im Kader!':q.type==='dup'?`Doppelt → +${q.amount} Fragmente`:`+${q.amount} Fragmente`}
-  return`<div class="of-res r-${rar}" style="animation-delay:${i*.12}s">${offPortrait(q.type==='duoFrags'?'duo':q.id)}<b>${nm}</b><span>${txt}</span></div>`}).join('');
- return`<div class="of-rgrid"><div class="of-rc s"><div class="of-rh"><i class="tk s big"></i><div><b>Silber-Rekrutierung</b><span>${t.silver} Silber-Marken</span></div></div><div class="of-odds">${odds('silver')}</div><div class="small muted">${R.silver.fragChance} % Chance auf Fragmente statt Offizier (${R.silver.fragAmt.join('–')} Stück)</div>
-  <div class="btns"><button class="gb blue" ${t.silver>=1?'':'disabled'} onclick="offAct.recruit('silver',1)">1× ziehen</button><button class="gb blue" ${t.silver>=10?'':'disabled'} onclick="offAct.recruit('silver',10)">10× ziehen</button></div></div>
- <div class="of-rc g"><div class="of-rh"><i class="tk g big"></i><div><b>Gold-Rekrutierung</b><span>${t.gold} Gold-Marken</span></div></div><div class="of-odds">${odds('gold')}</div><div class="small muted">Gold-Treffer = ${R.gold.duoFragsOnGold} Duo-Fragmente</div>
-  <div class="of-pity"><div class="lbl">Garantie: noch ${P-pity} Gold-Ziehungen bis zum sicheren Gold-Treffer</div><div class="of-bar gold"><i style="width:${pity/P*100}%"></i><span>${pity} / ${P}</span></div></div>
-  <div class="btns"><button class="gb gold" ${t.gold>=1?'':'disabled'} onclick="offAct.recruit('gold',1)">1× ziehen</button><button class="gb gold" ${t.gold>=10?'':'disabled'} onclick="offAct.recruit('gold',10)">10× ziehen</button></div>
-  <button class="gb sm2 blue" ${S.gold>=R.goldTokenPrice?'':'disabled'} onclick="offAct.buyGold()">Gold-Marke kaufen · ${ic('gold')} ${R.goldTokenPrice}</button></div></div>
- ${res?`<div class="gr"><div class="gt">Ergebnis</div><div class="of-results">${res}</div></div>`:''}`}
+ const odds=k=>['gold','purple','blue','green'].filter(r=>R[k][r]).map(r=>`<span><i style="background:${OFF.rarity[r].col}"></i>${R[k][r]} %</span>`).join('');
+ return`<div class="oc-recruit"><div class="oc-rbox silver"><div class="oc-rlight"></div><div class="oc-medal s"><span>S</span></div><b>Rekrutierungsbüro</b><small>Silber-Marken · ${t.silver} vorhanden</small><div class="oc-odds">${odds('silver')}</div>
+  <div class="oc-rbtns"><button class="oc-btn steel" ${t.silver>=1?'':'disabled'} onclick="offAct.recruit('silver',1)">1× ZIEHEN<em><i class="tk s"></i>1</em></button><button class="oc-btn steel" ${t.silver>=10?'':'disabled'} onclick="offAct.recruit('silver',10)">10× ZIEHEN<em><i class="tk s"></i>10</em></button></div></div>
+ <div class="oc-rbox gold"><div class="oc-rlight"></div><div class="oc-medal g"><span>G</span></div><b>Generalstab</b><small>Gold-Marken · ${t.gold} vorhanden</small><div class="oc-odds">${odds('gold')}</div>
+  <div class="oc-pity"><div class="oc-pmed">★</div><div class="oc-ptx"><b>Goldene Garantie</b><span>Noch <strong>${P-pity}</strong> Ziehungen bis zum sicheren Legendär-Treffer</span><div class="oc-bar frag"><i style="width:${pity/P*100}%"></i><em>${pity} / ${P}</em></div></div></div>
+  <div class="oc-rbtns"><button class="oc-btn gold" ${t.gold>=1?'':'disabled'} onclick="offAct.recruit('gold',1)">1× ZIEHEN<em><i class="tk g"></i>1</em></button><button class="oc-btn gold" ${t.gold>=10?'':'disabled'} onclick="offAct.recruit('gold',10)">10× ZIEHEN<em><i class="tk g"></i>10</em></button></div>
+  <button class="oc-buy" ${S.gold>=R.goldTokenPrice?'':'disabled'} onclick="offAct.buyGold()">Gold-Marke kaufen · ${ic('gold')} ${R.goldTokenPrice}</button></div></div>`}
+/* Ziehungs-Inszenierung: Karten verdeckt, dann nacheinander aufdecken */
+function pullShow(list){let ov=document.getElementById('pull');if(ov)ov.remove();ov=document.createElement('div');ov.id='pull';const best=list.some(q=>q.type==='duoFrags')?'gold':list.some(q=>q.type!=='duoFrags'&&OFF.list[q.id].r==='purple')?'purple':'';
+ ov.className=best;ov.innerHTML=`<div class="pl-rays"></div><div class="pl-title">${best==='gold'?'LEGENDÄR!':best==='purple'?'EPISCHER FUND!':'REKRUTIERUNG'}</div><div class="pl-grid n${list.length}">${list.map((q,i)=>{let r,nm,tx,pid;
+  if(q.type==='duoFrags'){r='gold';nm='Ironclad & Skyward';tx=`+${q.amount} Duo-Fragmente`;pid='duo'}else{r=OFF.list[q.id].r;nm=OFF.list[q.id].n;tx=q.type==='new'?'NEU!':q.type==='dup'?`+${q.amount} Fragmente`:`+${q.amount} Fragmente`;pid=q.id}
+  return`<div class="pl-card oc-${r}" style="--d:${.35+i*.18}s"><div class="pl-in"><div class="pl-back"><span>SoG</span></div><div class="pl-front"><div class="oc-glow"></div>${offPortrait(pid)}<b>${nm}</b><em class="${q.type==='new'?'new':''}">${tx}</em></div></div></div>`}).join('')}</div><button class="oc-btn gold pl-ok" onclick="document.getElementById('pull').remove()">WEITER</button>`;
+ document.getElementById('app').appendChild(ov);if(best==='gold')setTimeout(()=>{try{SFX.win()}catch(e){}},400+list.length*180)}
+window.offAct={tab(t){window.offTab=t;window.offSel=null;window.offPick=null;gogRender()},sel(id){window.offSel=id;gogRender();const b=document.getElementById('gogb');if(b)b.scrollTop=0},
+ book(id,k){if(!S.off.books[k])return;const o=id==='duo'?S.off.duo:S.off.owned[id],r=id==='duo'?'gold':OFF.list[id].r;if(o.lv>=OFF.rarity[r].maxLv)return;const lv0=o.lv;S.off.books[k]--;offAddXp(id,OFF.books[k].xp);if(o.lv>lv0){toast(`Stufe ${o.lv} erreicht!`);SFX.build()}else SFX.click();refresh();save();gogRender()},
+ star(id){if(offStarUp(id)){const o=id==='duo'?S.off.duo:S.off.owned[id];promoShow(id==='duo'?'Ironclad & Skyward':OFF.list[id].n,o.stars);refresh();save();gogRender()}},
+ unlock(id){const o=OFF.list[id],need=OFF.rarity[o.r].starFrags[0],l=S.off.loose[id]||0;if(l<need)return;S.off.owned[id]={lv:1,xp:0,stars:0,frags:l-need};delete S.off.loose[id];pullShow([{type:'new',id}]);save();gogRender()},
+ post(p,id){if(id&&S.lv.hq<OFF.posts[p].hq)return;if(id&&offBusy().has(id))return toast('Ist gerade im Einsatz');Object.keys(S.off.posts).forEach(k=>{if(S.off.posts[k]===id)S.off.posts[k]=null});S.off.posts[p]=id||null;window.offPick=null;refresh();save();gogRender()},
+ pick(p){window.offPick=p;gogRender()},
+ recruit(kind,n){const t=S.off.tokens;if(t[kind]<n)return;t[kind]-=n;const res=[];for(let i=0;i<n;i++)res.push(offRecruit(kind));window.offLast=res;SFX.coin();save();gogRender();pullShow(res)},
+ buyGold(){const c=OFF.recruit.goldTokenPrice;if(S.gold<c)return toast('Nicht genug Gold');S.gold-=c;S.off.tokens.gold++;SFX.coin();refresh();save();gogRender()}};
+function promoShow(name,st){let ov=document.getElementById('promo');if(ov)ov.remove();ov=document.createElement('div');ov.id='promo';
+ ov.innerHTML=`<div class="pl-rays"></div><div class="pm-box"><small>BEFÖRDERUNG</small>${rankIns(st,1)}<b>${name}</b><div class="pm-rank">${OFF.ranks[st]}</div><div class="oc-stars lg">${[0,1,2,3,4].map(i=>`<i class="${i<st?'on':''} ${i===st-1?'new':''}">★</i>`).join('')}</div><div class="pm-txt">Alle Fähigkeiten +${Math.round(OFF.starMul*100)} %</div><button class="oc-btn gold" onclick="document.getElementById('promo').remove()">WEGTRETEN!</button></div>`;
+ document.getElementById('app').appendChild(ov);try{SFX.win()}catch(e){}}
+/* Marsch: Einsatz-Plätze */
+function offMarchPick(id){const busy=offBusy(),posted=offPosted(),avail=['duo',...Object.keys(S.off.owned)].filter(x=>!busy.has(x)&&!posted.has(x));window.mOff=(window.mOff||[]).filter(x=>avail.includes(x));
+ const sel=window.mOff,isDuo=sel[0]==='duo',dd=window.SPR_DATA||{};
+ const slot=i=>{const x=isDuo?'duo':sel[i];return`<div class="oc-mslot ${x?'full':''} ${isDuo?'duo':''}">${x?(isDuo?`<img src="${dd['legendary_cmd_'+(i+1)]||''}">`:offPortrait(x)):'<span>+</span>'}<b>${x?(isDuo?OFF.duo.members[i].n.split(' ')[0]:OFF.list[x].n):'Einsatz-Platz '+(i+1)}</b></div>`};
+ const mb=marchOffBonus(sel),top=Object.entries(mb).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ return`<div class="oc-march"><div class="oc-mh"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M5 9V5h4"/></svg>OFFIZIERE IM EINSATZ</div><div class="oc-mrow">${slot(0)}${isDuo?'<div class="oc-mlink">⚡</div>':''}${slot(1)}</div>
+ ${isDuo?'<div class="oc-mnote">Das Duo zieht gemeinsam los und belegt beide Plätze.</div>':''}
+ <div class="oc-mchips">${avail.map(x=>`<button class="${sel.includes(x)?'on':''} ${x==='duo'?'gold':''}" onclick="offAct.mp('${x}',${id})">${offPortrait(x)}<span>${x==='duo'?'Ironclad & Skyward':OFF.list[x].n}</span></button>`).join('')||'<span class="muted small">Alle Offiziere sind im Stab oder unterwegs.</span>'}</div>
+ ${top.length?`<div class="oc-mbon">${top.map(([k,v])=>`<span>${skIcon(k)}${fmtPct(k,v*100)}</span>`).join('')}</div>`:''}</div>`}
+offAct.mp=(x,id)=>{let s=window.mOff||[];if(x==='duo')s=s[0]==='duo'?[]:['duo'];else{if(s[0]==='duo')s=[];s=s.includes(x)?s.filter(y=>y!==x):[...s,x].slice(-OFF.marchSlots)}window.mOff=s;renderSheet()};
 function gogOff(){if(!S.off)S.off=newOffState();const t=window.offTab;let body;
  if(t==='kader')body=window.offSel?offDetail(window.offSel):offKader();else if(t==='duo')body=offDuo();else if(t==='posten')body=offPosten();else body=offRekrut();
- return offTabs()+`<div class="of-body">${body}</div>`}
-window.offAct={tab(t){window.offTab=t;window.offSel=null;window.offPick=null;gogRender()},sel(id){window.offSel=id;gogRender();const b=document.getElementById('gogb');if(b)b.scrollTop=0},
- book(id,k){if(!S.off.books[k])return;const o=id==='duo'?S.off.duo:S.off.owned[id],r=id==='duo'?'gold':OFF.list[id].r;if(o.lv>=OFF.rarity[r].maxLv)return;const lv0=o.lv;S.off.books[k]--;offAddXp(id,OFF.books[k].xp);if(o.lv>lv0){toast(`Stufe ${o.lv} erreicht`);SFX.build()}else SFX.click();refresh();save();gogRender()},
- star(id){if(offStarUp(id)){const o=id==='duo'?S.off.duo:S.off.owned[id];celebrate(id==='duo'?'Ironclad & Skyward':OFF.list[id].n,OFF.ranks[o.stars]);document.querySelector('#cele i').textContent=OFF.ranks[o.stars]+' · '+'★'.repeat(o.stars);document.querySelector('#cele small').textContent='Befördert';refresh();save();gogRender()}},
- unlock(id){const o=OFF.list[id],need=OFF.rarity[o.r].starFrags[0],l=S.off.loose[id]||0;if(l<need)return;S.off.owned[id]={lv:1,xp:0,stars:0,frags:l-need};delete S.off.loose[id];toast(o.n+' tritt deinem Kader bei');save();gogRender()},
- post(p,id){if(id&&S.lv.hq<OFF.posts[p].hq)return;if(id&&offBusy().has(id))return toast('Ist gerade im Marsch');Object.keys(S.off.posts).forEach(k=>{if(S.off.posts[k]===id)S.off.posts[k]=null});S.off.posts[p]=id||null;window.offPick=null;refresh();save();gogRender()},
- pick(p){window.offPick=p;gogRender()},
- recruit(kind,n){const t=S.off.tokens;if(t[kind]<n)return;t[kind]-=n;window.offLast=[];for(let i=0;i<n;i++)window.offLast.push(offRecruit(kind));if(window.offLast.some(q=>q.type==='duoFrags'||q.type==='new'))SFX.win();else SFX.coin();save();gogRender()},
- buyGold(){const c=OFF.recruit.goldTokenPrice;if(S.gold<c)return toast('Nicht genug Gold');S.gold-=c;S.off.tokens.gold++;refresh();save();gogRender()}};
-/* Marsch: Offiziers-Auswahl im Angriffs-/Sammel-Fenster */
-function offMarchPick(id){const busy=offBusy(),posted=offPosted(),avail=['duo',...Object.keys(S.off.owned)].filter(x=>!busy.has(x)&&!posted.has(x));window.mOff=(window.mOff||[]).filter(x=>avail.includes(x));
- const sel=window.mOff,isDuo=sel[0]==='duo',slot=i=>{const x=isDuo?'duo':sel[i];return`<div class="of-mslot ${x?'full':''} ${isDuo?'duo':''}">${x?(isDuo?`<img src="${(window.SPR_DATA||{})['legendary_cmd_'+(i+1)]||''}">`:offPortrait(x)):'<span>+</span>'}<b>${x?(isDuo?OFF.duo.members[i].n:OFF.list[x].n):'Freier Platz'}</b></div>`};
- const mb=marchOffBonus(sel),top=Object.entries(mb).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${STATN[k]} ${fmtPct(k,v*100)}`).join(' · ');
- return`<h3>OFFIZIERE (${OFF.marchSlots} PLÄTZE)</h3><div class="of-mrow">${slot(0)}${slot(1)}</div>${isDuo?'<div class="small" style="color:#ffd970;margin:4px 0">Das Duo belegt beide Plätze.</div>':''}
- <div class="of-mchips">${avail.map(x=>`<button class="${sel.includes(x)?'on':''} ${x==='duo'?'gold':''}" onclick="offAct.mp('${x}',${id})">${x==='duo'?'★ Ironclad & Skyward':OFF.list[x].n}</button>`).join('')||'<span class="muted small">Alle Offiziere sind im Posten oder unterwegs.</span>'}</div>
- ${top?`<div class="small" style="color:#9fe07a;margin-top:4px">Offiziers-Boni: ${top}</div>`:''}`}
-offAct.mp=(x,id)=>{let s=window.mOff||[];if(x==='duo')s=s[0]==='duo'?[]:['duo'];else{if(s[0]==='duo')s=[];s=s.includes(x)?s.filter(y=>y!==x):[...s,x].slice(-OFF.marchSlots)}window.mOff=s;renderSheet()};
+ return offTabs()+`<div class="oc-body">${body}</div>`}
 
 const GOGV={
  train:['Kaserne',gogTrain,()=>`<button class="gbtn" onclick="gogClose();gogSkip=1;act.plot('barracks')">Gebäude · Stufe ${S.lv.barracks}</button>`],
