@@ -138,3 +138,42 @@ Neue Gebäude (Panzerhangar, Artillerie-, Mörserstellung) wären neue Spielinha
   - neu bauen
   - Formeln und Spielstände bleiben gültig.
 - **Neue Gebäude oder Module**: Slot in `game-mapping.json` eintragen, Grafiken erscheinen automatisch. Die Spiellogik kennt nur den Slot.
+
+## 7. Bespielbare Stadt-Innenansicht (Stufenbilder von Patric, 10.12.2026)
+
+- **Quelle:** 5 Stufenbilder (1670 × 941, 16:9) unter `art/city-hd/`. Das Paket hat ein eigenes Manifest im V3-Format und liegt dort zusammen mit den Hotspots.
+  - Der Build liest es über `extra_manifests` aus `art/game-mapping.json`.
+  - T1–T4 sind aktiv (HQ-Stufe 1–5 / 6–10 / 11–17 / 18–26).
+  - T5 ist gesperrte Reserve und nicht im App-Paket.
+  - Die alten flachen Panoramen `city_interior_t*` sind in der Registry als „ersetzt“ markiert und werden nicht mehr ins App-Paket gebaut.
+- **Darstellung:**
+  - Die Bilder werden in voller Auflösung eingebaut. Es gibt keinen Zuschnitt und kein Freistellen.
+  - Die Ansicht füllt den Bildschirm (Hochformat: volle Höhe, seitlich verschiebbar). Verschieben und Zoomen gehen bis 2,6 ×, ohne dass dunkle Ränder sichtbar werden.
+  - Beim Wechsel der Ausbaustufe wird automatisch auf das Hauptquartier zentriert.
+  - Bei „Grafik: Klassisch“ oder fehlendem Bild erscheint die bisherige Stadt.
+- **Hotspots** (`hotspots` im Manifest, je Stufe eine Ellipse pro Gebäudegruppe in Bildpixeln):
+
+  | Gruppe | Bauplätze |
+  |---|---|
+  | Hauptquartier, Kaserne, Forschung, Lazarett, Lagerhaus, Flugplatz/Zeppelin-Dock, Mauer/Tor | je einer |
+  | Stahlwerke | 3 |
+  | Raffinerien | 2 |
+  | Munitionsfabriken | 2 |
+  | Farmen | 4 |
+
+  - Auf T1 liegen noch nicht abgebildete Gebäude auf den freien Bauflächen.
+  - Hotspots verschieben: Werte im Manifest ändern und neu bauen.
+- **Badges** haben eine feste Bildschirmgröße und bewegen sich mit der Ansicht. Sie zeigen:
+  - die Stufe (bei Gruppen „Anzahl × Höchststufe“)
+  - ein grünes ↑, wenn ein Ausbau jetzt möglich ist
+  - einen Hammer mit Fortschritt und Restzeit, solange ein Bau läuft
+  - eine Rohstoffblase, wenn es etwas einzusammeln gibt. Ein Tipp auf die Blase sammelt direkt ein.
+- **Aktionsmenü beim Antippen** (Gebäude leuchtet auf):
+  - Name, Stufe und Status
+  - **Details/Übersicht**: Gebäudeblatt. Bei Gruppen eine Liste aller Bauplätze.
+  - **Ausbau**: direkt, wenn möglich; sonst öffnet sich das Blatt mit dem Grund.
+  - **Tempo**: Beschleuniger-Fenster
+  - **Sammeln**
+  - Direktsprung: **Truppen** (Kaserne T1–T9), **Forschung**, **Zeppelin** (Module), **Heilen**
+- **Grenzen:** Ausbau läuft über das bestehende `act.up`. Gebäude enden bei 26; dann zeigt das Menü „Maximum – Update-Reserve“. Truppen-Ränge, Shop und Weltkarte bleiben unverändert.
+- **Schärfe:** Die Vorlage ist 1670 px breit. Auf Handys mit 3-facher Pixeldichte wird das Bild beim Füllen der Höhe etwa 2,5-fach vergrößert und wirkt etwas weich. Für gestochen scharfe Darstellung bräuchte es dieselben Bilder in rund 4000 px Breite.

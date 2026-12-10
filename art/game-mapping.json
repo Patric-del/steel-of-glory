@@ -1,64 +1,383 @@
 {
   "_info": "Zuordnung Spielfunktion → Asset-Familie aus art/v3/manifest.json. Wird von scripts/build_v3_assets.py gelesen und als window.SOG_ASSETS ins Spiel gebaut. Asset-IDs bleiben von Spiellogik, Level und Shop-Produkt-IDs getrennt: das Spiel fragt nur nach Slots (z. B. 'city.hq' + Stufe), nie nach Dateinamen.",
-  "caps": { "building": 26, "unit": 9, "zeppelin_visual": 5 },
-  "design_max": { "building": 30, "unit": 20, "zeppelin_visual": 7 },
+  "caps": {
+    "building": 26,
+    "unit": 9,
+    "zeppelin_visual": 5
+  },
+  "design_max": {
+    "building": 30,
+    "unit": 20,
+    "zeppelin_visual": 7
+  },
   "bands": {
-    "building": [[1, 5, 1], [6, 10, 2], [11, 17, 3], [18, 26, 4], [27, 999, 5]],
-    "rebel":    [[1, 5, 1], [6, 12, 2], [13, 20, 3], [21, 999, 4]],
-    "npc":      [[1, 5, 1], [6, 10, 2], [11, 17, 3], [18, 999, 4]],
-    "field":    [[1, 2, 1], [3, 3, 2], [4, 4, 3], [5, 999, 4]],
-    "zeppelin": [[1, 5, 1], [6, 10, 2], [11, 17, 3], [18, 22, 4], [23, 26, 5], [27, 30, 6], [31, 999, 7]],
-    "module":   [[1, 4, 1], [5, 8, 2], [9, 12, 3], [13, 16, 4], [17, 20, 5], [21, 999, 6]]
+    "building": [
+      [
+        1,
+        5,
+        1
+      ],
+      [
+        6,
+        10,
+        2
+      ],
+      [
+        11,
+        17,
+        3
+      ],
+      [
+        18,
+        26,
+        4
+      ],
+      [
+        27,
+        999,
+        5
+      ]
+    ],
+    "rebel": [
+      [
+        1,
+        5,
+        1
+      ],
+      [
+        6,
+        12,
+        2
+      ],
+      [
+        13,
+        20,
+        3
+      ],
+      [
+        21,
+        999,
+        4
+      ]
+    ],
+    "npc": [
+      [
+        1,
+        5,
+        1
+      ],
+      [
+        6,
+        10,
+        2
+      ],
+      [
+        11,
+        17,
+        3
+      ],
+      [
+        18,
+        999,
+        4
+      ]
+    ],
+    "field": [
+      [
+        1,
+        2,
+        1
+      ],
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        4,
+        4,
+        3
+      ],
+      [
+        5,
+        999,
+        4
+      ]
+    ],
+    "zeppelin": [
+      [
+        1,
+        5,
+        1
+      ],
+      [
+        6,
+        10,
+        2
+      ],
+      [
+        11,
+        17,
+        3
+      ],
+      [
+        18,
+        22,
+        4
+      ],
+      [
+        23,
+        26,
+        5
+      ],
+      [
+        27,
+        30,
+        6
+      ],
+      [
+        31,
+        999,
+        7
+      ]
+    ],
+    "module": [
+      [
+        1,
+        4,
+        1
+      ],
+      [
+        5,
+        8,
+        2
+      ],
+      [
+        9,
+        12,
+        3
+      ],
+      [
+        13,
+        16,
+        4
+      ],
+      [
+        17,
+        20,
+        5
+      ],
+      [
+        21,
+        999,
+        6
+      ]
+    ]
   },
   "slots": {
-    "city.hq":       { "family": "building_hq",             "bands": "building", "n": "Hauptquartier" },
-    "city.fuel":     { "family": "building_refinery",       "bands": "building", "n": "Raffinerie" },
-    "city.farm":     { "family": "building_ration_factory", "bands": "building", "n": "Rationenproduktion" },
-    "city.steel":    { "family": "building_steel_factory",  "bands": "building", "n": "Stahlwerk" },
-    "city.bank":     { "family": "building_ammo_factory",   "bands": "building", "n": "Munitionsfabrik" },
-    "city.depot":    { "family": "building_warehouse",      "bands": "building", "n": "Lagerhaus" },
-    "city.barracks": { "family": "building_barracks",       "bands": "building", "n": "Kaserne" },
-    "city.lab":      { "family": "building_research",       "bands": "building", "n": "Forschungszentrum" },
-    "city.hosp":     { "family": "building_hospital",       "bands": "building", "n": "Lazarett" },
-    "city.airfield": { "family": "building_zeppelin_dock",  "bands": "building", "n": "Flugplatz / Zeppelin-Dock" },
-    "city.wall":     { "family": "building_defense",        "bands": "building", "n": "Stadtmauer" },
-
-    "future.tank_hangar":        { "family": "building_tank_hangar",        "bands": "building", "n": "Panzerhangar (Modul geplant)", "future": true },
-    "future.artillery_position": { "family": "building_artillery_position", "bands": "building", "n": "Artilleriestellung (Modul geplant)", "future": true },
-    "future.mortar_position":    { "family": "building_mortar_position",    "bands": "building", "n": "Mörserstellung (Modul geplant)", "future": true },
-    "future.workshop":           { "family": "building_workshop",           "bands": "building", "n": "Werkstatt (Modul geplant)", "future": true },
-
-    "city.panorama": { "family": "city_interior", "bands": "building", "n": "Stadtansicht (Referenz/Hintergrund)" },
-
-    "world.city":    { "family": "map_city",            "bands": "building", "n": "Spielerstadt auf der Karte (nach HQ-Stufe)" },
-    "world.rebel":   { "family": "building_rebel_camp", "bands": "rebel",    "n": "Rebellenlager (nach Lagerstufe)" },
-    "world.npc":     { "family": "building_npc_city",   "bands": "npc",      "n": "NPC-Stadt (nach NPC-Stufe)" },
-    "world.field":   { "family": "building_gather_point", "bands": "field",  "n": "Sammelpunkt (nach Feldstufe)" },
-    "world.command": { "family": "building_high_command", "bands": "building", "n": "Zentrales Oberkommando (Kartenmitte)", "fixedTier": 4 },
-
-    "unit.inf":   { "family": "unit_infantry",  "rank": true, "n": "Infanterie" },
-    "unit.tank":  { "family": "unit_tank",      "rank": true, "n": "Panzer" },
-    "unit.art":   { "family": "unit_artillery", "rank": true, "n": "Artillerie" },
-    "unit.siege": { "family": "unit_mortar",    "rank": true, "n": "Mörser" },
-
-    "zep.main":   { "family": "zeppelin_main",           "bands": "zeppelin", "n": "Kriegs-Zeppelin" },
-    "zep.bomb":   { "family": "zeppelin_mod_bay",        "bands": "module",   "n": "Bombenschacht" },
-    "zep.aim":    { "family": "zeppelin_mod_targeting",  "bands": "module",   "n": "Zielsystem" },
-    "zep.hull":   { "family": "zeppelin_mod_hull",       "bands": "module",   "n": "Panzerhülle" },
-    "zep.eng":    { "family": "zeppelin_mod_engines",    "bands": "module",   "n": "Triebwerke" }
+    "city.hq": {
+      "family": "building_hq",
+      "bands": "building",
+      "n": "Hauptquartier"
+    },
+    "city.fuel": {
+      "family": "building_refinery",
+      "bands": "building",
+      "n": "Raffinerie"
+    },
+    "city.farm": {
+      "family": "building_ration_factory",
+      "bands": "building",
+      "n": "Rationenproduktion"
+    },
+    "city.steel": {
+      "family": "building_steel_factory",
+      "bands": "building",
+      "n": "Stahlwerk"
+    },
+    "city.bank": {
+      "family": "building_ammo_factory",
+      "bands": "building",
+      "n": "Munitionsfabrik"
+    },
+    "city.depot": {
+      "family": "building_warehouse",
+      "bands": "building",
+      "n": "Lagerhaus"
+    },
+    "city.barracks": {
+      "family": "building_barracks",
+      "bands": "building",
+      "n": "Kaserne"
+    },
+    "city.lab": {
+      "family": "building_research",
+      "bands": "building",
+      "n": "Forschungszentrum"
+    },
+    "city.hosp": {
+      "family": "building_hospital",
+      "bands": "building",
+      "n": "Lazarett"
+    },
+    "city.airfield": {
+      "family": "building_zeppelin_dock",
+      "bands": "building",
+      "n": "Flugplatz / Zeppelin-Dock"
+    },
+    "city.wall": {
+      "family": "building_defense",
+      "bands": "building",
+      "n": "Stadtmauer"
+    },
+    "future.tank_hangar": {
+      "family": "building_tank_hangar",
+      "bands": "building",
+      "n": "Panzerhangar (Modul geplant)",
+      "future": true
+    },
+    "future.artillery_position": {
+      "family": "building_artillery_position",
+      "bands": "building",
+      "n": "Artilleriestellung (Modul geplant)",
+      "future": true
+    },
+    "future.mortar_position": {
+      "family": "building_mortar_position",
+      "bands": "building",
+      "n": "Mörserstellung (Modul geplant)",
+      "future": true
+    },
+    "future.workshop": {
+      "family": "building_workshop",
+      "bands": "building",
+      "n": "Werkstatt (Modul geplant)",
+      "future": true
+    },
+    "city.panorama": {
+      "family": "city_interior_hd",
+      "bands": "building",
+      "n": "Stadtansicht (Vorschau im HQ-Blatt)"
+    },
+    "world.city": {
+      "family": "map_city",
+      "bands": "building",
+      "n": "Spielerstadt auf der Karte (nach HQ-Stufe)"
+    },
+    "world.rebel": {
+      "family": "building_rebel_camp",
+      "bands": "rebel",
+      "n": "Rebellenlager (nach Lagerstufe)"
+    },
+    "world.npc": {
+      "family": "building_npc_city",
+      "bands": "npc",
+      "n": "NPC-Stadt (nach NPC-Stufe)"
+    },
+    "world.field": {
+      "family": "building_gather_point",
+      "bands": "field",
+      "n": "Sammelpunkt (nach Feldstufe)"
+    },
+    "world.command": {
+      "family": "building_high_command",
+      "bands": "building",
+      "n": "Zentrales Oberkommando (Kartenmitte)",
+      "fixedTier": 4
+    },
+    "unit.inf": {
+      "family": "unit_infantry",
+      "rank": true,
+      "n": "Infanterie"
+    },
+    "unit.tank": {
+      "family": "unit_tank",
+      "rank": true,
+      "n": "Panzer"
+    },
+    "unit.art": {
+      "family": "unit_artillery",
+      "rank": true,
+      "n": "Artillerie"
+    },
+    "unit.siege": {
+      "family": "unit_mortar",
+      "rank": true,
+      "n": "Mörser"
+    },
+    "zep.main": {
+      "family": "zeppelin_main",
+      "bands": "zeppelin",
+      "n": "Kriegs-Zeppelin"
+    },
+    "zep.bomb": {
+      "family": "zeppelin_mod_bay",
+      "bands": "module",
+      "n": "Bombenschacht"
+    },
+    "zep.aim": {
+      "family": "zeppelin_mod_targeting",
+      "bands": "module",
+      "n": "Zielsystem"
+    },
+    "zep.hull": {
+      "family": "zeppelin_mod_hull",
+      "bands": "module",
+      "n": "Panzerhülle"
+    },
+    "zep.eng": {
+      "family": "zeppelin_mod_engines",
+      "bands": "module",
+      "n": "Triebwerke"
+    },
+    "city.interior": {
+      "family": "city_interior_hd",
+      "bands": "building",
+      "n": "Bespielbare Stadt-Innenansicht (Hintergrund + Hotspots)"
+    }
   },
   "single": {
-    "icon.gold": "icon_currency_gold", "icon.vip": "icon_currency_vip",
-    "icon.food": "icon_res_rations", "icon.steel": "icon_res_steel", "icon.fuel": "icon_res_fuel", "icon.ammo": "icon_res_ammo",
+    "icon.gold": "icon_currency_gold",
+    "icon.vip": "icon_currency_vip",
+    "icon.food": "icon_res_rations",
+    "icon.steel": "icon_res_steel",
+    "icon.fuel": "icon_res_fuel",
+    "icon.ammo": "icon_res_ammo",
     "icon.parts": "icon_zeppelin_parts",
-    "icon.shop": "icon_shop", "icon.pack_basic": "icon_package_basic", "icon.pack_premium": "icon_package_premium",
-    "icon.sp_build": "icon_speedup_build", "icon.sp_heal": "icon_speedup_heal", "icon.sp_research": "icon_speedup_research",
-    "icon.sp_train": "icon_speedup_training", "icon.sp_univ": "icon_speedup_universal",
-    "icon.attack": "icon_attack", "icon.battle": "icon_battle", "icon.counter": "icon_counter", "icon.defend": "icon_defend", "icon.target": "icon_target",
-    "map.marker": "map_marker", "map.battle": "map_battle", "map.flag": "map_flag", "map.route": "map_route", "map.city": "map_city",
-    "world.icon.rebel": "building_rebel_camp", "world.icon.npc": "building_npc_city", "world.icon.field": "building_gather_point", "world.icon.command": "building_high_command",
+    "icon.shop": "icon_shop",
+    "icon.pack_basic": "icon_package_basic",
+    "icon.pack_premium": "icon_package_premium",
+    "icon.sp_build": "icon_speedup_build",
+    "icon.sp_heal": "icon_speedup_heal",
+    "icon.sp_research": "icon_speedup_research",
+    "icon.sp_train": "icon_speedup_training",
+    "icon.sp_univ": "icon_speedup_universal",
+    "icon.attack": "icon_attack",
+    "icon.battle": "icon_battle",
+    "icon.counter": "icon_counter",
+    "icon.defend": "icon_defend",
+    "icon.target": "icon_target",
+    "map.marker": "map_marker",
+    "map.battle": "map_battle",
+    "map.flag": "map_flag",
+    "map.route": "map_route",
+    "map.city": "map_city",
+    "world.icon.rebel": "building_rebel_camp",
+    "world.icon.npc": "building_npc_city",
+    "world.icon.field": "building_gather_point",
+    "world.icon.command": "building_high_command",
     "city.base": "city_interior_base"
   },
-  "unassigned": ["building_rations_factory", "building_fuel_refinery", "building_zeppelin_hangar"],
-  "unassigned_note": "Ältere Familien aus V3-Truppenpaket, laut README nicht automatisch gleichsetzen (rations_factory ≠ ration_factory, fuel_refinery ≠ refinery, zeppelin_hangar ≠ zeppelin_dock). Ebenso alle *_t6-Pfade (legacy_unmapped)."
+  "unassigned": [
+    "building_rations_factory",
+    "building_fuel_refinery",
+    "building_zeppelin_hangar"
+  ],
+  "unassigned_note": "Ältere Familien aus V3-Truppenpaket, laut README nicht automatisch gleichsetzen (rations_factory ≠ ration_factory, fuel_refinery ≠ refinery, zeppelin_hangar ≠ zeppelin_dock). Ebenso alle *_t6-Pfade (legacy_unmapped).",
+  "extra_manifests": [
+    "art/city-hd/manifest.json"
+  ],
+  "superseded": {
+    "city_interior": "city_interior_hd (bespielbare Innenansicht, 16:9)"
+  }
 }

@@ -92,11 +92,18 @@ def main():
     man = json.load(open(os.path.join(V3, 'manifest.json'), encoding='utf-8'))
     gm = json.load(open(os.path.join(ROOT, 'art', 'game-mapping.json'), encoding='utf-8'))
     caps = gm['caps']
+    # Zusatzpakete (z. B. art/city-hd) im selben Manifest-Format; Pfade relativ zum Paketordner
+    extra, hotspots = [], {}
+    for mp in gm.get('extra_manifests', []):
+        em = json.load(open(os.path.join(ROOT, mp), encoding='utf-8')); base = os.path.dirname(os.path.join(ROOT, mp))
+        for a in em['assets']: extra.append(dict(a, _base=base))
+        if 'hotspots' in em: hotspots = {'size': em.get('size'), 'tiers': em['hotspots']}
+    sup = gm.get('superseded', {})
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if f.startswith('v3_'): os.remove(os.path.join(OUT, f))
     assets, made, kb = {}, 0, 0
-    for a in man['assets']:
+    for a in man['assets'] + extra:
         aid, fam, t = a['id'], family(a['id']), tier_of(a['id'])
         unit = fam.startswith('unit_')
         if unit: locked = t > caps['unit']
@@ -105,10 +112,11 @@ def main():
         e = {'f': fam, 't': t, 'st': a['status'], 'ex': bool(a['exists']), 'lk': locked, 'k': None}
         if a.get('legacy_unmapped'): e['legacy'] = True
         if a.get('quality_note'): e['q'] = a['quality_note']
+        if fam in sup: e['sup'] = sup[fam]
         if not a['exists']:
             e['p'] = a['prompt']; e['d'] = a.get('description', '')
-        elif not locked:
-            src = os.path.join(V3, a['path'])
+        elif not locked and fam not in sup:
+            src = os.path.join(a.get('_base', V3), a['path'])
             if unit:                                     # Truppenbilder unverändert – nur skaliert
                 im = fit(Image.open(src).convert('RGBA'), 256); q = 88
             elif a['path'].startswith('assets/icons/') or (a['path'].startswith('assets/world/') and Image.open(src).size == (512, 512)):
@@ -119,6 +127,8 @@ def main():
                 im = fit(ellipse_mask(src), 260); q = 84
             elif fam == 'city_interior':
                 im = Image.open(src).convert('RGB'); q = 76
+            elif fam == 'city_interior_hd':                   # bespielbarer Hintergrund: volle Auflösung, nichts beschnitten
+                im = Image.open(src).convert('RGB'); q = 84
             else:                                        # draft_crop mit dunklem Hintergrund
                 im = fit(cutout(src), 300); q = 86
             key = 'v3_' + aid
@@ -128,7 +138,7 @@ def main():
             made += 1; kb += os.path.getsize(p) / 1024
         assets[aid] = e
     reg = {'v': man['schema_version'], 'caps': caps, 'design_max': gm['design_max'], 'bands': gm['bands'],
-           'slots': gm['slots'], 'single': gm['single'], 'unassigned': gm['unassigned'], 'assets': assets}
+           'slots': gm['slots'], 'single': gm['single'], 'unassigned': gm['unassigned'], 'hotspots': hotspots, 'assets': assets}
     json.dump(reg, open(REG, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     n = len(assets); ex = sum(1 for e in assets.values() if e['ex']); lk = sum(1 for e in assets.values() if e['ex'] and e['lk'])
     print(f'{n} registriert · {ex} vorhanden · {made} ins Spiel ({kb:.0f} KB) · {lk} gesperrte Reserve · {n - ex} fehlen')

@@ -1,0 +1,402 @@
+{
+ "schema_version": 1,
+ "package": "Stadt-Innenansicht HD (Patric, 10.12.2026)",
+ "size": [
+  1670,
+  941
+ ],
+ "assets": [
+  {
+   "id": "city_interior_hd_t1",
+   "path": "assets/city_interior_hd_t1.png",
+   "status": "draft_full",
+   "exists": true,
+   "tier": 1,
+   "reserve": false,
+   "description": "Stadt-Innenansicht T1 (bespielbar, 1670 × 941)",
+   "prompt": "Dateiname: assets/city_interior_hd_t1.png. Stadt-Innenansicht Ausbaustufe 1, isometrische Festung auf Klippen mit Wasserfällen, Hauptquartier in der Mitte, Fahrzeughangar links, Zeppelin-Dock rechts oben, Tor und Brücke unten. Eigenständiges futuristisches Militärdesign 2030–2050, Graphit, Titan, Oliv, Bronze, dezente cyanfarbene Akzente, keine Schrift oder Logos, 16:9."
+  },
+  {
+   "id": "city_interior_hd_t2",
+   "path": "assets/city_interior_hd_t2.png",
+   "status": "draft_full",
+   "exists": true,
+   "tier": 2,
+   "reserve": false,
+   "description": "Stadt-Innenansicht T2 (bespielbar, 1670 × 941)",
+   "prompt": "Dateiname: assets/city_interior_hd_t2.png. Stadt-Innenansicht Ausbaustufe 2, isometrische Festung auf Klippen mit Wasserfällen, Hauptquartier in der Mitte, Fahrzeughangar links, Zeppelin-Dock rechts oben, Tor und Brücke unten. Eigenständiges futuristisches Militärdesign 2030–2050, Graphit, Titan, Oliv, Bronze, dezente cyanfarbene Akzente, keine Schrift oder Logos, 16:9."
+  },
+  {
+   "id": "city_interior_hd_t3",
+   "path": "assets/city_interior_hd_t3.png",
+   "status": "draft_full",
+   "exists": true,
+   "tier": 3,
+   "reserve": false,
+   "description": "Stadt-Innenansicht T3 (bespielbar, 1670 × 941)",
+   "prompt": "Dateiname: assets/city_interior_hd_t3.png. Stadt-Innenansicht Ausbaustufe 3, isometrische Festung auf Klippen mit Wasserfällen, Hauptquartier in der Mitte, Fahrzeughangar links, Zeppelin-Dock rechts oben, Tor und Brücke unten. Eigenständiges futuristisches Militärdesign 2030–2050, Graphit, Titan, Oliv, Bronze, dezente cyanfarbene Akzente, keine Schrift oder Logos, 16:9."
+  },
+  {
+   "id": "city_interior_hd_t4",
+   "path": "assets/city_interior_hd_t4.png",
+   "status": "draft_full",
+   "exists": true,
+   "tier": 4,
+   "reserve": false,
+   "description": "Stadt-Innenansicht T4 (bespielbar, 1670 × 941)",
+   "prompt": "Dateiname: assets/city_interior_hd_t4.png. Stadt-Innenansicht Ausbaustufe 4, isometrische Festung auf Klippen mit Wasserfällen, Hauptquartier in der Mitte, Fahrzeughangar links, Zeppelin-Dock rechts oben, Tor und Brücke unten. Eigenständiges futuristisches Militärdesign 2030–2050, Graphit, Titan, Oliv, Bronze, dezente cyanfarbene Akzente, keine Schrift oder Logos, 16:9."
+  },
+  {
+   "id": "city_interior_hd_t5",
+   "path": "assets/city_interior_hd_t5.png",
+   "status": "draft_full",
+   "exists": true,
+   "tier": 5,
+   "reserve": true,
+   "description": "Stadt-Innenansicht T5 (bespielbar, 1670 × 941)",
+   "prompt": "Dateiname: assets/city_interior_hd_t5.png. Stadt-Innenansicht Ausbaustufe 5, isometrische Festung auf Klippen mit Wasserfällen, Hauptquartier in der Mitte, Fahrzeughangar links, Zeppelin-Dock rechts oben, Tor und Brücke unten. Eigenständiges futuristisches Militärdesign 2030–2050, Graphit, Titan, Oliv, Bronze, dezente cyanfarbene Akzente, keine Schrift oder Logos, 16:9."
+  }
+ ],
+ "hotspots": {
+  "1": {
+   "hq": [
+    800,
+    290,
+    160,
+    115
+   ],
+   "barracks": [
+    425,
+    360,
+    135,
+    80
+   ],
+   "hosp": [
+    585,
+    472,
+    95,
+    45
+   ],
+   "steel": [
+    1167,
+    340,
+    78,
+    60
+   ],
+   "fuel": [
+    1283,
+    335,
+    58,
+    55
+   ],
+   "airfield": [
+    1405,
+    165,
+    205,
+    100
+   ],
+   "wall": [
+    1030,
+    690,
+    85,
+    75
+   ],
+   "lab": [
+    820,
+    590,
+    140,
+    60
+   ],
+   "depot": [
+    1190,
+    500,
+    150,
+    50
+   ],
+   "bank": [
+    505,
+    605,
+    175,
+    55
+   ],
+   "farm": [
+    1430,
+    460,
+    130,
+    50
+   ]
+  },
+  "2": {
+   "hq": [
+    870,
+    245,
+    230,
+    170
+   ],
+   "barracks": [
+    420,
+    325,
+    140,
+    75
+   ],
+   "lab": [
+    345,
+    485,
+    75,
+    70
+   ],
+   "fuel": [
+    470,
+    595,
+    90,
+    65
+   ],
+   "steel": [
+    200,
+    300,
+    70,
+    65
+   ],
+   "hosp": [
+    550,
+    450,
+    90,
+    50
+   ],
+   "depot": [
+    1250,
+    475,
+    90,
+    60
+   ],
+   "bank": [
+    1440,
+    410,
+    80,
+    60
+   ],
+   "farm": [
+    1360,
+    305,
+    90,
+    55
+   ],
+   "airfield": [
+    1470,
+    120,
+    190,
+    100
+   ],
+   "wall": [
+    1045,
+    640,
+    140,
+    80
+   ]
+  },
+  "3": {
+   "hq": [
+    860,
+    235,
+    225,
+    195
+   ],
+   "barracks": [
+    400,
+    320,
+    165,
+    80
+   ],
+   "lab": [
+    360,
+    470,
+    60,
+    55
+   ],
+   "fuel": [
+    465,
+    570,
+    95,
+    65
+   ],
+   "steel": [
+    230,
+    390,
+    70,
+    60
+   ],
+   "depot": [
+    540,
+    460,
+    105,
+    65
+   ],
+   "bank": [
+    1150,
+    200,
+    130,
+    65
+   ],
+   "farm": [
+    1305,
+    300,
+    110,
+    60
+   ],
+   "hosp": [
+    1425,
+    410,
+    90,
+    60
+   ],
+   "airfield": [
+    1470,
+    105,
+    190,
+    95
+   ],
+   "wall": [
+    1060,
+    620,
+    140,
+    100
+   ]
+  },
+  "4": {
+   "hq": [
+    870,
+    230,
+    215,
+    195
+   ],
+   "barracks": [
+    425,
+    330,
+    135,
+    70
+   ],
+   "lab": [
+    325,
+    460,
+    65,
+    55
+   ],
+   "fuel": [
+    430,
+    565,
+    80,
+    55
+   ],
+   "steel": [
+    245,
+    340,
+    50,
+    60
+   ],
+   "depot": [
+    545,
+    465,
+    105,
+    65
+   ],
+   "bank": [
+    1115,
+    190,
+    120,
+    65
+   ],
+   "farm": [
+    1295,
+    300,
+    105,
+    60
+   ],
+   "hosp": [
+    1390,
+    395,
+    90,
+    55
+   ],
+   "airfield": [
+    1470,
+    110,
+    190,
+    95
+   ],
+   "wall": [
+    1060,
+    620,
+    120,
+    100
+   ]
+  },
+  "5": {
+   "hq": [
+    870,
+    230,
+    215,
+    195
+   ],
+   "barracks": [
+    425,
+    330,
+    135,
+    70
+   ],
+   "lab": [
+    325,
+    460,
+    65,
+    55
+   ],
+   "fuel": [
+    430,
+    565,
+    80,
+    55
+   ],
+   "steel": [
+    245,
+    340,
+    50,
+    60
+   ],
+   "depot": [
+    545,
+    465,
+    105,
+    65
+   ],
+   "bank": [
+    1115,
+    190,
+    120,
+    65
+   ],
+   "farm": [
+    1295,
+    300,
+    105,
+    60
+   ],
+   "hosp": [
+    1390,
+    395,
+    90,
+    55
+   ],
+   "airfield": [
+    1470,
+    110,
+    190,
+    95
+   ],
+   "wall": [
+    1060,
+    620,
+    120,
+    100
+   ]
+  }
+ }
+}

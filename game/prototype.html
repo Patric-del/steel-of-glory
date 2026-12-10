@@ -59,7 +59,7 @@ img.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));transfor
 .r.full b{color:var(--bad)}
 </style>
 <div id="app">
-<canvas id="cv"></canvas><div id="vign"></div>
+<canvas id="cv"></canvas><div id="vign"></div><div id="ciRing"></div>
 <div id="hud">
  <div class="top">
   <button id="avatar" aria-label="Kommandant"><svg><use href="#i-cmd"/></svg><span class="lv" id="hlv">1</span></button>
@@ -766,6 +766,13 @@ input[type=range]{accent-color:#e8b84f}
 .spdrow{display:flex;gap:6px;flex-wrap:wrap}.spdrow .btn{flex:1;min-width:130px}.spopen{display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .spi{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 50%,#000));border:1px solid rgba(0,0,0,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);vertical-align:middle;flex:none}
 .ball .bimg2{width:78%;height:78%;object-fit:cover;border-radius:50%}
+#ciRing{position:absolute;z-index:4;display:none;pointer-events:auto;min-width:220px;max-width:min(92vw,380px);background:linear-gradient(180deg,rgba(36,42,45,.94),rgba(20,24,26,.94));border:1.5px solid #c9a24a;border-radius:14px;padding:8px 10px 10px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#ciRing.on{display:block;animation:ciIn .16s ease-out}@keyframes ciIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.cit{display:flex;flex-direction:column;align-items:center;margin-bottom:7px}.cit b{font:700 15px Oswald,sans-serif;color:#ffe7a8;letter-spacing:.5px;text-transform:uppercase}.cit span{font:500 11px Inter,sans-serif;color:#b9b19a;text-align:center}
+.cibs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.cib{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#f1e6c8;font:600 10px Oswald,sans-serif;padding:0;width:54px;cursor:pointer}
+.cib i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;background:radial-gradient(circle at 40% 30%,#56616a,#262d31);border:2px solid #c9a24a;box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+.cib.green i{background:radial-gradient(circle at 40% 30%,#7fd36a,#2f7a24)}.cib.blue i{background:radial-gradient(circle at 40% 30%,#76a8e0,#24507e)}.cib.gold i{background:radial-gradient(circle at 40% 30%,#f5d27a,#9a6c1a);color:#2a1a04}
+.cib[disabled]{opacity:.5}.cil .btns{margin-top:6px;gap:6px}
 .atabs{display:flex;gap:6px;margin:10px 0}.atabs button{flex:1;padding:7px 0;border-radius:8px;border:1px solid rgba(201,162,74,.35);background:rgba(0,0,0,.3);color:#cdbb8e;font:600 12px Oswald,sans-serif}.atabs button.on{background:#c9a24a;color:#1d1406}
 .arow{border-top:1px solid rgba(201,162,74,.18);padding:7px 0}.arh{display:flex;justify-content:space-between;gap:8px;font-size:11px}.arh b{color:#e8d9b0;font:600 12px Oswald,sans-serif}.arh span{color:#9aa;text-align:right}
 .arc{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.ac{width:44px;border-radius:6px;border:1px solid rgba(201,162,74,.25);background:rgba(0,0,0,.3);text-align:center;font:600 10px Oswald,sans-serif;color:#cdbb8e;padding:2px}
@@ -1777,12 +1784,96 @@ function top(){const cp=cap();if(S.st){const pw=power();if(pw>S.st.maxPow)S.st.m
  RES.forEach(r=>{roll($('#rv-'+r),Math.floor(S.res[r]),fmtN);$('#rr-'+r).textContent=S.res[r]>=cp?'Lager voll':`+${fmtN(rate(r)*60)}/Min`;$('#r-'+r).classList.toggle('full',S.res[r]>=cp)})}
 
 /* ---------- Canvas & camera ---------- */
+/* =====================================================================
+   BESPIELBARE STADT-INNENANSICHT (V3) – wie in GoG: gemalte Stadt der aktuellen Ausbaustufe (HQ-Stufe → T1…T4,
+   aus der Asset-Registry 'city.interior'), Verschieben/Zoomen, tippbare Gebäude-Hotspots mit Status-Badges
+   und kompaktem Aktionsring. Fehlt das Bild oder steht der Schalter auf „Klassisch“, bleibt die bisherige Stadt.
+   Die Gebäude sind Teil des Bildes – es werden keine Gebäude zusätzlich gezeichnet (keine Doppelung).
+   ===================================================================== */
+const CI_GROUPS={hq:['hq'],barracks:['barracks'],lab:['lab'],hosp:['hosp'],depot:['depot'],airfield:['airfield'],wall:['wall'],
+ steel:['steel1','steel2','steel3'],fuel:['fuel1','fuel2'],bank:['bank1','bank2'],farm:['farm1','farm2','farm3','farm4']};
+const CIX=-835,CIY=0;let CIW=1670,CIH=941,ciLast=null,ciSel=null,ciHits=[];
+const ciKey=()=>(S&&S.lv)?arKey('city.interior',Math.max(1,S.lv.hq)):null;
+const ciImg=()=>{const k=ciKey();return k?sprImgK(k):null};
+const ciSpots=()=>{const H=AR&&AR.hotspots;return H&&H.tiers?H.tiers[arBand('building',Math.max(1,S.lv.hq))]||null:null};
+function ciActive(){const im=ciImg();if(!im||!ciSpots())return false;CIW=im.naturalWidth;CIH=im.naturalHeight;return true}
+/* Hotspot g in Weltkoordinaten: {x,y,rx,ry} */
+function ciSpot(g){const sp=ciSpots(),v=sp&&sp[g];if(!v)return null;const sz=AR.hotspots.size||[CIW,CIH],kx=CIW/sz[0],ky=CIH/sz[1];return{x:CIX+v[0]*kx,y:CIY+v[1]*ky,rx:v[2]*kx,ry:v[3]*ky}}
+const ciGroupOf=pid=>Object.keys(CI_GROUPS).find(g=>CI_GROUPS[g].includes(pid));
+const ciCanUp=pid=>{const p=PLOT[pid],L=S.lv[pid],nl=L+1;if(L>=MAXL||S.bq.find(b=>b.pid===pid))return false;if(pid!=='hq'&&nl>S.lv.hq)return false;if(p.t==='airfield'&&S.lv.barracks<10)return false;return true};
+/* Status einer Gebäudegruppe: Stufen, Bau läuft, Ausbau möglich, Einsammeln bereit */
+function ciState(g){const ps=CI_GROUPS[g],T=TYPES[PLOT[ps[0]].t],lv=ps.map(id=>S.lv[id]),q=S.bq.filter(b=>ps.includes(b.pid)),freeB=S.bq.length<S.builders;
+ const upAble=ps.filter(ciCanUp),upNow=freeB?upAble.filter(id=>afford(bcost(PLOT[id].t,S.lv[id]+1))):[];
+ const st=T.prod?ps.reduce((a,id)=>a+(S.lv[id]?Math.floor(S.stash[id]||0):0),0):0,ready=T.prod&&ps.some(id=>S.lv[id]&&(S.stash[id]||0)>=Math.max(5,rateP(PLOT[id])*15));
+ return{ps,T,lv,max:Math.max(...lv),built:lv.filter(x=>x>0).length,q,upAble,upNow,st,ready,allMax:lv.every(x=>x>=MAXL)}}
+/* Kleines Badge über dem Gebäude – konstante Bildschirmgröße, bewegt sich mit der Ansicht */
+function ciBadge(g,n){const s=ciSpot(g);if(!s)return;const c=cam.city,k=1/c.z,st=ciState(g),x=s.x,y=s.y-s.ry*.72;
+ ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+ const multi=st.ps.length>1,txt=st.max?(multi?`${st.built}× · ${st.max}`:`${st.max}`):'Bauen';
+ ctx.font='700 11px Oswald,Inter,sans-serif';const tw=ctx.measureText(txt).width+16,bw=Math.max(28,tw);
+ ctx.fillStyle='rgba(18,22,24,.86)';ctx.strokeStyle=g===ciSel?'#ffd36a':'rgba(201,162,74,.9)';ctx.lineWidth=g===ciSel?2:1.2;
+ ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-bw/2,-10,bw,20,10);else ctx.rect(-bw/2,-10,bw,20);ctx.fill();ctx.stroke();ctx.fillStyle=st.allMax?'#ffd36a':'#f1e6c8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,0,1);
+ let ix=bw/2+12;const dot=(col,glyph,pulse)=>{const r=10+(pulse?Math.sin(n/220)*1.2:0);ctx.beginPath();ctx.arc(ix,0,r,0,7);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.stroke();ctx.fillStyle='#fff';ctx.font='700 12px Inter,sans-serif';ctx.fillText(glyph,ix,1);ix+=23};
+ if(st.q.length){const b=st.q[0],f=Math.min(1,Math.max(0,(n-b.start)/(b.end-b.start)));dot('#3a6ea8','⚒');ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-bw/2,13,bw,4);ctx.fillStyle='#ffd36a';ctx.fillRect(-bw/2,13,bw*f,4);
+  ctx.font='600 10px Inter,sans-serif';ctx.fillStyle='#fff';ctx.fillText(fmtT((b.end-n)/1000),0,26)}
+ else if(st.upNow.length)dot('#3f9a3a','↑',true);
+ if(st.ready){const r=st.T.prod,im=sprImgK(arOne(AR_IC[r])||('i_'+r));ctx.beginPath();ctx.arc(ix,0,13+Math.sin(n/260)*1.5,0,7);ctx.fillStyle='rgba(255,247,225,.95)';ctx.fill();ctx.strokeStyle='#e0a83e';ctx.lineWidth=2;ctx.stroke();
+  if(im)ctx.drawImage(im,ix-9,-9,18,18);ciHits.push({g,collect:1,x:x+ix*k,y,r:16*k})}
+ ctx.restore()}
+function drawInterior(n){const im=ciImg(),key=ciKey(),c=cam.city;
+ if(ciLast!==key){ciLast=key;const h=ciSpot('hq');c.z=Math.max(VW/CIW,VH/CIH)*1.05;c.x=h?h.x:CIX+CIW/2;c.y=h?h.y+40:CIY+CIH/2;clampCam()}
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,CIX,CIY,CIW,CIH);ctx.restore();
+ bubbles=[];ciHits=[];
+ if(ciSel){const s=ciSpot(ciSel);if(s){ctx.save();ctx.beginPath();ctx.ellipse(s.x,s.y,s.rx,s.ry,0,0,7);ctx.lineWidth=3/c.z;ctx.strokeStyle=`rgba(255,211,106,${.65+.3*Math.sin(n/200)})`;ctx.shadowColor='#ffd36a';ctx.shadowBlur=14;ctx.stroke();
+  ctx.fillStyle='rgba(255,211,106,.08)';ctx.fill();ctx.restore()}}
+ Object.keys(CI_GROUPS).forEach(g=>ciBadge(g,n));
+ if(S.air&&S.air.busy){const f=(n/9000)%1,a=f*Math.PI*2,h=ciSpot('hq')||{x:0,y:400};bomber(h.x+Math.cos(a)*520,h.y-120+Math.sin(a)*160,.9,a+Math.PI)}}
+/* Tippen: zuerst Einsammel-Blasen, dann das Gebäude, dessen Ellipse am besten passt */
+function ciTap(w){for(const h of ciHits)if(h.collect&&Math.hypot(w.x-h.x,w.y-h.y)<h.r*1.4){ciCollect(h.g);return}
+ let best=null,bd=1.05;Object.keys(CI_GROUPS).forEach(g=>{const s=ciSpot(g);if(!s)return;const d=Math.hypot((w.x-s.x)/s.rx,(w.y-s.y)/s.ry);if(d<bd){bd=d;best=g}});
+ if(best&&best!==ciSel){ciSel=best;SFX.click&&SFX.click();ciRender()}else ciClose()}
+function ciCollect(g){CI_GROUPS[g].forEach(id=>{if(S.lv[id]&&(S.stash[id]||0)>=1)act.collect(id)});ciRender()}
+function ciClose(){ciSel=null;const r=$('#ciRing');if(r){r.classList.remove('on');r.innerHTML=''}}
+const ciName=g=>{const T=TYPES[PLOT[CI_GROUPS[g][0]].t];return T.n};
+/* Kompaktes Aktionsmenü am Gebäude: Stufe, Status, Ausbau/Beschleunigen/Einsammeln, Sprung in den Spielbereich */
+function ciRender(){const r=$('#ciRing');if(!r)return;if(!ciSel||mode!=='city'||!ciActive())return ciClose();const g=ciSel,st=ciState(g),multi=st.ps.length>1,n=now();
+ const B=[],btn=(id,lab,glyph,cls,dis)=>B.push(`<button class="cib ${cls||''}" ${dis?'disabled':''} onclick="ciAct('${id}')"><i>${glyph}</i><span>${lab}</span></button>`);
+ btn('info',multi?'Übersicht':'Details','ℹ');
+ if(st.q.length)btn('speed','Tempo','⏩','blue');
+ else if(st.allMax)btn('max','Maximum','★','',1);
+ else btn('up',st.upNow.length?'Ausbau':'Ausbau…','↑',st.upNow.length?'green':'');
+ if(st.ready)btn('collect','Sammeln','⬇','gold');
+ if(g==='barracks'&&S.lv.barracks)btn('train','Truppen','⚔','gold');
+ if(g==='lab'&&S.lv.lab)btn('research','Forschung','⚗','gold');
+ if(g==='airfield'&&S.air)btn('air','Zeppelin','✈','gold');
+ if(g==='hosp'&&S.lv.hosp&&usum(S.wounded))btn('heal','Heilen','✚','gold');
+ const sub=st.q.length?`Bau läuft → Stufe ${st.q[0].L} · ${fmtT((st.q[0].end-n)/1000)}`:st.allMax?`Höchste Stufe (${MAXL}) – weitere Stufen sind Update-Reserve`:st.max?(multi?`${st.built} von ${st.ps.length} gebaut · bis Stufe ${st.max}`:`Stufe ${st.max} von ${MAXL}`):'Noch nicht gebaut';
+ r.innerHTML=`<div class="cit"><b>${ciName(g)}</b><span>${sub}</span></div><div class="cibs">${B.join('')}</div>`;r.classList.add('on');ciPos()}
+function ciPos(){const r=$('#ciRing');if(!ciSel||!r||!r.classList.contains('on'))return;const s=ciSpot(ciSel);if(!s)return;const c=cam.city,sx=(s.x-c.x)*c.z+VW/2,sy=(s.y+s.ry*.55-c.y)*c.z+VH/2;
+ const w=r.offsetWidth||260,h=r.offsetHeight||110;r.style.left=Math.max(6,Math.min(VW-w-6,sx-w/2))+'px';r.style.top=Math.max(150,Math.min(VH-h-150,sy))+'px'}
+window.ciAct=a=>{const g=ciSel;if(!g)return;const st=ciState(g),ps=st.ps,low=[...ps].sort((x,y)=>S.lv[x]-S.lv[y]);
+ const sheet=pid=>{ciClose();window.gogSkip=1;act.plot(pid)};
+ if(a==='info')return ps.length>1?(ciClose(),openSheet(()=>ciListHTML(g))):sheet(ps[0]);
+ if(a==='speed'){const q=st.q[0];ciClose();return spOpen('b',q.pid)}
+ if(a==='up'){const pid=st.upNow.sort((x,y)=>S.lv[x]-S.lv[y])[0];if(pid){act.up(pid);return ciRender()}return sheet(st.upAble.sort((x,y)=>S.lv[x]-S.lv[y])[0]||low[0])}
+ if(a==='collect')return ciCollect(g);
+ ciClose();if(a==='train')return gogOpen('train');if(a==='research')return gogOpen('research');if(a==='air')return gogOpen('air');if(a==='heal')return sheet('hosp')};
+/* Übersicht einer Gruppe mit mehreren Bauplätzen (Farmen, Stahlwerke, Raffinerien, Munitionsfabriken) */
+function ciListHTML(g){const st=ciState(g),T=st.T,n=now();
+ return`<div class="sh-head">${arBig(arKey('city.'+PLOT[st.ps[0]].t,Math.max(1,st.max)),plotIcon(PLOT[st.ps[0]].t))}<div><h2>${T.n}</h2><div class="muted">${st.built} von ${st.ps.length} Bauplätzen gebaut · Höchststufe ${MAXL}</div></div></div><p class="muted small">${T.d}</p>
+ ${st.ps.map((pid,i)=>{const L=S.lv[pid],q=S.bq.find(b=>b.pid===pid),stash=Math.floor(S.stash[pid]||0);
+  return`<div class="box cil"><div class="kv"><b>${T.n} ${i+1}</b><span class="muted">${L?`Stufe ${L} / ${MAXL}`:'Bauplatz'}</span></div>
+  ${q?`<div class="small">Bau läuft → Stufe ${q.L} · <span class="cd" data-end="${q.end}"></span></div>`:''}${T.prod&&L?`<div class="small muted">Bereit: ${ic(T.prod)} ${fmtN(stash)}</div>`:''}
+  <div class="btns"><button class="btn sm sec" onclick="window.gogSkip=1;act.plot('${pid}')">Details</button>${!q&&L<MAXL?`<button class="btn sm ${ciCanUp(pid)&&afford(bcost(PLOT[pid].t,L+1))&&S.bq.length<S.builders?'green':'sec'}" onclick="window.gogSkip=1;act.plot('${pid}')">${L?'Ausbauen':'Bauen'}</button>`:''}${T.prod&&stash>=1?`<button class="btn sm gold" onclick="act.collect('${pid}');renderSheet()">Einsammeln</button>`:''}</div></div>`}).join('')}`}
+function ciFocus(pid){if(!ciActive())return false;const g=ciGroupOf(pid),s=g&&ciSpot(g);if(!s)return false;const c=cam.city;c.x=s.x;c.y=s.y+60;clampCam();return true}
+
 const cv=$('#cv'),ctx=cv.getContext('2d');let VW=400,VH=800,DPR=1,mode='city';
 const cam={city:{x:0,y:0,z:1},world:{x:0,y:0,z:1}};
 const P=(gx,gy,z=0)=>({x:(gx-gy)*TW/2,y:(gx+gy)*TH/2-z});
 function resize(){const r=$('#app').getBoundingClientRect();VW=r.width;VH=r.height;DPR=devicePixelRatio||1;cv.width=VW*DPR;cv.height=VH*DPR;clampCam()}
 function initCams(){cam.city={x:64,y:332,z:Math.min(VW/1536,VH/857)*1.15};const b=P(BX+.5,BY+.5);cam.world={x:b.x,y:b.y,z:.8}}
 function clampCam(){const c=cam[mode],G=mode==='city'?CG:WG;c.z=Math.min(2.6,Math.max(mode==='city'?.45:.22,c.z));
+ if(mode==='city'&&typeof CIX!=='undefined'&&ciActive()){const zc=Math.max(VW/CIW,VH/CIH);c.z=Math.max(zc,Math.min(zc*2.6,c.z));const hw=VW/2/c.z,hh=VH/2/c.z,cl=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));c.x=cl(c.x,CIX+hw,CIX+CIW-hw);c.y=cl(c.y,CIY+hh,CIY+CIH-hh);return}
  if(mode==='city'&&typeof IMW!=='undefined'&&cityImg()){const zmin=Math.min(VW/IMW,VH/IMH)*.92;c.z=Math.max(zmin,Math.min(2.2,c.z));const hw=VW/2/c.z,hh=VH/2/c.z,mx=90,my=110;const cl=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));c.x=cl(c.x,IMX+hw-mx,IMX+IMW-hw+mx);c.y=cl(c.y,IMY+hh-my,IMY+IMH-hh+my);return}
  const half=G*TW/2;c.x=Math.max(-half,Math.min(half,c.x));c.y=Math.max(0,Math.min(G*TH,c.y))}
 const toWorld=(sx,sy)=>{const c=cam[mode];return{x:(sx-VW/2)/c.z+c.x,y:(sy-VH/2)/c.z+c.y}};
@@ -1794,6 +1885,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=cam[mode];
  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];c.z=pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d;clampCam()}
  else if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));c.x=drag.cx-dx/c.z;c.y=drag.cy-dy/c.z;clampCam();if(drag.moved>8)hideHint()}});
+setInterval(()=>{if(ciSel&&!document.querySelector('#sheetWrap.on,#panel.on,#gog.on'))ciRender()},1000);
 function up(e){const was=drag,r=cv.getBoundingClientRect();ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
  if(was&&ptrs.size===0&&was.moved<8)tap(e.clientX-r.left,e.clientY-r.top);if(ptrs.size===0)drag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null});
@@ -1975,7 +2067,7 @@ function sprImgK(k){const d=window.SPR_DATA;if(!d||!d[k])return null;let im=SPR[
 function drawLotSpr(p,im){const l=LOT[p.id],w=l[2],h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,l[0]+IMX-w/2,l[1]+IMY-h,w,h);ctx.restore()}
 let cityBack=null;
 function makeCityBack(bg){try{const c=document.createElement('canvas');c.width=768;c.height=432;const x=c.getContext('2d');x.filter='blur(14px) brightness(.62) saturate(1.1)';x.drawImage(bg,-60,-34,888,500);cityBack=c}catch(e){cityBack=false}}
-function drawCity(n){const bg=cityImg();if(!bg)return drawCityGrid(n);
+function drawCity(n){if(ciActive())return drawInterior(n);const bg=cityImg();if(!bg)return drawCityGrid(n);
  if(cityBack===null)makeCityBack(bg);
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(cityBack)ctx.drawImage(cityBack,IMX-IMW*.6,IMY-IMH*.6,IMW*2.2,IMH*2.2);
  ctx.drawImage(bg,IMX,IMY,IMW,IMH);
@@ -2121,7 +2213,7 @@ function roll(el,v,fmt){if(!el)return;if(el._t===v)return;const from=el._v==null
 function frame(){requestAnimationFrame(frame);const c=cam[mode],n=now();ctx.setTransform(1,0,0,1,0,0);
  const g=ctx.createLinearGradient(0,0,0,cv.height);if(mode==='city'){g.addColorStop(0,'#24361f');g.addColorStop(1,'#1a2a17')}else{g.addColorStop(0,'#1f4a63');g.addColorStop(1,'#173a50')}ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(DPR*c.z,0,0,DPR*c.z,DPR*(VW/2-c.x*c.z),DPR*(VH/2-c.y*c.z));
- if(mode==='city'){drawCity(n);lifeCityTop(n)}else{drawWorld(n);lifeWorldTop(n)}drawFx(n)}
+ if(mode==='city'){drawCity(n);if(!ciActive())lifeCityTop(n);ciPos()}else{drawWorld(n);lifeWorldTop(n)}drawFx(n)}
 let fx=[];
 function drawFx(n){fx=fx.filter(f=>n-f.t0<f.dur);fx.forEach(f=>{if(f.scene!==mode)return;const k=(n-f.t0)/f.dur;if(k<0)return;
  if(f.k==='text'){ctx.globalAlpha=Math.min(1,2-2*k);ctx.font='800 16px Oswald,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(0,0,0,.8)';const y=f.y-k*34;ctx.strokeText(f.txt,f.x,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,y);ctx.globalAlpha=1}
@@ -2131,6 +2223,7 @@ function drawFx(n){fx=fx.filter(f=>n-f.t0<f.dur);fx.forEach(f=>{if(f.scene!==mod
   ctx.fillStyle=`rgba(255,${110+i*20},40,${1-kk})`;ctx.beginPath();ctx.arc(f.x+ox,f.y+oy-kk*14,5+kk*15,0,7);ctx.fill();ctx.fillStyle=`rgba(55,55,55,${.55*(1-kk)})`;ctx.beginPath();ctx.arc(f.x+ox*1.1,f.y+oy-kk*36,4+kk*14,0,7);ctx.fill()}}})}
 
 function tap(sx,sy){const w=toWorld(sx,sy);hideHint();
+ if(mode==='city'&&ciActive()){ciTap(w);return}
  if(mode==='city'){const rr=Math.max(18,22/cam.city.z);for(const b of bubbles)if(Math.hypot(w.x-b.x,w.y-b.y)<rr){act.collect(b.pid);return}
   let best=null,bd=1e9;PLOTS.forEach(p=>{const L=S.lv[p.id],h=p.t==='hq'?60:30*(L?1:.3),c=P(p.x+p.s/2,p.y+p.s/2,h/2),d=Math.hypot(w.x-c.x,(w.y-c.y)*1.2);if(d<52&&d<bd){bd=d;best=p}});if(best)act.plot(best.id);return}
  const{gx,gy}=toGrid(w.x,w.y+10);if(Math.abs(gx-BX-.5)<1.2&&Math.abs(gy-BY-.5)<1.2)return setMode('city');
@@ -2363,13 +2456,13 @@ function renderCmd(){stInit();const st=S.st,tabs=`<div class="tabs">${[['stats',
   ${h?`<div class="small" style="margin-top:4px">Stufe ${h.lv} · Bonus aktiv</div><div class="pb" style="height:6px"><div class="pbf" style="width:${h.xp/need*100}%"></div></div>`:`<div style="margin-top:6px">${hqok?`<button class="btn sm gold" onclick="act.hero('${id}')">${ic('gold')} ${H.cost} freischalten</button>`:`<span class="small warn" style="margin:0">Ab Hauptquartier Stufe ${H.hq}</span>`}</div>`}</div></div>`}).join('')+`
 `}
 /* Grafik-Übersicht: zeigt die zentrale Registry (alle 277 Einträge) mit Status – aktiv, gesperrte Reserve, fehlt (mit Bild-Prompt) */
-function arRegHTML(){const A=AR.assets,ids=Object.keys(A),f=window.arF,st=e=>!e.ex?'miss':e.lk?'lock':e.k?'on':'miss';
+function arRegHTML(){const A=AR.assets,ids=Object.keys(A),f=window.arF,st=e=>e.sup?'sup':!e.ex?'miss':e.lk?'lock':e.k?'on':'miss';
  const cnt=k=>ids.filter(i=>st(A[i])===k).length,fams={};ids.forEach(i=>{(fams[A[i].f]=fams[A[i].f]||[]).push(i)});
  const slotOf=fam=>{const s=Object.entries(AR.slots).find(([k,v])=>v.family===fam);if(s)return s[1].n+(s[1].future?'':' · '+s[0]);const o=Object.entries(AR.single).find(([k,v])=>v===fam);return o?o[0]:AR.unassigned.includes(fam)?'nicht zugeordnet (README: nicht gleichsetzen)':'—'};
  const tab=(k,n)=>`<button class="${f===k?'on':''}" onclick="act.artReg('${k}')">${n}</button>`;
  const rows=Object.entries(fams).map(([fam,list])=>{const items=list.filter(i=>f==='all'||st(A[i])===f);if(!items.length)return'';
   return`<div class="arow"><div class="arh"><b>${fam}</b><span>${slotOf(fam)}</span></div><div class="arc">${items.sort((a,b)=>(A[a].t||0)-(A[b].t||0)).map(i=>{const e=A[i],x=st(e),lab=e.t?'T'+e.t:'·';
-   return x==='on'?`<div class="ac on"><img src="${arSrc(e.k)}" alt=""><b>${lab}</b></div>`:x==='lock'?`<div class="ac lk"><i>🔒</i><b>${lab}</b></div>`:`<button class="ac miss" onclick="act.artPrompt('${i}')"><i>fehlt</i><b>${lab}${e.legacy?'*':''}</b></button>`}).join('')}</div></div>`}).join('');
+   return x==='sup'?`<div class="ac lk" title="${e.sup}"><i>ersetzt</i><b>${lab}</b></div>`:x==='on'?`<div class="ac on"><img src="${arSrc(e.k)}" alt=""><b>${lab}</b></div>`:x==='lock'?`<div class="ac lk"><i>🔒</i><b>${lab}</b></div>`:`<button class="ac miss" onclick="act.artPrompt('${i}')"><i>fehlt</i><b>${lab}${e.legacy?'*':''}</b></button>`}).join('')}</div></div>`}).join('');
  return`<div class="sh-head"><div class="big">${ic('power','')}</div><div><h2>Grafik-Übersicht</h2><div class="muted">Zentrale Asset-Registry V3 · Manifest-Schema ${AR.v}</div></div></div>
  <div class="box small"><div class="kv"><span>Aktiv im Spiel</span><b>${cnt('on')}</b></div><div class="kv"><span>Gesperrte Reserve (Gebäude ab ${MAXL+1}, Truppen ab T${TMAXT+1})</span><b>${cnt('lock')}</b></div><div class="kv"><span>Fehlt noch (Bild-Prompt vorhanden)</span><b>${cnt('miss')}</b></div>
  <div class="kv"><span>Grafikstil</span><b>${artOn()?'V3-Entwürfe':'Klassisch'}</b></div></div>
@@ -2410,7 +2503,7 @@ $('#rwB').onclick=()=>{$('#reward').classList.remove('on');SFX.coin()};
 function refresh(){if(gogView)gogRender();{const r=S.reports&&S.reports[0],t=document.getElementById('tickt');if(t)t.textContent=r?r.title:'Willkommen, Kommandant!'}renderChips();renderSide();renderRaid();renderQuest();renderPanel();renderSheet();badges();top();live()}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),2600)}
 function addGive(g){for(const k in g){if(isSp(k)||isVp(k)){const inv=spItems();inv[k]=(inv[k]||0)+g[k]}else if(k==='vp')vipAdd(g[k]);else if(k==='gold')S.gold+=g[k];else if(k==='builder')S.builders=2;else if(k==='hero'){if(!S.heroes[g[k]])S.heroes[g[k]]={lv:1,xp:0}}else if(U[k])S.troops[k]+=g[k];else S.res[k]+=g[k]}}
-function setMode(m){mode=m;$('#wbl').textContent=m==='city'?'WELT':'STADT';closeSheet();closePanel();clampCam()}
+function setMode(m){mode=m;ciClose();$('#wbl').textContent=m==='city'?'WELT':'STADT';closeSheet();closePanel();clampCam()}
 $('#worldBtn').onclick=()=>setMode(mode==='city'?'world':'city');
 function focus(gx,gy,z){const c=cam[mode],p=P(gx,gy);c.x=p.x;c.y=p.y+40;if(z)c.z=Math.max(c.z,z);clampCam()}
 
@@ -2421,7 +2514,7 @@ window.act={
   if(rnd){let f=null;for(let k=0;k<3000&&!f;k++){const a=3+Math.floor(Math.random()*(WG-6)),b=3+Math.floor(Math.random()*(WG-6));if(!teleWhy(a,b))f={x:a,y:b}}if(!f)return toast('Kein freier Ort gefunden');x=f.x;y=f.y}
   else{const w=teleWhy(x,y);if(w)return toast(w)}
   S.gold-=c;const n0=now(),o=P(BX+.5,BY+.5);fx.push({k:'boom',scene:'world',x:o.x,y:o.y-10,t0:n0,dur:1100});setBase(x,y);closeSheet();focus(x+.5,y+.5);const p=P(x+.5,y+.5);fx.push({k:'burst',scene:'world',x:p.x,y:p.y-10,t0:n0+200,dur:1200},{k:'text',scene:'world',x:p.x,y:p.y-60,t0:n0+200,dur:1600,txt:'Teleport!',col:'#ffd36a'});toast(`Basis teleportiert nach X ${x} · Y ${y}`);refresh();save()},
- plot(pid){if(!window.gogSkip&&S.lv[pid]&&((pid==='barracks')||(pid==='lab')||(pid==='airfield'&&S.air))){hideHint();if(mode!=='city')setMode('city');closePanel();closeSheet();return gogOpen(pid==='barracks'?'train':pid==='lab'?'research':'air')}window.gogSkip=0;hideHint();if(mode!=='city')setMode('city');closePanel();sel.plot=pid;const p=PLOT[pid];focus(p.x+p.s/2,p.y+p.s/2);openSheet(()=>sheetPlot(pid))},
+ plot(pid){if(!window.gogSkip&&S.lv[pid]&&((pid==='barracks')||(pid==='lab')||(pid==='airfield'&&S.air))){hideHint();if(mode!=='city')setMode('city');closePanel();closeSheet();return gogOpen(pid==='barracks'?'train':pid==='lab'?'research':'air')}window.gogSkip=0;hideHint();if(mode!=='city')setMode('city');closePanel();sel.plot=pid;const p=PLOT[pid];ciClose();if(!ciFocus(pid))focus(p.x+p.s/2,p.y+p.s/2);openSheet(()=>sheetPlot(pid))},
  idle(){const p=PLOTS.find(p=>!S.bq.find(b=>b.pid===p.id)&&S.lv[p.id]<MAXL&&(p.id==='hq'||S.lv[p.id]<S.lv.hq)&&afford(bcost(p.t,S.lv[p.id]+1)));act.plot(p?p.id:'hq')},
  ent(id){const e=ent(id);if(!e)return;sel.ent=id;UK.forEach(u=>pick[u]=S.troops[u]);openSheet(()=>sheetEnt(id))},
  findRebel(){setMode('world');const r=S.ents.filter(e=>e.k==='rebel'&&!e.busy).sort((a,b)=>a.L-b.L||Math.hypot(a.x-BX,a.y-BY)-Math.hypot(b.x-BX,b.y-BY))[0];if(r){focus(r.x+.5,r.y+.5);act.ent(r.id)}},
