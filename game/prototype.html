@@ -759,11 +759,11 @@ const SOG={
  maxTier:10,                    // Truppen-Stufen T1–T10
  // 4 Kernressourcen (Reihenfolge = Anzeige oben)
  res:{food:{n:'Rationen'},steel:{n:'Stahl'},fuel:{n:'Treibstoff'},ammo:{n:'Munition'}},
- // Truppen: Werte gelten für T1. row = Reihe im Kampf (1 = vorne)
+ // Truppen: Werte gelten für T1. row = Reihe im Kampf (1 = vorne). Schritt 1: Artillerie 30/8/25 → 40/8/30, damit sie Infanterie kontert (siehe Konter-Matrix)
  troops:{
   inf:  {n:'Infanterie', k:'I',col:'#8fb565',row:1,atk:10,def:12,hp:30,load:6, pow:10,spd:1.0, cost:{food:20,steel:8},          t:1.2,unlockBarracks:1,role:'Schild/Front'},
   tank: {n:'Panzer',     k:'P',col:'#d0a35a',row:2,atk:22,def:20,hp:70,load:12,pow:30,spd:1.2, cost:{steel:50,fuel:30,ammo:8}, t:3.0,unlockBarracks:2,role:'Durchbruch'},
-  art:  {n:'Artillerie', k:'A',col:'#d0705a',row:3,atk:30,def:8, hp:25,load:4, pow:30,spd:0.9, cost:{steel:35,fuel:15,ammo:20},t:3.0,unlockBarracks:3,role:'Fernkampf'},
+  art:  {n:'Artillerie', k:'A',col:'#d0705a',row:3,atk:40,def:8, hp:30,load:4, pow:30,spd:0.9, cost:{steel:35,fuel:15,ammo:20},t:3.0,unlockBarracks:3,role:'Fernkampf'},
   siege:{n:'Mörser',     k:'M',col:'#9a8fd0',row:4,atk:18,def:10,hp:35,load:5, pow:25,spd:0.75,cost:{steel:40,fuel:20,ammo:30},t:3.5,unlockBarracks:4,role:'Belagerung/Mauerbrecher'}},
  // Marschtempo: Ein Marsch ist so schnell wie seine langsamste Gattung (spd 1,0 = Grundtempo)
  // Stufen-Wachstum: Wert(T) = Wert(T1) · tierGrowth^(T−1)  →  T10 = 14,9 × T1
@@ -1176,6 +1176,96 @@ const MULT=(t,u)=>{let m=BEATS[t]===u?SOG.counterAdv:BEATS[u]===t?SOG.counterDis
 /* Mauer-Durchbruch: Anteil Mörser im angreifenden Heer senkt den Mauerbonus */
 const marchSpd=A=>Math.min(...UK.filter(u=>A[u]>0).map(u=>SOG.troops[u].spd),9)||1;
 const wallFactor=A=>{const n=usum(A);return n?Math.max(0,1-((A.siege||0)/n)*SOG.siege.wallBreak):1};
+/* =====================================================================
+   KAMPF v1 (Roadmap-Schritt 1) – Rechenmodell, Formeln, Simulation.
+   Noch NICHT mit battle()/cityBattle() verdrahtet und ohne UI. Alle Zahlen offen.
+   ===================================================================== */
+SOG.combat={
+ maxRounds:10,                // höchstens 10 Kampfrunden; danach hält der Verteidiger
+ dmgScale:0.4,                // Schaden = n · ATK · ATK/(ATK+DEF_Ziel) · Konter · dmgScale  (0,4 → typische Gefechte dauern 3–6 Runden)
+ routAt:0.60,                 // eine Seite gibt auf, wenn sie ≥ 60 % ihrer Start-Kampfkraft verloren hat
+ // Zielpriorität: Reihe 1 = vorne. reach = Anteil des Schadens auf die 1., 2., 3. … LEBENDE gegnerische Reihe
+ // (fehlende Reihen rücken nach; Gewichte werden auf 100 % umgelegt). Überschaden fließt in die nächste Reihe.
+ reach:{inf:[1],              // Infanterie: nur Frontlinie
+        tank:[.7,.3],         // Panzer: Durchbruch, 30 % in die zweite Reihe
+        art:[.5,.3,.2],       // Artillerie: Fernkampf bis in den Rückraum
+        siege:[.6,.4]},       // Mörser: Steilfeuer in die ersten zwei Reihen
+ // Marschgröße: (base + perHQ·(HQ−1) + Forschung + VIP) · (1 + Σ Marschgröße-% der Marsch-Offiziere inkl. Paar-Bonus)
+ march:{base:150,perHQ:100,researchFlat:0,vipFlat:0},
+ // Verluste → Verwundete (bis das Lazarett voll ist), Rest gefallen
+ wounded:{attack:0.5,defendCity:0.9,npc:0},
+ // XP = besiegte Kampfkraft · perPow (Sieg) bzw. · perPow · lossShare (Niederlage); gleich für Kommandant und jeden Marsch-Offizier
+ xp:{perPow:0.02,lossShare:0.3},
+ // Zeppelin (Modul 3): Schaden je Runde = baseDmg · (1 + Zeppelin-Schaden-%), wirkt wie Artillerie-Feuer
+ zep:{baseDmg:0},
+ // Vorschlag Rebellenlager (für Modul 8): Größe(L) = perL · L (wächst wie die Marschgröße), Tier = ceil(L/3), feste Mischung
+ npcRebel:{perL:110,mix:{inf:.40,tank:.25,art:.25,siege:.10}}
+};
+const CB=SOG.combat;
+/* Werte einer Einheit mit Tier und Boni (b = {inf:{atk,def,hp},…} als Anteile) */
+function cStats(u,tier,b){const g=Math.pow(SOG.tierGrowth,(tier||1)-1),t=SOG.troops[u],x=(b&&b[u])||{};return{atk:t.atk*g*(1+(x.atk||0)),def:t.def*g*(1+(x.def||0)),hp:t.hp*g*(1+(x.hp||0))}}
+/* Boni zusammenführen: Teile wie {all_atk:.1, tank_atk:.05, all_hp:.06} → {inf:{atk,def,hp},…} */
+function cBonus(parts){const b={};UK.forEach(u=>b[u]={atk:0,def:0,hp:0});(parts||[]).forEach(p=>Object.entries(p.v||{}).forEach(([k,v])=>{const i=k.indexOf('_'),ty=k.slice(0,i),st=k.slice(i+1);
+ if(!['atk','def','hp'].includes(st))return;(ty==='all'?UK:[ty]).forEach(u=>{if(b[u])b[u][st]+=v})}));return b}
+const cTier=(s,u)=>typeof s.tier==='number'?s.tier:((s.tier&&s.tier[u])||1);
+const cPow=(s,n)=>UK.reduce((a,u)=>a+(n[u]||0)*PWU[u]*Math.pow(SOG.tierGrowth,cTier(s,u)-1),0);
+/* Marschgröße */
+function marchCap(hq,offList,flat){const M=CB.march,f=flat||{},base=M.base+M.perHQ*(hq-1)+(f.research??M.researchFlat)+(f.vip??M.vipFlat),pct=(marchOffBonus(offList||[]).marchSize||0);
+ return{base,pct,cap:Math.floor(base*(1+pct))}}
+/* Rebellenlager-Vorschlag */
+function npcRebel(L){const R=CB.npcRebel,tot=Math.round(R.perL*L),tr={};UK.forEach(u=>tr[u]=Math.round(tot*R.mix[u]));return{troops:tr,tier:Math.min(TMAXT,Math.ceil(L/3))}}
+/* Seite für einen Spieler-Marsch bauen: Forschung + Offiziere + Duo (Paar-Bonus, Unzertrennlich, Eiserner Himmel) + Mauer */
+function cSide(o){const parts=[],flags=[],off=normOff(o.off||[]).slice(0,OFF.marchSlots);
+ if(o.research)parts.push({n:'Forschung',v:o.research});
+ if(off.length){const ob=marchOffBonus(off);parts.push({n:'Offiziere: '+off.map(id=>OFF.list[id].n).join(', ')+(duoTogether(off)?' (inkl. Paar-Bonus)':''),v:ob})}
+ let salvo=0,zep=0;const tr={};UK.forEach(u=>tr[u]=Math.max(0,(o.troops&&o.troops[u])||0));
+ if(duoTogether(off)){const pl=pairLv(),D=OFF.duo;
+  if(pl>=D.skills[0].lv&&(tr.art||0)>0){salvo=duoSkillVal(D.skills[0])/100;flags.push(`Eiserner Himmel: Vorab-Salve ${(salvo*100).toFixed(0)} % des Artillerie-Angriffs`)}
+  else flags.push(`Eiserner Himmel inaktiv (Paar-Stufe ${pl} < ${D.skills[0].lv}${(tr.art||0)>0?'':' oder keine Artillerie'})`);
+  if(pl>=D.skills[1].lv&&(tr.tank||0)>0&&(tr.art||0)>0){const v=duoSkillVal(D.skills[1])/100;parts.push({n:'Unzertrennlich',v:{all_hp:v}})}
+  else flags.push(`Unzertrennlich inaktiv (Paar-Stufe ${pl} < ${D.skills[1].lv}${(tr.tank&&tr.art)?'':' oder nicht Panzer + Artillerie'})`)}
+ if(o.wall){parts.push({n:`Mauer Stufe ${o.wall.lv}`,v:{all_atk:o.wall.v,all_def:o.wall.v,all_hp:o.wall.v}})}
+ const ob=parts.find(p=>p.n.startsWith('Offiziere'));if(CB.zep.baseDmg&&o.zeppelin)zep=CB.zep.baseDmg*(1+((ob&&ob.v.zepDmg)||0));
+ return{name:o.name,troops:{...tr},tier:o.tier||1,bon:cBonus(parts),parts,flags,salvo,zep,off,ctx:o.ctx||'attack',hospFree:o.hospFree??Infinity}}
+/* Schaden einer Gattung auf die lebenden Reihen des Gegners verteilen → Schaden in HP je Zielgattung */
+function cHit(X,u,pool,Y,n,dmg){const st=X.st[u],rows=UK.filter(v=>n.Y[v]>1e-9).sort((a,b)=>SOG.troops[a].row-SOG.troops[b].row);if(!rows.length||pool<=0)return;
+ const w=CB.reach[u].slice(0,rows.length),ws=w.reduce((a,b)=>a+b,0);
+ w.forEach((wi,i)=>{const v=rows[i],sv=Y.st[v];dmg[v]=(dmg[v]||0)+pool*(wi/ws)*MULT(u,v)*(st.atk/(st.atk+sv.def))})}
+/* Schaden anwenden, Überschaden fließt nach hinten */
+function cApply(Y,nY,dmg){const kill={};let carry=0;UK.slice().sort((a,b)=>SOG.troops[a].row-SOG.troops[b].row).forEach(v=>{const d=(dmg[v]||0)+carry;carry=0;if(!d)return;
+  const hp=Y.st[v].hp,can=nY[v]*hp;if(d>=can){kill[v]=nY[v];carry=d-can;nY[v]=0}else{kill[v]=d/hp;nY[v]-=d/hp}});return kill}
+/* Vorab-Salve (Eiserner Himmel): Schaden = Salve-% · Σ(Anzahl · ATK) aller Artillerie, ohne dmgScale, verteilt wie Artillerie-Feuer.
+   Der Kampf: A greift an, D verteidigt. Rein rechnerisch, verändert keinen Spielstand. */
+function simBattle(A,D){const S2=[A,D].map(s=>({...s,st:Object.fromEntries(UK.map(u=>[u,cStats(u,cTier(s,u),s.bon)])),n:{...s.troops}}));
+ const[a,d]=S2,p0=[cPow(a,a.troops),cPow(d,d.troops)],log=[];
+ // Runde 0: Vorab-Salve (Eiserner Himmel) und Zeppelin-Anflug
+ if(a.salvo>0||a.zep>0){const dmg={};if(a.salvo>0)cHit(a,'art',a.salvo*(a.n.art||0)*a.st.art.atk,d,{Y:d.n},dmg);if(a.zep>0)cHit(a,'art',a.zep,d,{Y:d.n},dmg);
+  const k=cApply(d,d.n,dmg);log.push({r:0,note:'Vorab-Salve',aDmg:Object.values(dmg).reduce((x,y)=>x+y,0),aKill:k,dDmg:0,dKill:{},left:[{...a.n},{...d.n}]})}
+ let win=null,end='';
+ for(let r=1;r<=CB.maxRounds;r++){const dA={},dD={};
+  UK.forEach(u=>{if(a.n[u]>0)cHit(a,u,a.n[u]*a.st[u].atk*CB.dmgScale,d,{Y:d.n},dA);if(d.n[u]>0)cHit(d,u,d.n[u]*d.st[u].atk*CB.dmgScale,a,{Y:a.n},dD)});
+  if(a.zep>0)cHit(a,'art',a.zep,d,{Y:d.n},dA);
+  const kD=cApply(d,d.n,dA),kA=cApply(a,a.n,dD);
+  log.push({r,aDmg:Object.values(dA).reduce((x,y)=>x+y,0),aKill:kD,dDmg:Object.values(dD).reduce((x,y)=>x+y,0),dKill:kA,left:[{...a.n},{...d.n}]});
+  const fa=cPow(a,a.n)/p0[0],fd=cPow(d,d.n)/p0[1],ra=fa<=1-CB.routAt,rd=fd<=1-CB.routAt;
+  if(rd||ra){win=rd&&ra?(fa>fd?'A':'D'):rd?'A':'D';end=(fd<=1e-6?'Verteidiger vernichtet':fa<=1e-6?'Angreifer vernichtet':(win==='A'?'Verteidiger gibt auf':'Angreifer zieht sich zurück'))+` (Runde ${r})`;break}}
+ if(!win){win='D';end=`Runde ${CB.maxRounds} erreicht – Verteidiger hält`}
+ // Verluste, Verwundete, XP
+ const out=S2.map((s,i)=>{const lost={},wd={},dead={};let free=s.hospFree;const share=CB.wounded[s.ctx]??0;
+  UK.forEach(u=>{lost[u]=Math.round((s.troops[u]||0)-s.n[u])});UK.forEach(u=>{const w=Math.min(Math.floor(lost[u]*share),Math.max(0,free));wd[u]=w;free-=w;dead[u]=lost[u]-w});
+  return{name:s.name,start:{...s.troops},left:Object.fromEntries(UK.map(u=>[u,Math.round(s.n[u])])),lost,wounded:wd,dead,pow0:Math.round(p0[i]),powLeft:Math.round(cPow(s,s.n))}});
+ const killedPow=out[1].pow0-out[1].powLeft,xp=Math.round(killedPow*CB.xp.perPow*(win==='A'?1:CB.xp.lossShare));
+ return{win,end,rounds:log,A:out[0],D:out[1],xp,aParts:A.parts,dParts:D.parts,flags:A.flags,stats:[a.st,d.st]}}
+/* Lesbarer Kampfbericht als Text (für Protokoll und Tests) */
+function cText(res,ttl){const f=x=>x>=100?Math.round(x).toLocaleString('de-DE'):x.toFixed(1).replace('.',','),tr=o=>UK.filter(u=>o[u]).map(u=>`${SOG.troops[u].k} ${Math.round(o[u])}`).join(' · ')||'–';
+ const L=[`### ${ttl}`,`Angreifer: ${res.A.name} – ${tr(res.A.start)} (Kampfkraft ${f(res.A.pow0)})`,`Verteidiger: ${res.D.name} – ${tr(res.D.start)} (Kampfkraft ${f(res.D.pow0)})`];
+ const pb=ps=>ps.map(p=>`${p.n}: `+Object.entries(p.v).filter(([k,v])=>v&&/_(atk|def|hp)$|marchSize|zepDmg/.test(k)).map(([k,v])=>`${k} +${(v*100).toFixed(1).replace('.',',')} %`).join(', ')).join(' | ');
+ L.push(`Boni Angreifer: ${pb(res.aParts)||'keine'}`);if(res.flags.length)L.push(`Duo: ${res.flags.join(' · ')}`);L.push(`Boni Verteidiger: ${pb(res.dParts)||'keine'}`);
+ L.push('','| Runde | Schaden A→D | Gefallen bei D | Schaden D→A | Gefallen bei A | übrig A | übrig D |','|---|---|---|---|---|---|---|');
+ res.rounds.forEach(r=>L.push(`| ${r.r===0?'0 (Salve)':r.r} | ${f(r.aDmg)} | ${tr(r.aKill)} | ${f(r.dDmg)} | ${tr(r.dKill)} | ${tr(r.left[0])} | ${tr(r.left[1])} |`));
+ L.push('',`**Ergebnis: ${res.win==='A'?'SIEG Angreifer':'SIEG Verteidiger'}** – ${res.end}`);
+ [['Angreifer',res.A],['Verteidiger',res.D]].forEach(([n,s])=>L.push(`${n}: verloren ${tr(s.lost)} → verwundet ${tr(s.wounded)}, gefallen ${tr(s.dead)} · Kampfkraft ${f(s.pow0)} → ${f(s.powLeft)}`));
+ L.push(`XP für Kommandant und jeden Marsch-Offizier: ${res.xp}`);return L.join('\n')}
 function score(a,e,bonus,hpb=0,me=false,defb=null){const en=UK.reduce((s,u)=>s+(e[u]||0),0);let A=0,H=0,D=0;if(defb==null)defb=me===true?defBonus():0;
  UK.forEach(t=>{if(!a[t])return;let m=0;if(!en)m=1;else UK.forEach(u=>m+=(e[u]||0)/en*MULT(t,u));const tm=me===true?tmul(t):typeof me==='function'?me(t):1,tc=me===true&&m>1?.02*TL('tactic'):0,
   ra=me===true?.04*TL(t+'A'):0,rd=me===true?.04*TL(t+'D'):0,rh=me===true?.04*TL(t+'H'):0;
