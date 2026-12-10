@@ -510,7 +510,7 @@ input[type=range]{accent-color:#e8b84f}
    Offen dokumentiert, damit Werte und Formeln geprüft werden können.
    ===================================================================== */
 const SOG={
- version:6,
+ version:7,
  maxBuildLv:30,                 // Gebäude-Stufen 1–30
  maxTier:10,                    // Truppen-Stufen T1–T10
  // 4 Kernressourcen (Reihenfolge = Anzeige oben)
@@ -540,6 +540,112 @@ const SOG={
  wallPerLv:{player:0.10,npc:0.05}
 };
 const MAXL=SOG.maxBuildLv,CG=24,WG=96,RG=32,TW=64,TH=32,KEY='eisenfront_proto_v2';
+/* =====================================================================
+   OFFIZIERE & KOMMANDANTEN v7 (Schritt 6 – nur Datenmodell + Formeln)
+   Gegenstück zu den GoG-Wachen. Alle Zahlen offen zum Prüfen.
+   ===================================================================== */
+SOG.officers={
+ // Seltenheit: maxLv = höchste Stufe, xpMul = Faktor auf die XP-Kurve,
+ // starFrags = Fragmente für Stern 1…5, dupFrags = Fragmente bei doppelter Ziehung
+ rarity:{
+  green: {n:'Gewöhnlich',col:'#5fbf4a',maxLv:40,xpMul:1.0,starFrags:[10,20,40,80,160],  dupFrags:10},
+  blue:  {n:'Selten',    col:'#4f8fd6',maxLv:50,xpMul:1.2,starFrags:[20,40,80,160,320], dupFrags:20},
+  purple:{n:'Episch',    col:'#a05ad6',maxLv:60,xpMul:1.5,starFrags:[30,60,120,240,480],dupFrags:30},
+  gold:  {n:'Legendär',  col:'#e8b84f',maxLv:80,xpMul:2.0,starFrags:[50,100,200,400,800],dupFrags:50}},
+ // XP bis zur nächsten Stufe: xpNext(L) = round(xpBase · L^xpExp · xpMul)
+ xpBase:100,xpExp:1.6,
+ // Ausbildungshandbücher (Gegenstück zu den Wachen-Büchern)
+ books:{b1:{n:'Handbuch I',xp:100},b2:{n:'Handbuch II',xp:1000},b3:{n:'Handbuch III',xp:10000}},
+ // Wert einer Fähigkeit: v(L,S) = (base + perLv·(L−1)) · (1 + starMul·S)
+ starMul:0.15,
+ // Ränge nach Sternen (0–5)
+ ranks:['Leutnant','Oberleutnant','Hauptmann','Major','Oberst','General'],
+ // Obergrenzen für Summen aus allen Offizieren (gegen Überbuffen)
+ caps:{buildTime:.35,buildCost:.25,researchTime:.35,researchCost:.25,resCost:.25},
+ // Basis-Posten: je Posten 1 Offizier, freigeschaltet ab HQ-Stufe. Ein Offizier ist entweder im Posten ODER im Marsch.
+ posts:{build:{n:'Bauleitung',hq:1},res:{n:'Versorgung',hq:5},research:{n:'Forschungsstab',hq:8}},
+ marchSlots:2,                    // bis zu 2 Offiziere pro Marsch; das Duo belegt beide Plätze
+ // Rekrutierung: Wahrscheinlichkeiten in %; frag = Fragmente statt ganzer Offizier
+ recruit:{
+  silver:{n:'Silber-Marke',green:75,blue:22,purple:3,gold:0, fragChance:40,fragAmt:[3,6]},
+  gold:  {n:'Gold-Marke',  green:30,blue:45,purple:20,gold:5,fragChance:30,fragAmt:[5,10],duoFragsOnGold:10},
+  pity:{goldLegendary:50},        // spätestens jede 50. Gold-Ziehung ergibt Duo-Fragmente
+  goldTokenPrice:300},            // Shop-Preis einer Gold-Marke in Gold (Platzhalter)
+ // Fähigkeiten-Freischaltung je Stufe (Index = Fähigkeit 1…4)
+ skillUnlock:[1,10,20,30],
+ // Stat-Schlüssel: buildTime, buildCost, researchTime, researchCost, resProd, resCost, load, marchSpeed, marchSize,
+ //   <truppe>_atk / _def / _hp (inf, tank, art, siege), all_hp, zepDmg, wallDef
+ list:{
+  kraus: {n:'Feldwebel Kraus',      r:'green', img:'assets/commanders/officer_kraus.png', role:'Bau',
+          sk:[{s:'buildTime',base:2,perLv:.10},{s:'buildCost',base:1.5,perLv:.08}]},
+  weber: {n:'Hauptmann Weber',      r:'green', img:'assets/commanders/officer_weber.png', role:'Ressourcen',
+          sk:[{s:'resProd',base:3,perLv:.12},{s:'load',base:3,perLv:.12}]},
+  hahn:  {n:'Unteroffizier Hahn',   r:'green', img:'assets/commanders/officer_hahn.png',  role:'Kampf · Infanterie',
+          sk:[{s:'inf_atk',base:2,perLv:.08},{s:'inf_def',base:2,perLv:.08}]},
+  vogel: {n:'Leutnant Vogel',       r:'green', img:'assets/commanders/officer_vogel.png', role:'Kampf · Marsch',
+          sk:[{s:'marchSpeed',base:3,perLv:.10},{s:'load',base:2,perLv:.08}]},
+  brandt:{n:'Major Brandt',         r:'blue',  img:'assets/commanders/officer_brandt.png',role:'Kampf · Infanterie',
+          sk:[{s:'inf_atk',base:3,perLv:.12},{s:'inf_hp',base:3,perLv:.12},{s:'marchSize',base:2,perLv:.06}]},
+  roth:  {n:'Hauptmann Roth',       r:'blue',  img:'assets/commanders/officer_roth.png',  role:'Kampf · Panzer',
+          sk:[{s:'tank_atk',base:3,perLv:.12},{s:'tank_def',base:3,perLv:.12},{s:'marchSpeed',base:2,perLv:.06}]},
+  sommer:{n:'Dr. Elena Sommer',     r:'blue',  img:'assets/commanders/officer_sommer.png',role:'Forschung',
+          sk:[{s:'researchTime',base:3,perLv:.12},{s:'researchCost',base:2,perLv:.08},{s:'resProd',base:2,perLv:.06}]},
+  kranz: {n:'Oberst Kranz',         r:'purple',img:'assets/commanders/officer_kranz.png', role:'Kampf · Artillerie',
+          sk:[{s:'art_atk',base:4,perLv:.15},{s:'art_hp',base:3,perLv:.12},{s:'wallDef',base:4,perLv:.15},{s:'all_hp',base:2,perLv:.06}]},
+  wolff: {n:'Oberstleutnant Wolff', r:'purple',img:'assets/commanders/officer_wolff.png', role:'Kampf · Panzer',
+          sk:[{s:'tank_hp',base:4,perLv:.15},{s:'tank_atk',base:3,perLv:.12},{s:'marchSize',base:3,perLv:.08},{s:'siege_atk',base:3,perLv:.10}]},
+  falk:  {n:'Major Lina Falk',      r:'purple',img:'assets/commanders/officer_falk.png',  role:'Bau & Ressourcen',
+          sk:[{s:'buildCost',base:3,perLv:.10},{s:'resCost',base:3,perLv:.10},{s:'buildTime',base:3,perLv:.10},{s:'researchCost',base:2,perLv:.06}]}},
+ // Legendäres Duo – ein gemeinsamer Datensatz (gemeinsame Stufe, Sterne, Duo-Fragmente)
+ duo:{id:'ironclad_skyward',n:'Ironclad & Skyward',r:'gold',
+  members:[
+   {id:'patrick',n:'Patrick „Ironclad“',img:'assets/commanders/legendary_cmd_1.png',spr:'legendary_cmd_1',role:'Panzer · Durchbruch',
+    sk:[{s:'tank_atk',base:5,perLv:.15},{s:'tank_hp',base:4,perLv:.12},{s:'marchSize',base:3,perLv:.10}]},
+   {id:'jussi',n:'Jussi „Skyward“',img:'assets/commanders/legendary_cmd_2.png',spr:'legendary_cmd_2',role:'Artillerie · Zeppelin',
+    sk:[{s:'art_atk',base:5,perLv:.15},{s:'zepDmg',base:6,perLv:.20},{s:'art_def',base:4,perLv:.12}]}],
+  // Synergie (immer aktiv, weil das Duo nur gemeinsam marschiert): Wert = base + perStar·Sterne
+  synergy:[{s:'tank_atk',base:3,perStar:2},{s:'art_atk',base:3,perStar:2},{s:'marchSize',base:2,perStar:2},{s:'zepDmg',base:5,perStar:3}],
+  // Duo-Fähigkeiten (Freischaltung über die gemeinsame Stufe)
+  skills:[
+   {lv:20,n:'Eiserner Himmel',type:'aktiv',d:'Erste Kampfrunde: Zeppelin und Artillerie feuern eine Vorab-Salve. Schaden = (8 % + 1 % je Stern) des gesamten Artillerie-Angriffs.',base:8,perStar:1},
+   {lv:40,n:'Unzertrennlich', type:'passiv',d:'Wenn Panzer UND Artillerie im Marsch sind: Leben aller Truppen + (5 % + 1 % je Stern).',base:5,perStar:1}],
+  basePost:{s:'buildTime',base:4,perLv:.08},  // falls das Duo einen Basis-Posten besetzt
+  startOwned:true,startLv:1,startStars:0}     // OFFEN: Duo ab Start freigeschaltet?
+};
+const OFF=SOG.officers;
+const offXpNext=(L,r)=>Math.round(OFF.xpBase*Math.pow(L,OFF.xpExp)*OFF.rarity[r].xpMul);
+const offSkVal=(sk,L,S)=>(sk.base+sk.perLv*(L-1))*(1+OFF.starMul*S);
+/* aktive Fähigkeiten eines Offiziers (nach Stufe freigeschaltet) → {stat: Prozent} */
+function offStats(id){const o=S.off&&S.off.owned[id];if(!o)return{};const d=OFF.list[id],out={};
+ d.sk.forEach((sk,i)=>{if(o.lv>=OFF.skillUnlock[i])out[sk.s]=(out[sk.s]||0)+offSkVal(sk,o.lv,o.stars)});return out}
+function duoStats(){const d=S.off&&S.off.duo;if(!d||!d.owned)return{};const D=OFF.duo,out={};
+ D.members.forEach(m=>m.sk.forEach((sk,i)=>{if(d.lv>=OFF.skillUnlock[i])out[sk.s]=(out[sk.s]||0)+offSkVal(sk,d.lv,d.stars)}));
+ D.synergy.forEach(sy=>out[sy.s]=(out[sy.s]||0)+sy.base+sy.perStar*d.stars);return out}
+/* Summe für einen Marsch: list = Offiziers-IDs oder ['duo'] (max. 2 Plätze, Duo belegt beide) */
+function marchOffBonus(list){const out={};(list||[]).slice(0,OFF.marchSlots).forEach(id=>{const st=id==='duo'?duoStats():offStats(id);Object.entries(st).forEach(([k,v])=>out[k]=(out[k]||0)+v)});
+ Object.keys(out).forEach(k=>out[k]=out[k]/100);return out}
+/* Basis-Boni aus den Posten (passiv), mit Obergrenzen */
+function baseOffBonus(){const out={};if(!S.off)return out;Object.entries(S.off.posts).forEach(([p,id])=>{if(!id)return;
+  if(id==='duo'){const d=S.off.duo,b=OFF.duo.basePost;out[b.s]=(out[b.s]||0)+offSkVal(b,d.lv,d.stars);return}
+  const st=offStats(id),cat={build:['buildTime','buildCost'],res:['resProd','resCost'],research:['researchTime','researchCost']}[p];
+  cat.forEach(k=>{if(st[k])out[k]=(out[k]||0)+st[k]})});
+ Object.keys(out).forEach(k=>{out[k]=out[k]/100;if(OFF.caps[k]!=null)out[k]=Math.min(out[k],OFF.caps[k])});return out}
+/* Rekrutierung (rein rechnerisch, rng austauschbar für Tests) */
+function offRecruit(kind,rng=Math.random){const R=OFF.recruit[kind];if(!S.off)return null;
+ if(kind==='gold'){S.off.pity=(S.off.pity||0)+1}
+ let roll=rng()*100,rar='green',acc=0;for(const r of['gold','purple','blue','green']){acc+=R[r];if(roll<acc){rar=r;break}}
+ if(kind==='gold'&&S.off.pity>=OFF.recruit.pity.goldLegendary)rar='gold';
+ if(rar==='gold'){S.off.pity=0;const n=R.duoFragsOnGold;S.off.duo.frags+=n;return{type:'duoFrags',amount:n}}
+ const pool=Object.keys(OFF.list).filter(id=>OFF.list[id].r===rar),id=pool[Math.floor(rng()*pool.length)],own=S.off.owned[id];
+ if(rng()*100<R.fragChance){const n=R.fragAmt[0]+Math.floor(rng()*(R.fragAmt[1]-R.fragAmt[0]+1));if(own)own.frags+=n;else{S.off.loose[id]=(S.off.loose[id]||0)+n}return{type:'frags',id,amount:n}}
+ if(own){const n=OFF.rarity[rar].dupFrags;own.frags+=n;return{type:'dup',id,amount:n}}
+ S.off.owned[id]={lv:1,xp:0,stars:0,frags:S.off.loose[id]||0};delete S.off.loose[id];return{type:'new',id}}
+/* Stufe über XP / Handbücher, Sterne über Fragmente */
+function offAddXp(id,xp){const o=id==='duo'?S.off.duo:S.off.owned[id];if(!o)return;const r=id==='duo'?'gold':OFF.list[id].r,max=OFF.rarity[r].maxLv;o.xp+=xp;
+ while(o.lv<max&&o.xp>=offXpNext(o.lv,r)){o.xp-=offXpNext(o.lv,r);o.lv++}if(o.lv>=max)o.xp=0}
+function offStarUp(id){const o=id==='duo'?S.off.duo:S.off.owned[id];if(!o||o.stars>=5)return false;const r=id==='duo'?'gold':OFF.list[id].r,c=OFF.rarity[r].starFrags[o.stars];if(o.frags<c)return false;o.frags-=c;o.stars++;return true}
+function newOffState(){return{owned:{brandt:{lv:1,xp:0,stars:0,frags:0}},loose:{},duo:{owned:OFF.duo.startOwned,lv:OFF.duo.startLv,xp:0,stars:OFF.duo.startStars,frags:0},
+ posts:{build:null,res:null,research:null},march:[],tokens:{silver:5,gold:1},books:{b1:0,b2:0,b3:0},pity:0}}
 const LOGIN=[{gold:20},{food:1000,steel:1000},{gold:40},{fuel:1000,ammo:1000},{gold:60},{inf:30},{gold:150,tank:10}];
 const RES=Object.keys(SOG.res);
 const RN={};RES.forEach(r=>RN[r]=SOG.res[r].n);
@@ -726,7 +832,7 @@ function spawn(kind,near){const f=freeTile(kind,near);if(!f)return;const L=Math.
  else{e.name=NAMES[S.ents.filter(x=>x.k==='city').length%NAMES.length];e.L=2+Math.floor(Math.random()*8);e.power=Math.round(e.L*e.L*900*(.8+Math.random()*.5))}
  S.ents.push(e)}
 function newState(){const lv={};PLOTS.forEach(p=>lv[p.id]=0);Object.assign(lv,{hq:1,farm1:1,steel1:1,fuel1:1,bank1:1,depot:1,barracks:1,wall:1});
- S={v:SOG.version,tier:{inf:1,tank:1,art:1,siege:1},pq:null,heroes:{brandt:{lv:1,xp:0}},ev:{start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)},stash:{},wounded:{inf:0,tank:0,art:0,siege:0},healq:null,raid:null,nextRaid:0,login:{day:0,last:''},sound:true,music:false,seed:Math.floor(Math.random()*1e6),res:{food:800,steel:800,fuel:400,ammo:300},gold:50,lv,troops:{inf:30,tank:0,art:0,siege:0},bq:[],tq:null,rq:null,builders:1,
+ S={v:SOG.version,off:newOffState(),tier:{inf:1,tank:1,art:1,siege:1},pq:null,heroes:{brandt:{lv:1,xp:0}},ev:{start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)},stash:{},wounded:{inf:0,tank:0,art:0,siege:0},healq:null,raid:null,nextRaid:0,login:{day:0,last:''},sound:true,music:false,seed:Math.floor(Math.random()*1e6),res:{food:800,steel:800,fuel:400,ammo:300},gold:50,lv,troops:{inf:30,tank:0,art:0,siege:0},bq:[],tq:null,rq:null,builders:1,
   tech:{},cmd:{lv:1,xp:0},marches:[],reports:[],qdone:[],bought:[],stat:{trained:0,wins:0,gathers:0},ents:[],last:now(),gift:0,nid:1,hint:1,welcome:1};S.stat.defWins=0;S.cmd=S.heroes.brandt;
  PLOTS.forEach(p=>{if(TYPES[p.t].prod&&S.lv[p.id])S.stash[p.id]=rateP(p)*90});
  buildTerrain();setBase(WSTART.x,WSTART.y);S.wv=3;genWorldEnts();return S}
@@ -736,7 +842,10 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)
  if(s&&s.v===3){s.tier={inf:1,tank:1,art:1};s.pq=null;s.heroes={brandt:s.cmd};s.ev={start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)};s.v=4}
  if(s&&s.v===4){s.troops.siege=s.troops.siege||0;s.tier.siege=s.tier.siege||1;s.wounded.siege=s.wounded.siege||0;s.v=5}
  if(s&&s.v===5){migrate5to6(s)}
- if(s&&s.v===6){s.cmd=s.heroes.brandt;return s}}catch(e){console.log('load',e)}return null}
+ if(s&&s.v===6){migrate6to7(s)}
+ if(s&&s.v===7){s.cmd=s.heroes.brandt;return s}}catch(e){console.log('load',e)}return null}
+/* Migration v6 → v7: Offiziers-System anlegen; bisherige Kommandanten (Brandt, Weber, Kranz, Vogel) werden Offiziere mit ihrer Stufe */
+function migrate6to7(s){const o=newOffState();Object.entries(s.heroes||{}).forEach(([id,h])=>{if(OFF.list[id])o.owned[id]={lv:Math.min(h.lv||1,OFF.rarity[OFF.list[id].r].maxLv),xp:0,stars:0,frags:0}});s.off=o;s.v=7}
 /* Migration v5 → v6: Geld→Munition, Feldjäger→Mörser (Truppen, Stufen, Verwundete, Forschung, Märsche, Berichte, Weltkarte) */
 function migrate5to6(s){const KEYS={money:'ammo',fj:'siege',fjA:'siegeA',fjD:'siegeD',fjH:'siegeH'},VALS={money:'ammo',fj:'siege'};
  const walk=o=>{if(Array.isArray(o)){for(let i=0;i<o.length;i++){if(o[i]&&typeof o[i]==='object')walk(o[i])}return}
