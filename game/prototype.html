@@ -28,7 +28,7 @@ img.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));transfor
  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 22V9" stroke="#e6c25a" stroke-width="2" fill="none"/><g fill="#e6c25a"><ellipse cx="9" cy="8" rx="2.2" ry="3.4" transform="rotate(-25 9 8)"/><ellipse cx="15" cy="8" rx="2.2" ry="3.4" transform="rotate(25 15 8)"/><ellipse cx="9" cy="14" rx="2.2" ry="3.4" transform="rotate(-25 9 14)"/><ellipse cx="15" cy="14" rx="2.2" ry="3.4" transform="rotate(25 15 14)"/><ellipse cx="12" cy="4" rx="2" ry="3"/></g></symbol>
  <symbol id="i-steel" viewBox="0 0 24 24"><path fill="#a9b6bf" d="M3 16l4-8h10l4 8z"/><path fill="#7b8790" d="M3 16h18v3H3z"/><path fill="#d3dde3" d="M7 8h10l-1 2H8z"/></symbol>
  <symbol id="i-fuel" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#5b5c66"/><rect x="5" y="7" width="14" height="2" fill="#2c2d33"/><rect x="5" y="15" width="14" height="2" fill="#2c2d33"/><path d="M12 10c2 2.5 2 3.4 2 4a2 2 0 0 1-4 0c0-.6 0-1.5 2-4z" fill="#e2905f"/></symbol>
- <symbol id="i-money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" fill="#5f9b7c"/><circle cx="12" cy="12" r="3.2" fill="#2f5d47"/><rect x="4.5" y="8.5" width="3" height="1.6" fill="#a7d8bd"/><rect x="16.5" y="13.9" width="3" height="1.6" fill="#a7d8bd"/></symbol>
+ <symbol id="i-ammo" viewBox="0 0 24 24"><g stroke="#3a2a10" stroke-width=".6"><path d="M5 21V10c0-3 1.5-5.5 2-6 .5.5 2 3 2 6v11z" fill="#e2b04a"/><path d="M10 21V10c0-3 1.5-5.5 2-6 .5.5 2 3 2 6v11z" fill="#f0c45a"/><path d="M15 21V10c0-3 1.5-5.5 2-6 .5.5 2 3 2 6v11z" fill="#e2b04a"/></g><rect x="4" y="17" width="16" height="4" fill="#8a6a2a"/></symbol>
  <symbol id="i-gold" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffcf5a"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#c8932a" stroke-width="1.6"/><path d="M12 8.5l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#c8932a"/></symbol>
  <symbol id="i-tent" viewBox="0 0 24 24"><path d="M2 20L12 4l10 16z" fill="#a0533f"/><path d="M12 4l-3 16h6z" fill="#3a1f18"/></symbol>
  <symbol id="i-fort" viewBox="0 0 24 24"><path fill="#c9a45a" d="M3 9h3V6h2v3h3V6h2v3h3V6h2v3h3v12H3z"/><rect x="10" y="14" width="4" height="7" fill="#5a4320"/></symbol>
@@ -505,24 +505,58 @@ input[type=range]{accent-color:#e8b84f}
 </style>
 <script>
 {
-const MAXL=26,CG=24,WG=96,RG=32,TW=64,TH=32,KEY='eisenfront_proto_v2';
-const LOGIN=[{gold:20},{food:1000,steel:1000},{gold:40},{fuel:1000,money:1000},{gold:60},{inf:30},{gold:150,tank:10}];
-const RES=['food','steel','fuel','money'];
-const RN={food:'Nahrung',steel:'Stahl',fuel:'Treibstoff',money:'Geld'};
+/* =====================================================================
+   SOG-DATENMODELL v6 (Schritt 0) – alle Spielzahlen an EINER Stelle.
+   Offen dokumentiert, damit Werte und Formeln geprüft werden können.
+   ===================================================================== */
+const SOG={
+ version:6,
+ maxBuildLv:30,                 // Gebäude-Stufen 1–30
+ maxTier:10,                    // Truppen-Stufen T1–T10
+ // 4 Kernressourcen (Reihenfolge = Anzeige oben)
+ res:{food:{n:'Rationen'},steel:{n:'Stahl'},fuel:{n:'Treibstoff'},ammo:{n:'Munition'}},
+ // Truppen: Werte gelten für T1. row = Reihe im Kampf (1 = vorne)
+ troops:{
+  inf:  {n:'Infanterie', k:'I',col:'#8fb565',row:1,atk:10,def:12,hp:30,load:6, pow:10,spd:1.0, cost:{food:20,steel:8},          t:1.2,unlockBarracks:1,role:'Schild/Front'},
+  tank: {n:'Panzer',     k:'P',col:'#d0a35a',row:2,atk:22,def:20,hp:70,load:12,pow:30,spd:1.2, cost:{steel:50,fuel:30,ammo:8}, t:3.0,unlockBarracks:2,role:'Durchbruch'},
+  art:  {n:'Artillerie', k:'A',col:'#d0705a',row:3,atk:30,def:8, hp:25,load:4, pow:30,spd:0.9, cost:{steel:35,fuel:15,ammo:20},t:3.0,unlockBarracks:3,role:'Fernkampf'},
+  siege:{n:'Mörser',     k:'M',col:'#9a8fd0',row:4,atk:18,def:10,hp:35,load:5, pow:25,spd:0.75,cost:{steel:40,fuel:20,ammo:30},t:3.5,unlockBarracks:4,role:'Belagerung/Mauerbrecher'}},
+ // Marschtempo: Ein Marsch ist so schnell wie seine langsamste Gattung (spd 1,0 = Grundtempo)
+ // Stufen-Wachstum: Wert(T) = Wert(T1) · tierGrowth^(T−1)  →  T10 = 14,9 × T1
+ tierGrowth:1.35,
+ // Kasernen-Stufe, die für T1…T10 nötig ist (Index = Tier)
+ tierReqBarracks:[0,1,3,6,9,12,15,18,22,26,30],
+ // Beförderung: Kosten = T1-Kosten · promoCostMul · aktuelles Tier; Dauer = promoTime · Tier Sekunden
+ promoCostMul:60,promoTime:40,
+ // Konter (Schere-Stein-Papier): A schlägt B
+ beats:{inf:'tank',tank:'art',art:'inf'},
+ counterAdv:1.6,                // Schadensfaktor gegen die gekonterte Gattung
+ counterDis:0.7,                // Schadensfaktor gegen die Gattung, die einen kontert
+ // Belagerung: schwach im Feld, bricht Mauern
+ siege:{fieldAtk:0.8,           // Mörser machen im Feldkampf nur 80 % Schaden
+        fieldTaken:1.2,         // … und erleiden 20 % mehr Schaden
+        wallBreak:2.5},         // Mauerbonus sinkt um (Mörser-Anteil × 2,5) – ab 40 % Mörser ist die Mauer wirkungslos
+ // Mauer: Bonus auf Angriff/Verteidigung/Leben der Verteidiger je Mauerstufe
+ wallPerLv:{player:0.10,npc:0.05}
+};
+const MAXL=SOG.maxBuildLv,CG=24,WG=96,RG=32,TW=64,TH=32,KEY='eisenfront_proto_v2';
+const LOGIN=[{gold:20},{food:1000,steel:1000},{gold:40},{fuel:1000,ammo:1000},{gold:60},{inf:30},{gold:150,tank:10}];
+const RES=Object.keys(SOG.res);
+const RN={};RES.forEach(r=>RN[r]=SOG.res[r].n);
 const ic=(n,c='ic')=>{const d=window.SPR_DATA;if(c==='ic'&&d&&d['i_'+n])return `<img class="${c} pic" src="${d['i_'+n]}" alt="">`;return `<svg class="${c}"><use href="#i-${n}"/></svg>`};
 setTimeout(()=>{document.querySelectorAll('.pw svg.ic use,.goldb svg.ic use').forEach(u=>{const n=(u.getAttribute('href')||'').slice(3);const d=window.SPR_DATA;if(d&&d['i_'+n]){const sv=u.parentNode;const im=document.createElement('img');im.className=sv.getAttribute('class')+' pic';im.src=d['i_'+n];sv.replaceWith(im)}})},0);
 const TYPES={
- hq:{n:'Hauptquartier',cost:{food:120,steel:120,fuel:40,money:60},t:15,d:'Herz deiner Stadt. Seine Stufe begrenzt alle anderen Gebäude und ist deine Kommandantenstufe.'},
- farm:{n:'Farm',cost:{food:30,steel:40,money:10},t:6,prod:'food',rate:1.2,d:'Produziert Nahrung für deine Truppen.'},
- steel:{n:'Stahlwerk',cost:{food:50,steel:20,fuel:10,money:10},t:7,prod:'steel',rate:1.0,d:'Produziert Stahl für Gebäude und Fahrzeuge.'},
- fuel:{n:'Raffinerie',cost:{food:50,steel:60,money:20},t:8,prod:'fuel',rate:.7,d:'Produziert Treibstoff für Panzer und Artillerie.'},
- bank:{n:'Bank',cost:{food:40,steel:60,fuel:10},t:8,prod:'money',rate:.6,d:'Erwirtschaftet Geld.'},
- depot:{n:'Lagerhaus',cost:{food:60,steel:60,money:20},t:8,d:'Erhöht, wie viel von jedem Rohstoff du lagern kannst.'},
- barracks:{n:'Kaserne',cost:{food:80,steel:80,fuel:20,money:30},t:10,d:'Bildet Truppen aus. Höhere Stufen schalten Panzer und Artillerie frei.'},
- lab:{n:'Forschungszentrum',cost:{food:80,steel:100,fuel:40,money:60},t:12,d:'Erforscht Technologien, die Wirtschaft und Armee stärken.'},
- hosp:{n:'Lazarett',cost:{food:60,steel:80,money:40},t:10,d:'Verwundete kommen hierher, statt zu fallen. Heilen kostet nur 30 % der Ausbildungskosten.'},
- airfield:{n:'Flugplatz',cost:{food:2000,steel:3000,fuel:2500,money:1500},t:60,d:'Heimat deines Bombers. Wird ab Kaserne Stufe 10 freigeschaltet. Jede Flugplatz-Stufe schaltet weitere Bomber-Stufen frei – bis Stufe 70.'},
- wall:{n:'Stadtmauer',cost:{food:50,steel:150,money:50},t:12,d:'Schützt deine Stadt: +10 % Angriff und Leben deiner Verteidiger je Stufe. Wichtig, sobald echte Spieler dich angreifen können.'}};
+ hq:{n:'Hauptquartier',cost:{food:120,steel:120,fuel:40,ammo:60},t:15,d:'Herz deiner Stadt. Seine Stufe begrenzt alle anderen Gebäude und ist deine Kommandantenstufe.'},
+ farm:{n:'Farm',cost:{food:30,steel:40,ammo:10},t:6,prod:'food',rate:1.2,d:'Produziert Nahrung für deine Truppen.'},
+ steel:{n:'Stahlwerk',cost:{food:50,steel:20,fuel:10,ammo:10},t:7,prod:'steel',rate:1.0,d:'Produziert Stahl für Gebäude und Fahrzeuge.'},
+ fuel:{n:'Raffinerie',cost:{food:50,steel:60,ammo:20},t:8,prod:'fuel',rate:.7,d:'Produziert Treibstoff für Panzer und Artillerie.'},
+ bank:{n:'Munitionsfabrik',cost:{food:40,steel:60,fuel:10},t:8,prod:'ammo',rate:.6,d:'Stellt Munition her – nötig für Panzer, Artillerie und Mörser.'},
+ depot:{n:'Lagerhaus',cost:{food:60,steel:60,ammo:20},t:8,d:'Erhöht, wie viel von jedem Rohstoff du lagern kannst.'},
+ barracks:{n:'Kaserne',cost:{food:80,steel:80,fuel:20,ammo:30},t:10,d:'Bildet Truppen aus. Höhere Stufen schalten Panzer und Artillerie frei.'},
+ lab:{n:'Forschungszentrum',cost:{food:80,steel:100,fuel:40,ammo:60},t:12,d:'Erforscht Technologien, die Wirtschaft und Armee stärken.'},
+ hosp:{n:'Lazarett',cost:{food:60,steel:80,ammo:40},t:10,d:'Verwundete kommen hierher, statt zu fallen. Heilen kostet nur 30 % der Ausbildungskosten.'},
+ airfield:{n:'Flugplatz',cost:{food:2000,steel:3000,fuel:2500,ammo:1500},t:60,d:'Heimat deines Bombers. Wird ab Kaserne Stufe 10 freigeschaltet. Jede Flugplatz-Stufe schaltet weitere Bomber-Stufen frei – bis Stufe 70.'},
+ wall:{n:'Stadtmauer',cost:{food:50,steel:150,ammo:50},t:12,d:'Schützt deine Stadt: +10 % Angriff und Leben deiner Verteidiger je Stufe. Wichtig, sobald echte Spieler dich angreifen können.'}};
 const PLOTS=[{id:'hq',t:'hq',x:10,y:10,s:3},
  {id:'barracks',t:'barracks',x:7,y:7},{id:'lab',t:'lab',x:15,y:7},{id:'depot',t:'depot',x:15,y:15},{id:'hosp',t:'hosp',x:7,y:15},
  {id:'farm1',t:'farm',x:1,y:7},{id:'farm2',t:'farm',x:1,y:10},{id:'farm3',t:'farm',x:1,y:13},{id:'farm4',t:'farm',x:1,y:16},
@@ -532,14 +566,11 @@ const PLOTS=[{id:'hq',t:'hq',x:10,y:10,s:3},
  {id:'airfield',t:'airfield',x:18,y:1,s:3},{id:'wall',t:'wall',x:12,y:18,nodraw:1}];
 PLOTS.forEach(p=>p.s=p.s||2);
 const PLOT={};PLOTS.forEach(p=>PLOT[p.id]=p);
-const U={inf:{n:'Infanterie',k:'I',col:'#8fb565',atk:10,def:12,hp:30,load:6,cost:{food:20,steel:8},t:1.2,un:1},
- tank:{n:'Panzer',k:'P',col:'#d0a35a',atk:22,def:20,hp:70,load:12,cost:{steel:50,fuel:30,money:8},t:3,un:2},
- art:{n:'Artillerie',k:'A',col:'#d0705a',atk:30,def:8,hp:25,load:4,cost:{steel:35,fuel:15,money:20},t:3,un:3},
- fj:{n:'Feldjäger',k:'F',col:'#6fa8c8',atk:16,def:14,hp:40,load:9,cost:{food:30,steel:20,fuel:15,money:5},t:2,un:4}};
-const UK=['inf','tank','art','fj'],BEATS={tank:'inf',inf:'fj',fj:'art',art:'tank'};
+const U={};Object.entries(SOG.troops).forEach(([k,v])=>U[k]={...v,un:v.unlockBarracks});
+const UK=Object.keys(SOG.troops),BEATS=SOG.beats;
 const usum=o=>UK.reduce((s,u)=>s+((o&&o[u])||0),0);
-const PWU={inf:10,tank:30,art:30,fj:18};
-const TREQ=[0,1,3,6,9,12,15,18,22,26],TMAXT=9,EV_DUR=30*60*1000;
+const PWU={};UK.forEach(u=>PWU[u]=SOG.troops[u].pow);
+const TREQ=SOG.tierReqBarracks,TMAXT=SOG.maxTier,EV_DUR=30*60*1000;
 const HEROES={brandt:{n:'Major Brandt',role:'Angriff',d:'+3 % Angriff je Stufe',hue:0,cost:0},
  weber:{n:'Hauptmann Weber',role:'Logistik',d:'+5 % Traglast je Stufe',hue:120,cost:300,hq:3},
  kranz:{n:'Oberst Kranz',role:'Verteidigung',d:'+4 % Verteidigung der Stadt je Stufe',hue:200,cost:500,hq:4},
@@ -552,7 +583,7 @@ const TECH={
  agri:{c:'eco',r:1,n:'Landwirtschaft',e:.05,u:'%',d:'Nahrungsproduktion',max:10},
  metal:{c:'eco',r:1,n:'Metallurgie',e:.05,u:'%',d:'Stahlproduktion',max:10},
  oil:{c:'eco',r:2,n:'Ölförderung',e:.05,u:'%',d:'Treibstoffproduktion',max:10,req:{agri:2}},
- fin:{c:'eco',r:2,n:'Finanzwesen',e:.05,u:'%',d:'Geldproduktion',max:10,req:{metal:2}},
+ fin:{c:'eco',r:2,n:'Munitionstechnik',e:.05,u:'%',d:'Munitionsproduktion',max:10,req:{metal:2}},
  store:{c:'eco',r:2,n:'Lagertechnik',e:.08,u:'%',d:'Lagerkapazität',max:10,req:{agri:3}},
  constr:{c:'eco',r:3,n:'Bauwesen',e:.03,u:'%',d:'schnellere Bauzeit',max:10,req:{metal:4}},
  science:{c:'eco',r:3,n:'Wissenschaft',e:.03,u:'%',d:'schnellere Forschung',max:10,req:{fin:3}},
@@ -576,9 +607,9 @@ const TECH={
  artA:{c:'unit',r:3,n:'Präzisionsgranaten',e:.04,u:'%',d:'Angriff Artillerie',max:15,req:{tankA:3}},
  artD:{c:'unit',r:3,n:'Stellungsbau',e:.04,u:'%',d:'Verteidigung Artillerie',max:15,req:{tankD:3}},
  artH:{c:'unit',r:3,n:'Mobile Lafetten',e:.04,u:'%',d:'Gesundheit Artillerie',max:15,req:{tankH:3}},
- fjA:{c:'unit',r:4,n:'Jagdausrüstung',e:.04,u:'%',d:'Angriff Feldjäger',max:15,req:{artA:3}},
- fjD:{c:'unit',r:4,n:'Tarnausrüstung',e:.04,u:'%',d:'Verteidigung Feldjäger',max:15,req:{artD:3}},
- fjH:{c:'unit',r:4,n:'Überlebenstraining',e:.04,u:'%',d:'Gesundheit Feldjäger',max:15,req:{artH:3}},
+ siegeA:{c:'unit',r:4,n:'Sprenggranaten',e:.04,u:'%',d:'Angriff Mörser',max:15,req:{artA:3}},
+ siegeD:{c:'unit',r:4,n:'Panzerplatten',e:.04,u:'%',d:'Verteidigung Mörser',max:15,req:{artD:3}},
+ siegeH:{c:'unit',r:4,n:'Feldreparatur',e:.04,u:'%',d:'Gesundheit Mörser',max:15,req:{artH:3}},
  logist:{c:'log',r:1,n:'Logistik',e:.05,u:'%',d:'Marschtempo',max:10},
  carryT:{c:'log',r:1,n:'Transportwesen',e:.06,u:'%',d:'Traglast',max:10},
  gather:{c:'log',r:2,n:'Abbautechnik',e:.08,u:'%',d:'Sammeltempo',max:10,req:{carryT:3}},
@@ -593,23 +624,23 @@ const TECH={
  counter:{c:'def',r:4,n:'Gegenschlag',e:.03,u:'%',d:'Angriff der Verteidiger',max:15,req:{bunker:3}}};
 const TK=Object.keys(TECH),TL=k=>(S.tech&&S.tech[k])||0,TMAX=TK.reduce((s,k)=>s+TECH[k].max,0);
 const FUTURE=[{n:'Marine',d:'Häfen, Schiffe und Seeschlachten'},{n:'Ausrüstung',d:'Ausrüstungs-Sets für Kommandanten'},{n:'Allianz-Forschung',d:'Gemeinsame Boni für die ganze Allianz'}];
-const OFFERS=[{id:'starter',n:'Startpaket',p:'1,99 €',once:1,g:{gold:300,food:3000,steel:3000,fuel:1500,money:1500},d:'Einmal pro Konto'},
+const OFFERS=[{id:'starter',n:'Startpaket',p:'1,99 €',once:1,g:{gold:300,food:3000,steel:3000,fuel:1500,ammo:1500},d:'Einmal pro Konto'},
  {id:'builder',n:'Zweiter Bautrupp',p:'2,99 €',once:1,g:{builder:1},d:'Dauerhaft zwei Gebäude gleichzeitig bauen'},
  {id:'g1',n:'Gold S',p:'0,99 €',g:{gold:100}},{id:'g2',n:'Gold L',p:'4,99 €',g:{gold:620},d:'Rund 23 % mehr Gold pro Euro als Gold S'}];
 const QUESTS=[{id:'q1',t:'Baue eine zweite Farm',c:()=>S.lv.farm2>=1,r:{food:300,steel:300},go:()=>act.plot('farm2')},
  {id:'q2',t:'Bilde 20 Infanterie aus',c:()=>S.stat.trained>=20,r:{gold:20},go:()=>act.plot('barracks')},
  {id:'q3',t:'Besiege ein Rebellenlager',c:()=>S.stat.wins>=1,r:{steel:500,fuel:300},go:()=>act.findRebel()},
  {id:'q6',t:'Sammle Rohstoffe auf der Weltkarte',c:()=>S.stat.gathers>=1,r:{food:600},go:()=>setMode('world')},
- {id:'q5',t:'Baue das Forschungszentrum',c:()=>S.lv.lab>=1,r:{money:400},go:()=>act.plot('lab')},
+ {id:'q5',t:'Baue das Forschungszentrum',c:()=>S.lv.lab>=1,r:{ammo:400},go:()=>act.plot('lab')},
  {id:'q4',t:'Hauptquartier auf Stufe 3',c:()=>S.lv.hq>=3,r:{gold:50},go:()=>act.plot('hq')},
  {id:'q11',t:'Baue das Lazarett',c:()=>S.lv.hosp>=1,r:{steel:600},go:()=>act.plot('hosp')},
  {id:'q12',t:'Stadtmauer auf Stufe 2',c:()=>S.lv.wall>=2,r:{gold:30},go:()=>act.plot('wall')},
- {id:'q18',t:'Spähe eine Stadt aus',c:()=>S.st&&S.st.scouts>=1,r:{money:500},go:()=>act.findCity()},
+ {id:'q18',t:'Spähe eine Stadt aus',c:()=>S.st&&S.st.scouts>=1,r:{ammo:500},go:()=>act.findCity()},
  {id:'q13',t:'Plündere eine Stadt',c:()=>S.st&&S.st.cityWin>=1,r:{gold:80},go:()=>act.findCity()},
  {id:'q7',t:'Erforsche eine Technologie',c:()=>TK.some(k=>TL(k)>0),r:{gold:30},go:()=>act.plot('lab')},
  {id:'q8',t:'Bilde Panzer aus',c:()=>allTroops().tank>0,r:{fuel:800},go:()=>act.plot('barracks')},
  {id:'q10',t:'Kommandant auf Stufe 3',c:()=>S.cmd.lv>=3,r:{gold:40},go:()=>act.findRebel()},
- {id:'q17',t:'Bilde Feldjäger aus',c:()=>allTroops().fj>0,r:{gold:40},go:()=>act.plot('barracks')},
+ {id:'q17',t:'Bilde Mörser aus',c:()=>allTroops().siege>0,r:{gold:40},go:()=>act.plot('barracks')},
  {id:'q14',t:'Befördere eine Truppenart auf T2',c:()=>UK.some(u=>S.tier[u]>=2),r:{gold:40},go:()=>act.plot('barracks')},
  {id:'q15',t:'Schalte einen zweiten Kommandanten frei',c:()=>Object.keys(S.heroes).length>=2,r:{gold:100},go:()=>openPanel('cmd')},
  {id:'q16',t:'Sammle 1.000 Eventpunkte',c:()=>S.ev.pts>=1000,r:{gold:50},go:()=>openPanel('event')},
@@ -690,12 +721,12 @@ function freeTile(kind,near){for(let k=0;k<1500;k++){let x,y;if(near&&k<900){con
  if(!tileOk(x,y,typeof kind==='string'?kind:'x'))continue;return{x,y,d:Math.hypot(x-BX,y-BY)}}return null}
 function spawn(kind,near){const f=freeTile(kind,near);if(!f)return;const L=Math.min(6,Math.max(1,Math.round(f.d/7)+(Math.random()<.3?1:0)-(Math.random()<.2?1:0)));
  const e={id:S.nid++,x:f.x,y:f.y,k:kind,L,busy:0};
- if(kind==='rebel'){const b=10*Math.pow(1.85,L-1),w=[Math.random()+.6,Math.random()+.3,Math.random()+.3,Math.random()+.2],ws=w[0]+w[1]+w[2]+w[3];e.army={inf:Math.round(b*2*w[0]/ws*1.1),tank:Math.round(b*w[1]/ws*1.1),art:Math.round(b*w[2]/ws*1.1),fj:Math.round(b*1.5*w[3]/ws*1.1)}}
+ if(kind==='rebel'){const b=10*Math.pow(1.85,L-1),w=[Math.random()+.6,Math.random()+.3,Math.random()+.3,Math.random()+.2],ws=w[0]+w[1]+w[2]+w[3];e.army={inf:Math.round(b*2*w[0]/ws*1.1),tank:Math.round(b*w[1]/ws*1.1),art:Math.round(b*w[2]/ws*1.1),siege:Math.round(b*1.5*w[3]/ws*1.1)}}
  else if(kind==='field'){e.r=RES[Math.floor(Math.random()*4)];e.amt=800*L}
  else{e.name=NAMES[S.ents.filter(x=>x.k==='city').length%NAMES.length];e.L=2+Math.floor(Math.random()*8);e.power=Math.round(e.L*e.L*900*(.8+Math.random()*.5))}
  S.ents.push(e)}
 function newState(){const lv={};PLOTS.forEach(p=>lv[p.id]=0);Object.assign(lv,{hq:1,farm1:1,steel1:1,fuel1:1,bank1:1,depot:1,barracks:1,wall:1});
- S={v:5,tier:{inf:1,tank:1,art:1,fj:1},pq:null,heroes:{brandt:{lv:1,xp:0}},ev:{start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)},stash:{},wounded:{inf:0,tank:0,art:0,fj:0},healq:null,raid:null,nextRaid:0,login:{day:0,last:''},sound:true,music:false,seed:Math.floor(Math.random()*1e6),res:{food:800,steel:800,fuel:400,money:300},gold:50,lv,troops:{inf:30,tank:0,art:0,fj:0},bq:[],tq:null,rq:null,builders:1,
+ S={v:SOG.version,tier:{inf:1,tank:1,art:1,siege:1},pq:null,heroes:{brandt:{lv:1,xp:0}},ev:{start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)},stash:{},wounded:{inf:0,tank:0,art:0,siege:0},healq:null,raid:null,nextRaid:0,login:{day:0,last:''},sound:true,music:false,seed:Math.floor(Math.random()*1e6),res:{food:800,steel:800,fuel:400,ammo:300},gold:50,lv,troops:{inf:30,tank:0,art:0,siege:0},bq:[],tq:null,rq:null,builders:1,
   tech:{},cmd:{lv:1,xp:0},marches:[],reports:[],qdone:[],bought:[],stat:{trained:0,wins:0,gathers:0},ents:[],last:now(),gift:0,nid:1,hint:1,welcome:1};S.stat.defWins=0;S.cmd=S.heroes.brandt;
  PLOTS.forEach(p=>{if(TYPES[p.t].prod&&S.lv[p.id])S.stash[p.id]=rateP(p)*90});
  buildTerrain();setBase(WSTART.x,WSTART.y);S.wv=3;genWorldEnts();return S}
@@ -703,13 +734,22 @@ function genWorldEnts(){S.ents=S.ents.filter(e=>e.real);for(let i=0;i<6;i++)spaw
 function save(){S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sogPush()}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2){s.lv.hosp=0;s.lv.wall=1;s.stash={};s.wounded={inf:0,tank:0,art:0};s.healq=null;s.raid=null;s.nextRaid=0;s.login={day:0,last:''};s.sound=true;s.music=false;s.stat.defWins=0;s.v=3}
  if(s&&s.v===3){s.tier={inf:1,tank:1,art:1};s.pq=null;s.heroes={brandt:s.cmd};s.ev={start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)};s.v=4}
- if(s&&s.v===4){s.troops.fj=s.troops.fj||0;s.tier.fj=s.tier.fj||1;s.wounded.fj=s.wounded.fj||0;s.v=5}
- if(s&&s.v===5){s.cmd=s.heroes.brandt;return s}}catch(e){}return null}
+ if(s&&s.v===4){s.troops.siege=s.troops.siege||0;s.tier.siege=s.tier.siege||1;s.wounded.siege=s.wounded.siege||0;s.v=5}
+ if(s&&s.v===5){migrate5to6(s)}
+ if(s&&s.v===6){s.cmd=s.heroes.brandt;return s}}catch(e){console.log('load',e)}return null}
+/* Migration v5 → v6: Geld→Munition, Feldjäger→Mörser (Truppen, Stufen, Verwundete, Forschung, Märsche, Berichte, Weltkarte) */
+function migrate5to6(s){const KEYS={money:'ammo',fj:'siege',fjA:'siegeA',fjD:'siegeD',fjH:'siegeH'},VALS={money:'ammo',fj:'siege'};
+ const walk=o=>{if(Array.isArray(o)){for(let i=0;i<o.length;i++){if(o[i]&&typeof o[i]==='object')walk(o[i])}return}
+  for(const k of Object.keys(o)){let v=o[k];if(typeof v==='string'&&VALS[v]&&(k==='r'||k==='u'||k==='prod'))v=VALS[v];else if(v&&typeof v==='object')walk(v);
+   if(KEYS[k]){const nk=KEYS[k];o[nk]=(typeof v==='number'&&typeof o[nk]==='number')?o[nk]+v:v;delete o[k]}else o[k]=v}};
+ walk(s);
+ s.tier=s.tier||{};UK.forEach(u=>{s.tier[u]=Math.min(TMAXT,s.tier[u]||1);s.troops[u]=s.troops[u]||0;s.wounded[u]=s.wounded[u]||0});
+ RES.forEach(r=>s.res[r]=s.res[r]||0);s.v=6}
 
 const bcost=(t,L)=>{const b=TYPES[t].cost,o={};RES.forEach(r=>{if(b[r])o[r]=Math.round(b[r]*Math.pow(1.36,L-1))});return o};
 const tf=()=>S.fast?.05:1;
 const btime=(t,L)=>Math.max(1,Math.round(TYPES[t].t*Math.pow(1.38,L-1)*(1-.03*TL('constr'))*tf()));
-const rcost=(k,L)=>{const r=TECH[k].r,f=180*Math.pow(r,1.6)*Math.pow(1.5,L-1),o={food:Math.round(f),steel:Math.round(f),fuel:Math.round(f*.6),money:Math.round(f*.8)};return o};
+const rcost=(k,L)=>{const r=TECH[k].r,f=180*Math.pow(r,1.6)*Math.pow(1.5,L-1),o={food:Math.round(f),steel:Math.round(f),fuel:Math.round(f*.6),ammo:Math.round(f*.8)};return o};
 const rmin=(k,L)=>5*Math.pow(TECH[k].r,1.5)*Math.pow(1.42,L-1);
 const tempoDiv=()=>S.realTempo?1:20;
 const rtime=(k,L)=>Math.max(1,Math.round(rmin(k,L)*60/tempoDiv()*(1-.03*TL('science'))*tf()));
@@ -717,7 +757,7 @@ const treq=k=>{const t=TECH[k],nl=TL(k)+1,lab=Math.min(26,t.r*4-3+Math.floor((nl
 const maxM=()=>3+TL('march');
 const capFor=L=>Math.round(3000*Math.pow(1.25,Math.max(0,L-1)));
 const cap=()=>Math.round(capFor(S.lv.depot)*(1+.08*TL('store')));
-const PRODT={food:'agri',steel:'metal',fuel:'oil',money:'fin'};
+const PRODT={food:'agri',steel:'metal',fuel:'oil',ammo:'fin'};
 const prodMul=r=>1+.05*TL(PRODT[r])+.04*TL('indust');
 const rateP=p=>TYPES[p.t].rate*S.lv[p.id]*prodMul(TYPES[p.t].prod);
 const hospCap=()=>S.lv.hosp?Math.round((60+60*S.lv.hosp)*(1+.06*TL('medic'))):0;
@@ -740,9 +780,9 @@ const atkBonus=()=>.03*TL('ballist')+.02*TL('doctr')+.03*(hl('brandt')-1);
 const hpBonus=()=>.03*TL('armor')+.02*TL('elite');
 const defBonus=()=>.03*TL('guard')+.02*TL('bastion');
 const uMul=(u,k)=>{const b=k==='A'?atkBonus():k==='D'?defBonus():hpBonus();return tmul(u)*(1+b+.04*TL(u+k))};
-const tmul=u=>Math.pow(1.35,S.tier[u]-1);
+const tmul=u=>Math.pow(SOG.tierGrowth,S.tier[u]-1);
 const ucost=u=>{const o={};for(const r in U[u].cost)o[r]=Math.round(U[u].cost[r]*Math.pow(1.4,S.tier[u]-1));return o};
-const pcost=u=>mul(U[u].cost,60*S.tier[u]),ptime=u=>Math.round(40*S.tier[u]*tf());
+const pcost=u=>mul(U[u].cost,SOG.promoCostMul*S.tier[u]),ptime=u=>Math.round(SOG.promoTime*S.tier[u]*tf());
 function evPts(n,why){if(n<1)return;n=Math.round(n);S.ev.pts+=n;fx.push({k:'text',scene:mode,x:cam[mode].x,y:cam[mode].y+60,t0:now(),dur:1300,txt:`+${fmtN(n)} Eventpunkte`,col:'#c9a0ff'})}
 const npcPts=(i,t)=>Math.floor((30+hash(i,S.ev.seed,4)*270)*Math.min(t,EV_DUR)/60000*(.9+.2*hash(i,Math.floor(t/60000),5)));
 function evRank(){const t=now()-S.ev.start,list=NAMES.slice(0,12).map((n,i)=>({n,p:npcPts(i,t)}));list.push({n:'Du ('+MYN()+')',p:S.ev.pts,me:1});return list.sort((a,b)=>b.p-a.p)}
@@ -754,7 +794,11 @@ const spCost=(k,rem)=>k==='b'&&rem<=10?0:Math.max(1,Math.ceil(rem/15));
 const ent=id=>S.ents.find(e=>e.id===id);
 const travel=e=>Math.max(1,Math.round(Math.hypot(e.x-BX,e.y-BY)*2.6/((1+.05*TL('logist'))*(1+.04*hl('vogel')))*tf()));
 const carry=tr=>UK.reduce((a,u)=>a+(tr[u]||0)*U[u].load,0)*(1+.06*TL('carryT'))*(1+.05*hl('weber'));
-const MULT=(t,u)=>BEATS[t]===u?1.6:BEATS[u]===t?.7:1;
+/* Schadensfaktor, wenn Gattung t auf Gattung u trifft */
+const MULT=(t,u)=>{let m=BEATS[t]===u?SOG.counterAdv:BEATS[u]===t?SOG.counterDis:1;if(t==='siege')m*=SOG.siege.fieldAtk;if(u==='siege')m*=SOG.siege.fieldTaken;return m};
+/* Mauer-Durchbruch: Anteil Mörser im angreifenden Heer senkt den Mauerbonus */
+const marchSpd=A=>Math.min(...UK.filter(u=>A[u]>0).map(u=>SOG.troops[u].spd),9)||1;
+const wallFactor=A=>{const n=usum(A);return n?Math.max(0,1-((A.siege||0)/n)*SOG.siege.wallBreak):1};
 function score(a,e,bonus,hpb=0,me=false,defb=null){const en=UK.reduce((s,u)=>s+(e[u]||0),0);let A=0,H=0,D=0;if(defb==null)defb=me===true?defBonus():0;
  UK.forEach(t=>{if(!a[t])return;let m=0;if(!en)m=1;else UK.forEach(u=>m+=(e[u]||0)/en*MULT(t,u));const tm=me===true?tmul(t):typeof me==='function'?me(t):1,tc=me===true&&m>1?.02*TL('tactic'):0,
   ra=me===true?.04*TL(t+'A'):0,rd=me===true?.04*TL(t+'D'):0,rh=me===true?.04*TL(t+'H'):0;
@@ -800,18 +844,18 @@ function myUB(){const o={};UK.forEach(u=>o[u]={a:uMul(u,'A')-1,d:uMul(u,'D')-1,h
 function heroList(){return Object.keys(S.heroes).map(id=>({n:HEROES[id].n,lv:S.heroes[id].lv,hue:HEROES[id].hue}))}
 const AIRC={bay:{n:'Bombenschacht',d:'Angriff & Bombenschaden'},hull:{n:'Panzerrumpf',d:'Verteidigung'},sys:{n:'Notfallsysteme',d:'Gesundheit'},eng:{n:'Triebwerke',d:'Marschtempo',e:1}};
 const airBon=()=>{if(!S.air)return{atk:0,def:0,hp:0,spd:0,bomb:0};const a=S.air,c=a.comp;return{atk:.015*a.lv+.02*c.bay,def:.015*a.lv+.02*c.hull+.02*TL('aeroD'),hp:.015*a.lv+.02*c.sys,spd:.01*c.eng+.03*TL('aeroS'),bomb:Math.min(.3,(.02+.003*a.lv+.002*c.bay)*(1+.05*TL('bombT')))}};
-const BMAX=70,bmaxFor=f=>Math.min(BMAX,Math.floor((f||0)*BMAX/26)),bmaxNow=()=>bmaxFor(S.lv.airfield);
-const airLvCost=L=>({steel:Math.round(2500*Math.pow(1.09,L-1)),fuel:Math.round(2500*Math.pow(1.09,L-1)),money:Math.round(1200*Math.pow(1.09,L-1))}),airLvParts=L=>5*L;
+const BMAX=70,bmaxFor=f=>Math.min(BMAX,Math.floor((f||0)*BMAX/MAXL)),bmaxNow=()=>bmaxFor(S.lv.airfield);
+const airLvCost=L=>({steel:Math.round(2500*Math.pow(1.09,L-1)),fuel:Math.round(2500*Math.pow(1.09,L-1)),ammo:Math.round(1200*Math.pow(1.09,L-1))}),airLvParts=L=>5*L;
 const compCost=L=>({steel:Math.round(1200*Math.pow(1.08,L)),fuel:Math.round(800*Math.pow(1.08,L))}),compParts=L=>3*(L+1);
 const airPow=()=>S.air?S.air.lv*500+Object.values(S.air.comp).reduce((s,v)=>s+v,0)*150:0;
 function addAirBon(ab,on){if(!on)return ab;const b=airBon();return{atk:ab.atk+b.atk,hp:ab.hp+b.hp,def:ab.def+b.def}}
 function bombRun(m,D){if(!m.air||!S.air)return null;const b=airBon(),k={};UK.forEach(u=>{k[u]=Math.floor((D[u]||0)*b.bomb);D[u]=(D[u]||0)-k[u]});return k}
 function stInit(){if(!S.st)S.st={kills:0,lost:0,wounded:0,atkWin:0,atkLoss:0,cityWin:0,cityLoss:0,plunder:0,scouts:0,rebels:S.stat.wins||0,maxPow:0}}
-const ctm=e=>u=>Math.pow(1.35,(e.tier||1)-1);
+const ctm=e=>u=>Math.pow(SOG.tierGrowth,(e.tier||1)-1);
 function cityUpd(e){if(e.real){e.power=e.rp;return e}const n=now();if(!e.army){const L=e.L,tot=25*L*L,w=UK.map(()=>Math.random()+.4),ws=w.reduce((a,b)=>a+b,0);e.max={};UK.forEach((u,i)=>e.max[u]=Math.round(tot*w[i]/ws));e.army={...e.max};
  e.tier=Math.min(5,1+Math.floor(L/2));e.wall=L;e.rmax=1500*L;e.res={};RES.forEach(r=>e.res[r]=e.rmax);e.ut=n;e.kills=Math.floor(L*L*200*(.5+hash(e.id,7,3)))}
  const mins=(n-e.ut)/60000;if(mins>0){UK.forEach(u=>e.army[u]=Math.min(e.max[u],Math.round(e.army[u]+e.max[u]*.03*mins)));RES.forEach(r=>e.res[r]=Math.min(e.rmax,Math.round(e.res[r]+e.rmax*.02*mins)));e.ut=n}
- e.power=Math.round(UK.reduce((s,u)=>s+e.army[u]*PWU[u]*Math.pow(1.35,e.tier-1),0)+e.L*1500);return e}
+ e.power=Math.round(UK.reduce((s,u)=>s+e.army[u]*PWU[u]*Math.pow(SOG.tierGrowth,e.tier-1),0)+e.L*1500);return e}
 function armyPow(o,tm){return Math.round(UK.reduce((s,u)=>s+(o[u]||0)*PWU[u]*(tm?tm(u):1),0))}
 function split(X,E,lf){const en=usum(E)||1,w={};let tw=0,tc=0;UK.forEach(u=>{let m=0;UK.forEach(v=>m+=(E[v]||0)/en*MULT(v,u));w[u]=m||1;tw+=w[u]*(X[u]||0);tc+=(X[u]||0)});
  const avg=tc?tw/tc:1,o={};UK.forEach(u=>o[u]=Math.min(X[u]||0,Math.round((X[u]||0)*Math.min(1,lf*w[u]/avg))));return o}
@@ -830,7 +874,7 @@ function battle(m,t){const L=t.L,A={...m.troops},D0={...t.army};stInit();const D
  battleFx(t.x,t.y,f.win);
  if(f.win)setTimeout(()=>showReward('Sieg!',loot,`Rebellenlager Stufe ${L} besiegt · ${kills} Gegner getötet · +${xp} Kommandanten-Erfahrung.`,false,true),900);
  else toast('Niederlage – Bericht unter „Berichte“')}
-function cityBattle(m,e){cityUpd(e);stInit();const A={...m.troops},D0={...e.army},D={...D0},bk=bombRun(m,D),db={atk:.05*e.wall,hp:.05*e.wall,def:.05*e.wall};
+function cityBattle(m,e){cityUpd(e);stInit();const A={...m.troops},D0={...e.army},D={...D0},bk=bombRun(m,D),wf=wallFactor(A),db={atk:SOG.wallPerLv.npc*e.wall*wf,hp:SOG.wallPerLv.npc*e.wall*wf,def:SOG.wallPerLv.npc*e.wall*wf};
  const f=fight(A,D,addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),db,true,ctm(e));if(bk)UK.forEach(u=>f.dLost[u]+=bk[u]);const{dead,wd}=resolveAtt(m,A,f);
  const dw={};UK.forEach(u=>{dw[u]=Math.floor(f.dLost[u]*.35);e.army[u]=Math.max(0,e.army[u]-f.dLost[u])});const ddead={};UK.forEach(u=>ddead[u]=f.dLost[u]-dw[u]);
  const kills=usum(ddead);S.st.kills+=kills;let loot=null,xp=0;
@@ -845,9 +889,9 @@ function scoutDone(m,e){cityUpd(e);stInit();S.st.scouts++;S.scout=S.scout||{};S.
  addReport({kind:'scout',win:true,title:`Spähbericht: ${e.name}`,where:`X ${e.x} · Y ${e.y}`,sc:S.scout[e.id],name:e.name,L:e.L});toast(`Spähbericht über ${e.name} ist da`)}
 function raidTick(n){S.raid=null;return false;if(!S.nextRaid){S.nextRaid=n+150000;return false}
  if(!S.raid&&n>=S.nextRaid){const t=allTroops(),base=Math.round((t.inf+t.tank*2+t.art*2)*.33+6*S.lv.hq),w=[Math.random()+.6,Math.random()+.3,Math.random()+.3],ws=w[0]+w[1]+w[2];
-  S.raid={at:n+45000,start:n,army:{inf:Math.round(base*w[0]/ws),tank:Math.round(base*w[1]/ws*.5),art:Math.round(base*w[2]/ws*.5),fj:Math.round(base*w[1]/ws*.4)}};SFX.alarm();toast('Rebellen marschieren auf deine Stadt zu!');return true}
+  S.raid={at:n+45000,start:n,army:{inf:Math.round(base*w[0]/ws),tank:Math.round(base*w[1]/ws*.5),art:Math.round(base*w[2]/ws*.5),siege:Math.round(base*w[1]/ws*.4)}};SFX.alarm();toast('Rebellen marschieren auf deine Stadt zu!');return true}
  if(S.raid&&n>=S.raid.at){defend();S.raid=null;S.nextRaid=n+(180+Math.random()*120)*1000;return true}return false}
-function defend(){const my=S.troops,en=S.raid.army,wb=.1*S.lv.wall+.04*hl('kranz'),any=UK.some(u=>my[u]>0);
+function defend(){const my=S.troops,en=S.raid.army,wb=SOG.wallPerLv.player*S.lv.wall*wallFactor(S.raid.army)+.04*hl('kranz'),any=UK.some(u=>my[u]>0);
  const sa=any?score(my,en,atkBonus()+wb,wb,true):0,sd=score(en,my,0),win=any&&sa>sd;
  const lf=win?.5*sd/sa:Math.min(1,sa?1-.5*sa/sd:1),lost={};UK.forEach(u=>{lost[u]=Math.round(my[u]*lf);my[u]-=lost[u]});const wd=wound(lost);
  let loot=null,stolen=null;if(win){loot={gold:5+S.lv.hq*2};S.gold+=loot.gold;S.stat.defWins++;cmdXP(20*S.lv.hq);evPts(300)}else{stolen={};RES.forEach(r=>{stolen[r]=Math.floor(S.res[r]*.15);S.res[r]-=stolen[r]})}
@@ -1045,7 +1089,7 @@ function drawCityGrid(n){const items=[],push=(z,f)=>items.push({z,f}),ws=wallSta
  bubbles=[];PLOTS.forEach(p=>push(p.nodraw?GX+GY+.6:p.x+p.y+p.s,()=>drawBuilding(p,n)));
  // Exerzierplatz: Formationen je nach Truppenzahl (wie bei GoG)
  {const t=allTroops(),slots=[];const add=(k,n)=>{for(let i=0;i<n;i++)slots.push(k)};
-  add('f_inf',Math.min(5,Math.ceil((t.inf||0)/400)));add('f_fj',Math.min(3,Math.ceil((t.fj||0)/400)));add('f_tank',Math.min(3,Math.ceil((t.tank||0)/300)));add('f_art',Math.min(3,Math.ceil((t.art||0)/300)));
+  add('f_inf',Math.min(5,Math.ceil((t.inf||0)/400)));add('f_art',Math.min(3,Math.ceil((t.siege||0)/400)));add('f_tank',Math.min(3,Math.ceil((t.tank||0)/300)));add('f_art',Math.min(3,Math.ceil((t.art||0)/300)));
   slots.slice(0,16).forEach((k,i)=>{const c=i%4,r=Math.floor(i/4),gx=6.55+c*.95,gy=10.6+r*.95;push(gx+gy,()=>{if(!sprDraw(k,gx,gy,.95,6))soldier(gx,gy,n,'#56653a',i)})})}
  // Verkehr
  for(let i=0;i<2;i++){const f=((n/7000)+i*.5)%1,dir=i?1:-1,x=dir>0?13+f*11:24-f*11,y=dir>0?11.55:12.45;push(x+y,()=>truck(x,y,dir))}
@@ -1076,7 +1120,7 @@ function drawCity(n){const bg=cityImg();if(!bg)return drawCityGrid(n);
  bubbles=[];PLOTS.forEach(p=>{const l=LOT[p.id];push(l?l[1]:(p.x+p.y)*16,()=>drawBuilding(p,n))});
  // Exerzierplatz-Formationen
  {const t=allTroops(),slots=[];const add=(k,c)=>{for(let i=0;i<c;i++)slots.push(k)};
-  add('f_inf',Math.min(6,Math.ceil((t.inf||0)/400)));add('f_fj',Math.min(3,Math.ceil((t.fj||0)/400)));add('f_tank',Math.min(3,Math.ceil((t.tank||0)/300)));add('f_art',Math.min(3,Math.ceil((t.art||0)/300)));
+  add('f_inf',Math.min(6,Math.ceil((t.inf||0)/400)));add('f_art',Math.min(3,Math.ceil((t.siege||0)/400)));add('f_tank',Math.min(3,Math.ceil((t.tank||0)/300)));add('f_art',Math.min(3,Math.ceil((t.art||0)/300)));
   const c0=pix2g(589,516);slots.slice(0,16).forEach((k,i)=>{const c=i%4,r=Math.floor(i/4),gx=c0.gx-1.5+c*.95,gy=c0.gy-1.5+r*.95,pp=P(gx,gy);push(pp.y,()=>{sprDraw(k,gx,gy,.95,6)})})}
  // Soldaten marschieren über die Brücke zum Tor
  {const a=pix2g(1317,770),b=pix2g(1067,594);for(let i=0;i<4;i++){const f=((n/9000)+i*.06)%1,gx=a.gx+(b.gx-a.gx)*f,gy=a.gy+(b.gy-a.gy)*f;push(P(gx,gy).y,()=>soldier(gx,gy,n,'#56653a',i))}}
@@ -1229,7 +1273,7 @@ function sheetTile(x,y){const why=teleWhy(x,y),busy=S.marches.length>0,t=rter(x,
  <div class="box"><div class="lbl">Zufalls-Teleport</div><div class="small muted">Versetzt deine Basis an einen zufälligen freien Ort.</div><button class="btn sec" style="margin-top:8px" ${busy?'disabled':''} onclick="act.tele()">Zufällig teleportieren · ${ic('gold')} ${RTELE_G}</button></div>`}
 
 /* ---------- Sheets & panels ---------- */
-let pickAir=true,sheetFn=null,panelName=null,trainSel='inf',trainN=10,pick={inf:0,tank:0,art:0,fj:0};const sel={plot:null,ent:null,tile:null};
+let pickAir=true,sheetFn=null,panelName=null,trainSel='inf',trainN=10,pick={inf:0,tank:0,art:0,siege:0};const sel={plot:null,ent:null,tile:null};
 function openSheet(fn){sheetFn=fn;renderSheet();$('#sheetWrap').classList.add('on');$('#sheet').scrollTop=0}
 function renderSheet(){if(!sheetFn)return;const sh=$('#sheet'),st=sh.scrollTop;$('#sb').innerHTML=sheetFn();sh.scrollTop=st;live()}
 function closeSheet(){$('#sheetWrap').classList.remove('on');sheetFn=null;sel.plot=null;sel.ent=null;sel.tile=null}
@@ -1241,7 +1285,7 @@ function renderPanel(){if(!panelName)return;const b=$('#pb'),st=b.scrollTop;b.in
 function closePanel(){$('#panel').classList.remove('on');panelName=null}
 $('#px').onclick=closePanel;document.querySelectorAll('#bar [data-p]').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));$('#goldb').onclick=()=>openPanel('shop');$('#avatar').onclick=()=>{ptab='stats';openPanel('cmd')};
 
-function plotIcon(t){const m={farm:'food',steel:'steel',fuel:'fuel',bank:'money',hq:'fort',barracks:'power',depot:'fort',lab:'gold',hosp:'fort',wall:'fort',airfield:'power'};return ic(m[t],'')}
+function plotIcon(t){const m={farm:'food',steel:'steel',fuel:'fuel',bank:'ammo',hq:'fort',barracks:'power',depot:'fort',lab:'gold',hosp:'fort',wall:'fort',airfield:'power'};return ic(m[t],'')}
 function effect(p,L){const T=TYPES[p.t],nx=Math.min(MAXL,L+1),row=(k,a,b)=>`<div class="kv"><span>${k}</span><b>${a}${b!==undefined&&L<MAXL?` <span class="ok">→ ${b}</span>`:''}</b></div>`;
  if(T.prod){const f=T.rate*60*prodMul(T.prod),st=Math.floor(S.stash[p.id]||0);return row(`Produktion ${RN[T.prod]}`,`${fmtN(f*L)}/Min`,`${fmtN(f*nx)}/Min`)+(L?`<div class="kv"><span>Bereit zum Einsammeln</span><b>${ic(T.prod)} ${fmtN(st)}</b></div>${st>=1?`<button class="btn green" onclick="act.collect('${p.id}')">Einsammeln</button>`:''}`:'')}
  if(p.t==='hosp')return row('Platz für Verwundete',L?60+60*L:0,60+60*nx);
@@ -1268,7 +1312,7 @@ function healHTML(){const w=S.wounded,tot=UK.reduce((s,u)=>s+w[u],0);let h=`<h3>
  if(S.healq)return h+`<div class="box"><div class="lbl">Heilung läuft · <span class="cd" data-end="${S.healq.end}"></span></div>${pbar(S.healq)}<div style="margin-top:10px">${spd('h','h',S.healq)}</div></div>`;
  if(!tot)return h+'<p class="muted small">Keine Verwundeten. Nach Kämpfen landen hier Truppen, die sonst gefallen wären.</p>';
  const c=healCost();return h+`<div class="box"><div class="cost">${UK.map(u=>`<span>${ub(u)} ${w[u]}</span>`).join('')}</div><div style="margin-top:8px">${costHTML(c)}</div><div class="small muted" style="margin-top:4px">Dauer ${fmtT(healTime())}</div><button class="btn green" ${afford(c)?'':'disabled'} onclick="act.heal()">Alle heilen</button></div>`}
-function raidSheet(){const r=S.raid;if(!r)return'<p class="muted">Der Angriff ist vorbei.</p>';const wb=.1*S.lv.wall+.04*hl('kranz'),my=S.troops,any=UK.some(u=>my[u]>0),sa=any?score(my,r.army,atkBonus()+wb,wb,true):0,sd=score(r.army,my,0),q=sa/(sa+sd||1);
+function raidSheet(){const r=S.raid;if(!r)return'<p class="muted">Der Angriff ist vorbei.</p>';const wb=SOG.wallPerLv.player*S.lv.wall*wallFactor(r.army)+.04*hl('kranz'),my=S.troops,any=UK.some(u=>my[u]>0),sa=any?score(my,r.army,atkBonus()+wb,wb,true):0,sd=score(r.army,my,0),q=sa/(sa+sd||1);
  return`<div class="sh-head"><div class="big">${ic('tent','')}</div><div><h2>Rebellenangriff!</h2><div class="muted">Ankunft in <span class="cd" data-end="${r.at}"></span></div></div></div>
  <div class="box"><div class="lbl">Angreifer</div><div class="cost">${UK.map(u=>`<span>${ub(u)} ${r.army[u]||0}</span>`).join('')}</div></div>
  <div class="box"><div class="lbl">Deine Verteidigung (Truppen in der Stadt + Mauer Stufe ${S.lv.wall}: +${S.lv.wall*10} %)</div><div class="cost">${UK.map(u=>`<span>${ub(u)} ${my[u]}</span>`).join('')}</div>
@@ -1342,7 +1386,7 @@ function compareHTML(id){const e=ent(id);if(!e)return'';const a=myStats(),b=npcS
 function cityInfo(e){const sc=S.scout&&S.scout[e.id],age=sc?Math.round((now()-sc.t)/60000):0;
  return`<div class="box"><div class="kv"><span>Macht</span><b>${fmtN(e.power)}</b></div><div class="kv"><span>Getötete Feinde</span><b>${fmtN(e.kills)}</b></div><div class="kv"><span>Allianz</span><b>–</b></div><div class="kv"><span>Marsch</span><b>${fmtT(travel(e))}</b></div>${e.burn>now()?'<div class="warn">Brennt – wurde gerade geplündert</div>':''}<button class="btn sec" onclick="act.cmp(${e.id})">Statistiken vergleichen</button></div>
  <div class="box"><div class="lbl">${sc?`Spähbericht von vor ${age} Min`:'Noch nicht ausgespäht'}</div>${sc?`<div class="cost">${UK.map(u=>`<span>${ub(u)} ${fmtN(sc.army[u])}</span>`).join('')}</div><div class="small muted" style="margin-top:6px">Truppenstufe T${sc.tier} · Mauer Stufe ${sc.wall} (+${sc.wall*5} % Verteidigung)</div><div class="cost" style="margin-top:6px">${RES.map(r=>`<span>${ic(r)}${fmtN(sc.res[r])}</span>`).join('')}</div>`:'<p class="small muted" style="margin:0">Spähe die Stadt aus, um ihre Armee, Mauer und Rohstoffe zu sehen.</p>'}
- <button class="btn sec" onclick="act.scout(${e.id})">Ausspähen · ${ic('money')} ${Math.round(50*e.L*(1-.1*TL('scoutT')))}</button></div>`}
+ <button class="btn sec" onclick="act.scout(${e.id})">Ausspähen · ${ic('ammo')} ${Math.round(50*e.L*(1-.1*TL('scoutT')))}</button></div>`}
 function troopPick(e,id){if(!UK.some(u=>S.troops[u]>0))return`<p class="warn">Keine Truppen in der Stadt.</p><button class="btn sec" onclick="act.plot('barracks')">Zur Kaserne</button>`;
  return`<h3>TRUPPEN AUSWÄHLEN</h3>`+UK.filter(u=>S.troops[u]>0).map(u=>`<div class="sl">${ub(u)}<input type="range" min="0" max="${S.troops[u]}" value="${pick[u]}" oninput="act.sl('${u}',this.value,${id})"><b id="sv-${u}">${pick[u]}</b></div>`).join('')+
   `<div class="btns" style="margin-top:8px"><button class="btn sm sec" onclick="act.all(${id},1)">Alle</button><button class="btn sm sec" onclick="act.all(${id},0)">Keine</button></div><div class="box" id="sum">${sumHTML(id)}</div>
@@ -1352,14 +1396,14 @@ function sumHTML(id){const e=ent(id),tot=UK.reduce((a,u)=>a+pick[u],0);if(!tot)r
  if(e.k==='rebel'){const ua=pickAir&&S.air&&!S.air.busy,ab=addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},ua),sa=score(pick,e.army,ab.atk,ab.hp,true,ab.def),sd=score(e.army,pick,0),r=sa/(sa+sd),lab=r>.6?'Klar überlegen':r>.5?'Knapp überlegen':r>.4?'Knapp unterlegen':'Deutlich unterlegen',loss=sa>sd?Math.round(50*sd/sa):Math.round(100*Math.min(1,1-.5*sa/sd));
   return`<div class="kv"><span>Einschätzung</span><b class="${r>.5?'ok':'warn'}" style="margin:0">${lab}</b></div><div class="meter"><div style="width:${r*100}%"></div></div><div class="kv small"><span>Erwartete Verluste</span><b>ca. ${loss} %</b></div>`}
  if(e.k==='city'){const sc=S.scout&&S.scout[e.id];if(!sc)return'<div class="kv"><span>Einschätzung</span><b class="muted">Unbekannt – erst ausspähen</b></div><div class="kv small"><span>Traglast für Beute</span><b>'+fmtN(carry(pick))+'</b></div>';
-  const db=.05*sc.wall,tm=u=>Math.pow(1.35,sc.tier-1),sa=(()=>{const ab=addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},pickAir&&S.air&&!S.air.busy);return score(pick,sc.army,ab.atk,ab.hp,true,ab.def)})(),sd=score(sc.army,pick,db,db,tm,db),r=sa/(sa+sd);
+  const db=SOG.wallPerLv.npc*sc.wall*wallFactor(pick),tm=u=>Math.pow(SOG.tierGrowth,sc.tier-1),sa=(()=>{const ab=addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},pickAir&&S.air&&!S.air.busy);return score(pick,sc.army,ab.atk,ab.hp,true,ab.def)})(),sd=score(sc.army,pick,db,db,tm,db),r=sa/(sa+sd);
   return`<div class="kv"><span>Einschätzung (laut Spähbericht)</span><b class="${r>.5?'ok':'warn'}" style="margin:0">${r>.6?'Klar überlegen':r>.5?'Knapp überlegen':r>.4?'Knapp unterlegen':'Deutlich unterlegen'}</b></div><div class="meter"><div style="width:${r*100}%"></div></div><div class="kv small"><span>Traglast für Beute</span><b>${fmtN(carry(pick))}</b></div>`}
  const c=Math.floor(carry(pick)),amt=Math.min(c,e.amt);return`<div class="kv"><span>Traglast</span><b>${fmtN(c)}</b></div><div class="kv"><span>Ertrag</span><b>${ic(e.r)} ${fmtN(amt)}</b></div><div class="kv small"><span>Sammelzeit</span><b>${fmtT(Math.max(8,amt/40/(1+.08*TL('gather'))))}</b></div>`}
 function marchesHTML(){if(!S.marches.length)return'<p class="muted small">Keine Truppen unterwegs. Tippe auf der Weltkarte auf ein Ziel.</p>';
  return S.marches.map(m=>{const[lab,st,en]=m.ph==='go'?[m.kind==='atk'?'Angriff – Marsch zum Ziel':m.kind==='city'?`Angriff auf ${(ent(m.eid)||{}).name||'Stadt'}`:m.kind==='scout'?'Späher unterwegs':'Marsch zum Feld',m.dep,m.arr]:m.ph==='gat'?['Sammelt',m.arr,m.gend]:['Rückmarsch',m.ret-m.trav,m.ret];
   return`<div class="card"><div class="hd"><span>${lab}</span><span class="cd" data-end="${en}"></span></div><div class="small muted">${m.kind==='scout'?'Späher':UK.filter(u=>m.troops[u]).map(u=>`${m.troops[u]} ${U[u].n}`).join(' · ')||'keine Überlebenden'}</div>${pbar({start:st,end:en})}</div>`}).join('')}
 function renderArmy(){return`<h3 style="margin-top:0">IN DER STADT</h3><div class="units">${UK.map(u=>`<div class="unit">${ub(u,1)}<div><b>${S.troops[u]}</b><span>${U[u].n}</span></div></div>`).join('')}</div>
- <div class="box small"><b>Wer schlägt wen:</b> Panzer → Infanterie → Feldjäger → Artillerie → Panzer<div class="muted" style="margin-top:4px">Feldjäger marschieren 40 % schneller, wenn sie allein unterwegs sind.</div></div><button class="btn sec" onclick="act.plot('barracks')">Zur Kaserne</button><h3>UNTERWEGS (${S.marches.length}/${maxM()})</h3>${marchesHTML()}`}
+ <div class="box small"><b>Wer schlägt wen:</b> Infanterie → Panzer → Artillerie → Infanterie. Mörser sind im Feld schwach, brechen aber Stadtmauern<div class="muted" style="margin-top:4px">Ein Marsch ist so schnell wie seine langsamste Gattung: Panzer 120 %, Infanterie 100 %, Artillerie 90 %, Mörser 75 %.</div></div><button class="btn sec" onclick="act.plot('barracks')">Zur Kaserne</button><h3>UNTERWEGS (${S.marches.length}/${maxM()})</h3>${marchesHTML()}`}
 function renderMail(){return S.reports.length?S.reports.map((r,i)=>`<button class="card ${r.win?'win':'lose'}" style="display:block;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit" onclick="act.rep(${r.id})"><div class="hd"><span>${r.title}</span><i>${new Date(r.time).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</i></div>
   <div class="small muted" style="margin-top:3px">${r.att?`Getötet: ${fmtN(usum(r.def.dead))} · Eigene Gefallene: ${fmtN(usum(r.att.dead))} · Verwundet: ${fmtN(usum(r.att.wounded))}`:r.kind==='scout'?`Macht ${fmtN(r.sc.power)} · Tippen für Details`:r.lost?`Verluste: ${usum(r.lost)}`:''}</div>
   ${r.loot&&r.att?`<div class="cost" style="margin-top:6px">${RES.map(x=>`<span>${ic(x)}${fmtN(r.loot[x])}</span>`).join('')}${r.loot.gold?`<span>${ic('gold')}${r.loot.gold}</span>`:''}</div>`:''}</button>`).join(''):'<p class="muted">Noch keine Berichte. Greife auf der Weltkarte ein Rebellenlager oder eine Stadt an.</p>'}
@@ -1447,7 +1491,7 @@ function renderChips(){let h='';for(let i=0;i<S.builders;i++){const b=S.bq[i];h+
  if(S.marches.length)h+=`<button class="chip" onclick="openPanel('army')">${S.marches.length} ${S.marches.length>1?'Märsche':'Marsch'} unterwegs</button>`;$('#chips').innerHTML=h}
 function renderSide(){const gr=now()>=S.gift,st=!S.bought.includes('starter');
  $('#side').innerHTML=`<button class="ev" onclick="openPanel('event')"><div class="ball" style="background:radial-gradient(circle,#8a4ad0,#2a1d3a)">${ic('tent','')}</div><span>Event<br><span class="cd" data-end="${S.ev.start+EV_DUR}"></span></span>${EV_MS.some((m,i)=>S.ev.pts>=m.p&&!S.ev.ms.includes(i))?'<i class="dot"></i>':''}</button><button class="ev" onclick="act.findCity()"><div class="ball" style="background:radial-gradient(circle,#a0533f,#3a1d16)">${ic('fort','')}</div><span>Angreifen</span></button><button class="ev" onclick="act.testOpen()"><div class="ball glow" style="background:radial-gradient(circle,#e0a83e,#7a5a14)">${ic('power','')}</div><span>${S.maxed?'Testmodus':'Alles Max'}</span></button>${st?`<button class="ev" onclick="act.buy('starter')"><div class="ball glow" style="background:radial-gradient(circle,#a8402e,#5a1d14)">${ic('gold','')}</div><span>Startpaket</span></button>`:''}
- <button class="ev" onclick="openPanel('shop')"><div class="ball" style="background:radial-gradient(circle,#3f6a8a,#1d3346)">${ic('money','')}</div><span>${gr?'Geschenk':'<span class="cd" data-end="'+S.gift+'"></span>'}</span>${gr?'<i class="dot"></i>':''}</button>
+ <button class="ev" onclick="openPanel('shop')"><div class="ball" style="background:radial-gradient(circle,#3f6a8a,#1d3346)">${ic('ammo','')}</div><span>${gr?'Geschenk':'<span class="cd" data-end="'+S.gift+'"></span>'}</span>${gr?'<i class="dot"></i>':''}</button>
  <button class="ev" onclick="act.loginOpen()"><div class="ball" style="background:radial-gradient(circle,#6a4a8a,#2a1d3a)">${ic('gold','')}</div><span>Login</span>${S.login.last!==today()?'<i class="dot"></i>':''}</button>
  <button class="ev" onclick="openPanel('cmd')"><div class="ball" style="background:radial-gradient(circle,#55663a,#263018)">${ic('power','')}</div><span>Kommandant</span></button>
 ${window.ReactNativeWebView?`<button class="ev" onclick="sogPost({t:'openOnline'})"><div class="ball" style="background:radial-gradient(circle,#2e6d8a,#12303d)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><span>Online</span></button>`:''}
@@ -1494,7 +1538,7 @@ window.act={
  all(id,on){UK.forEach(u=>pick[u]=on?S.troops[u]:0);renderSheet()},
  send(id){const e=ent(id),tot=UK.reduce((a,u)=>a+Math.min(pick[u],S.troops[u]),0);if(!e||!tot)return toast('Wähle Truppen aus');
   if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);if(e.busy)return;
-  const tr={};UK.forEach(u=>{tr[u]=Math.min(pick[u],S.troops[u]);S.troops[u]-=tr[u]});const solo=tr.fj>0&&UK.every(u=>u==='fj'||!tr[u]),useAir=pickAir&&S.air&&!S.air.busy&&e.k!=='field',trav=Math.round(travel(e)*1000/(solo?1.4:1)/(useAir?1+airBon().spd:1));
+  const tr={};UK.forEach(u=>{tr[u]=Math.min(pick[u],S.troops[u]);S.troops[u]-=tr[u]});const mspd=marchSpd(tr),useAir=pickAir&&S.air&&!S.air.busy&&e.k!=='field',trav=Math.round(travel(e)*1000/mspd/(useAir?1+airBon().spd:1));
   const m={id:S.nid++,kind:e.k==='rebel'?'atk':e.k==='city'?'city':'gat',eid:id,troops:tr,ph:'go',dep:now(),arr:now()+trav,trav,air:!!useAir};e.busy=m.id;if(useAir)S.air.busy=m.id;S.marches.push(m);closeSheet();toast('Truppen marschieren los');SFX.march();refresh();save()},
  claim(id){const q=QUESTS.find(x=>x.id===id);if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);addGive(q.r);showReward('Aufgabe erledigt',q.r,q.t);refresh();save()},
  collect(pid){const r=TYPES[PLOT[pid].t].prod,cp=cap();let got=0;
@@ -1508,15 +1552,15 @@ window.act={
   <div class="box small"><div class="kv"><span>Alle Gebäude inkl. Flugplatz</span><b>Stufe 26</b></div><div class="kv"><span>Alle Forschungen</span><b>voll erforscht</b></div><div class="kv"><span>Alle 4 Kommandanten</span><b>Stufe 10</b></div><div class="kv"><span>Alle Truppen</span><b>T9</b></div>
   <div class="kv"><span>Truppen</span><b>3.000 I · je 1.500 P/A/F</b></div><div class="kv"><span>Rohstoffe</span><b>Lager voll</b></div><div class="kv"><span>Gold</span><b>99.999</b></div><div class="kv"><span>Bautrupps</span><b>2</b></div><div class="kv"><span>Sofort-Modus (alle Zeiten 20× schneller)</span><b>an</b></div></div>
   <button class="btn gold" onclick="act.maxAll()">Alles auf Maximum setzen</button><button class="btn sec" onclick="act.reset()">Stattdessen neu anfangen</button>`)},
- maxAll(){PLOTS.forEach(p=>S.lv[p.id]=MAXL);S.bq=[];TK.forEach(k=>S.tech[k]=TECH[k].max);S.rq=null;Object.keys(HEROES).forEach(id=>S.heroes[id]={lv:10,xp:0});S.cmd=S.heroes.brandt;S.tier={inf:9,tank:9,art:9,fj:9};S.pq=null;S.troops={inf:3000,tank:1500,art:1500,fj:1500};S.tq=null;
+ maxAll(){PLOTS.forEach(p=>S.lv[p.id]=MAXL);S.bq=[];TK.forEach(k=>S.tech[k]=TECH[k].max);S.rq=null;Object.keys(HEROES).forEach(id=>S.heroes[id]={lv:10,xp:0});S.cmd=S.heroes.brandt;S.tier={inf:TMAXT,tank:TMAXT,art:TMAXT,siege:TMAXT};S.pq=null;S.troops={inf:3000,tank:1500,art:1500,siege:1500};S.tq=null;
   RES.forEach(r=>S.res[r]=cap());PLOTS.forEach(p=>{if(TYPES[p.t].prod)S.stash[p.id]=rateP(p)*300});S.gold=99999;S.builders=2;S.air={lv:BMAX,comp:{bay:BMAX,hull:BMAX,sys:BMAX,eng:BMAX},parts:5000,busy:0};if(!S.bought.includes('builder'))S.bought.push('builder');S.fast=true;S.maxed=true;S.welcome=0;hideHint();
   closeSheet();setMode('city');const c=P(9,9,40);fx.push({k:'burst',scene:'city',x:c.x,y:c.y,t0:now(),dur:1400});SFX.build();
-  showReward('Alles auf Maximum!',{gold:99999,inf:3000,tank:1500,art:1500,fj:1500},'Alle Gebäude Stufe 26, alle Forschungen fertig, alle Kommandanten Stufe 10, alle Truppen T9, Bomber voll ausgebaut, Sofort-Modus an.',false,true);refresh();save()},
+  showReward('Alles auf Maximum!',{gold:99999,inf:3000,tank:1500,art:1500,siege:1500},`Alle Gebäude Stufe ${MAXL}, alle Forschungen fertig, alle Kommandanten Stufe 10, alle Truppen T${TMAXT},`+' Bomber voll ausgebaut, Sofort-Modus an.',false,true);refresh();save()},
  airToggle(id){pickAir=!pickAir;renderSheet()},
  airUp(){const a=S.air;if(!a)return;const L=a.lv+1,c=airLvCost(L),p=airLvParts(L);if(L>bmaxNow()||!afford(c)||a.parts<p)return;pay(c);a.parts-=p;a.lv=L;SFX.build();showReward(`Bomber Stufe ${L}!`,null,`+1,5 % Angriff, Verteidigung und Gesundheit · +500 Macht`);refresh();save()},
  comp(k){const a=S.air;if(!a)return;const L=a.comp[k],c=compCost(L),p=compParts(L);if(L>=a.lv||!afford(c)||a.parts<p)return;pay(c);a.parts-=p;a.comp[k]=L+1;SFX.coin();toast(`${AIRC[k].n} Stufe ${L+1} · +150 Macht`);refresh();save()},
  buyParts(){if(S.gold<50)return toast('Nicht genug Gold');if(!S.air)return toast('Erst den Flugplatz bauen');S.gold-=50;S.air.parts+=100;toast('+100 Flugzeugteile');refresh();save()},
- scout(id){const e=ent(id);if(!e||e.busy)return;if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);const c={money:Math.round(50*e.L*(1-.1*TL('scoutT')))};if(!afford(c))return toast('Nicht genug Geld');pay(c);const trav=Math.max(1,Math.round(travel(e)*.6))*1000;
+ scout(id){const e=ent(id);if(!e||e.busy)return;if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);const c={ammo:Math.round(50*e.L*(1-.1*TL('scoutT')))};if(!afford(c))return toast('Nicht genug Geld');pay(c);const trav=Math.max(1,Math.round(travel(e)*.6))*1000;
   const m={id:S.nid++,kind:'scout',eid:id,troops:{},ph:'go',dep:now(),arr:now()+trav,trav};e.busy=m.id;S.marches.push(m);closeSheet();toast('Späher sind unterwegs');refresh();save()},
  rep(id){openSheet(()=>reportDetail(id));const r=S.reports.find(x=>x.id===id);if(r)r.read=true;badges()},
  ptab(k){if(k==='heroes'){closePanel();return gogOpen('heroes')}ptab=k;renderPanel()},
@@ -1583,7 +1627,7 @@ function gogTrain(){const u=trainSel,T=U[u],t=S.tier[u],lock=S.lv.barracks<T.un,
  const c=mul(ucost(u),trainN),tt=trainN*T.t*tf()/((1+.05*TL('drill'))*(1+.05*S.lv.barracks)),own=allTroops()[u]||0;
  const list=UK.map(k=>{const L=S.lv.barracks<U[k].un;return`<button class="gl-it ${k===u?'on':''} ${L?'lock':''}" onclick="act.ts('${k}');gogRender()"><span class="rn">${ROM[S.tier[k]]}</span><b>${U[k].n}</b><img src="${SIMG('u_'+k+'_'+ustage(S.tier[k]))}" alt=""></button>`}).join('');
  const stat=(l,v)=>`<div class="gs"><span>${l}</span><b>${fmtN(v)}</b></div>`;
- let right=`<h3 class="gname">${T.n} · T${t}</h3><div class="gdesc">Stark gegen <b>${U[BEATS[u]].n}</b>, schwach gegen <b>${U[beatenBy(u)].n}</b>.</div>
+ let right=`<h3 class="gname">${T.n} · T${t}</h3><div class="gdesc">${u==='siege'?`Belagerung: senkt den Mauerbonus der Verteidiger, im Feld aber schwach (${Math.round(SOG.siege.fieldAtk*100)} % Schaden).`:`Stark gegen <b>${U[BEATS[u]].n}</b>, schwach gegen <b>${U[beatenBy(u)].n}</b>.`}</div>
   ${stat('Angriff',Math.round(T.atk*uMul(u,'A')))}${stat('Verteidigung',Math.round(T.def*uMul(u,'D')))}${stat('Gesundheit',Math.round(T.hp*uMul(u,'H')))}`;
  if(lock)right+=`<p class="warn">Wird ab Kaserne Stufe ${T.un} freigeschaltet.</p>`;
  else if(S.tq)right+=`<div class="gq"><div class="lbl">${S.tq.n} ${U[S.tq.u].n} · <span class="cd" data-end="${S.tq.end}"></span></div>${pbar(S.tq)}<div style="margin-top:8px">${spd('t','t',S.tq)}</div></div>`;
@@ -1631,7 +1675,7 @@ function sogPlayers(list){if(!S)return;const seen={};S.realPos=S.realPos||{};
  list.forEach(p=>{seen[p.id]=1;let e=S.ents.find(x=>x.real&&x.pid===p.id);
   if(!e){let pos=S.realPos[p.id];if(!pos||S.ents.some(x=>x.x===pos.x&&x.y===pos.y)){const f=freeTile('city',20);if(!f)return;pos={x:f.x,y:f.y};S.realPos[p.id]=pos}
    e={id:S.nid++,x:pos.x,y:pos.y,k:'city',real:1,pid:p.id,busy:0};S.ents.push(e)}
-  const pb=p.pub||{},tr=pb.troops||{},ti=pb.tier||{};
+  const pb=p.pub||{},tr={...(pb.troops||{})},ti={...(pb.tier||{})};if(tr.fj!=null){tr.siege=(tr.siege||0)+tr.fj;delete tr.fj}if(ti.fj!=null){ti.siege=ti.fj;delete ti.fj}
   e.name=p.name;e.badge=p.badge||'';e.rp=Number(p.power)||0;e.L=Math.max(1,Math.min(MAXL,pb.hq||1));e.wall=pb.wall||1;e.kills=Number(pb.kills)||0;
   e.tier=Math.max(1,...UK.map(u=>ti[u]||1));if(!e.busy){e.army={};UK.forEach(u=>e.army[u]=Math.max(0,Math.floor(tr[u]||0)))}e.max={...e.army};
   e.rmax=1500*e.L;if(!e.res){e.res={};RES.forEach(r=>e.res[r]=e.rmax)}e.ut=now()});
