@@ -651,9 +651,9 @@ const cv=$('#cv'),ctx=cv.getContext('2d');let VW=400,VH=800,DPR=1,mode='city';
 const cam={city:{x:0,y:0,z:1},world:{x:0,y:0,z:1}};
 const P=(gx,gy,z=0)=>({x:(gx-gy)*TW/2,y:(gx+gy)*TH/2-z});
 function resize(){const r=$('#app').getBoundingClientRect();VW=r.width;VH=r.height;DPR=devicePixelRatio||1;cv.width=VW*DPR;cv.height=VH*DPR;clampCam()}
-function initCams(){cam.city={x:64,y:332,z:Math.max(VW/1536,VH/857)*1.25};const b=P(BX+.5,BY+.5);cam.world={x:b.x,y:b.y,z:.8}}
+function initCams(){cam.city={x:64,y:332,z:Math.min(VW/1536,VH/857)*1.15};const b=P(BX+.5,BY+.5);cam.world={x:b.x,y:b.y,z:.8}}
 function clampCam(){const c=cam[mode],G=mode==='city'?CG:WG;c.z=Math.min(2.6,Math.max(mode==='city'?.45:.35,c.z));
- if(mode==='city'&&typeof IMW!=='undefined'&&cityImg()){c.z=Math.max(c.z,VW/IMW,VH/IMH);const hw=VW/2/c.z,hh=VH/2/c.z;c.x=Math.max(IMX+hw,Math.min(IMX+IMW-hw,c.x));c.y=Math.max(IMY+hh,Math.min(IMY+IMH-hh,c.y));return}
+ if(mode==='city'&&typeof IMW!=='undefined'&&cityImg()){const zmin=Math.min(VW/IMW,VH/IMH)*.92;c.z=Math.max(zmin,Math.min(2.2,c.z));const hw=VW/2/c.z,hh=VH/2/c.z,mx=90,my=110;const cl=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));c.x=cl(c.x,IMX+hw-mx,IMX+IMW-hw+mx);c.y=cl(c.y,IMY+hh-my,IMY+IMH-hh+my);return}
  const half=G*TW/2;c.x=Math.max(-half,Math.min(half,c.x));c.y=Math.max(0,Math.min(G*TH,c.y))}
 const toWorld=(sx,sy)=>{const c=cam[mode];return{x:(sx-VW/2)/c.z+c.x,y:(sy-VH/2)/c.z+c.y}};
 const toGrid=(wx,wy)=>({gx:(wx/(TW/2)+wy/(TH/2))/2,gy:(wy/(TH/2)-wx/(TW/2))/2});
@@ -840,8 +840,13 @@ PLOTS.forEach(p=>{const l=LOT[p.id];if(!l)return;const g=pix2g(l[0],l[1]-l[2]/4)
 function cityImg(){return sprImgK('citymap')}
 function sprImgK(k){const d=window.SPR_DATA;if(!d||!d[k])return null;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
 function drawLotSpr(p,im){const l=LOT[p.id],w=l[2],h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,l[0]+IMX-w/2,l[1]+IMY-h,w,h);ctx.restore()}
+let cityBack=null;
+function makeCityBack(bg){try{const c=document.createElement('canvas');c.width=768;c.height=432;const x=c.getContext('2d');x.filter='blur(14px) brightness(.62) saturate(1.1)';x.drawImage(bg,-60,-34,888,500);cityBack=c}catch(e){cityBack=false}}
 function drawCity(n){const bg=cityImg();if(!bg)return drawCityGrid(n);
- ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bg,IMX,IMY,IMW,IMH);ctx.restore();
+ if(cityBack===null)makeCityBack(bg);
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(cityBack)ctx.drawImage(cityBack,IMX-IMW*.6,IMY-IMH*.6,IMW*2.2,IMH*2.2);
+ ctx.drawImage(bg,IMX,IMY,IMW,IMH);
+ const g=ctx.createLinearGradient(0,0,0,1);ctx.restore();
  // Wasser glitzert im Graben und Fluss
  for(let i=0;i<14;i++){const f=((n/2600)+i/14)%1,x=IMX+1080+((i*97)%380),y=IMY+650+((i*53)%170);ctx.fillStyle=`rgba(255,255,255,${.18*Math.sin(f*Math.PI)})`;ctx.fillRect(x+f*30,y,10,1.5)}
  const items=[],push=(z,f)=>items.push({z,f});
