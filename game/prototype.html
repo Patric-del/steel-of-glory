@@ -730,6 +730,16 @@ input[type=range]{accent-color:#e8b84f}
 .pl-front .bf,.oc-pslot .bf,.oc-chip .bf,.oc-mchips .bf,.oc-pickg .bf,.oc-mslot .bf{display:none}
 .pl-front em{font-size:12.5px;line-height:1.05;overflow:hidden}
 @media (orientation:portrait){.oc-tabs button{font-size:10.5px;letter-spacing:.02em;padding:9px 2px;gap:3px}.oc-tabs svg{width:14px;height:14px}.oc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 9px}.oc-plate b{font-size:10.5px}.oc-plate span{font-size:9.5px}.oc-legend{display:none}.pl-grid{grid-template-columns:repeat(4,minmax(0,78px))}.oc-postg{grid-template-columns:repeat(3,minmax(0,1fr))}.oc-pslot{width:64px;height:64px}}
+.oc-pair{position:absolute;top:50px;right:6px;z-index:2;background:var(--brassH);color:#2a1a04;font:400 10px 'Russo One';padding:3px 6px;border-radius:10px;box-shadow:0 0 10px #ffd970}
+.oc-memc .oc-pic .of-pic{object-position:50% 15%}
+.oc-hero .of-mem{object-position:50% 15%}
+.oc-note{font:500 12px Oswald;color:#e8c36a;letter-spacing:.03em;padding:6px 10px;border-left:3px solid #e8b84f;background:rgba(232,184,79,.08)}
+.oc-pairbox{padding:10px;border-radius:10px;background:linear-gradient(135deg,rgba(90,60,16,.55),rgba(14,11,6,.9));border:2px solid #c9a24a;box-shadow:0 0 18px rgba(232,184,79,.25)}
+.oc-pairh{display:flex;align-items:center;gap:6px}.oc-pairh img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:2px solid #e8b84f}.oc-pairh>span{font-size:18px;margin:0 -10px;z-index:1;filter:drop-shadow(0 0 6px #ffd970)}
+.oc-pairh div{margin-left:8px}.oc-pairh b{display:block;font:400 15px 'Russo One';color:#ffd970}.oc-pairh small{font:500 11px Oswald;color:#e8dfc0}
+.oc-pairab{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.oc-pairab span{font:500 12px Oswald;padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.5);border:1px solid #e8b84f;color:#fff3dc}.oc-pairab span.off{opacity:.55}
+.oc-mem{cursor:pointer}.oc-mstat{position:absolute;top:8px;left:8px;right:8px;z-index:2}.oc-mstat .oc-badge{position:static;display:inline-flex;width:auto}.oc-mem.r .oc-mstat{text-align:right}
+.oc-mnote.pairon{color:#ffd970;text-shadow:0 0 8px rgba(255,200,80,.5)}
 #vign{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.42) 100%)}
 
 </style>
@@ -833,16 +843,20 @@ SOG.officers={
     sk:[{s:'tank_atk',base:5,perLv:.15},{s:'tank_hp',base:4,perLv:.12},{s:'marchSize',base:3,perLv:.10}]},
    {id:'jussi',n:'Jussi „Skyward“',img:'assets/commanders/legendary_cmd_2.png',imgAlt:'assets/commanders/legendary_cmd_2.jpg',spr:'legendary_cmd_2',role:'Artillerie · Zeppelin',
     sk:[{s:'art_atk',base:5,perLv:.15},{s:'zepDmg',base:6,perLv:.20},{s:'art_def',base:4,perLv:.12}]}],
-  // Synergie (immer aktiv, weil das Duo nur gemeinsam marschiert): Wert = base + perStar·Sterne
+  // Paar-Bonus (nur wenn Patrick UND Jussi im selben Marsch sind): Wert = base + perStar·Sterne
   synergy:[{s:'tank_atk',base:3,perStar:2},{s:'art_atk',base:3,perStar:2},{s:'marchSize',base:2,perStar:2},{s:'zepDmg',base:5,perStar:3}],
   // Duo-Fähigkeiten (Freischaltung über die gemeinsame Stufe)
   skills:[
    {lv:20,n:'Eiserner Himmel',type:'aktiv',d:'Erste Kampfrunde: Zeppelin und Artillerie feuern eine Vorab-Salve. Schaden = (8 % + 1 % je Stern) des gesamten Artillerie-Angriffs.',base:8,perStar:1},
    {lv:40,n:'Unzertrennlich', type:'passiv',d:'Wenn Panzer UND Artillerie im Marsch sind: Leben aller Truppen + (5 % + 1 % je Stern).',base:5,perStar:1}],
   basePost:{s:'buildTime',base:4,perLv:.08},  // falls das Duo einen Basis-Posten besetzt
-  startOwned:true,startLv:1,startStars:0}     // entschieden: Duo ab Start freigeschaltet, belegt beide Marsch-Plätze
+  startOwned:true,startLv:1,startStars:0}     // Duo ab Start freigeschaltet; Patrick und Jussi = je eine eigene Karte, je ein Marsch-Platz
 };
 const OFF=SOG.officers;
+/* Duo-Mitglieder als eigene Karten: patrick / jussi. Gemeinsamer Fortschritt (Stufe, Sterne, Fragmente) bleibt in S.off.duo. */
+const MEM=['patrick','jussi'],isMem=id=>MEM.includes(id),memOf=id=>OFF.duo.members[MEM.indexOf(id)];
+const normOff=l=>[...new Set((l||[]).flatMap(x=>x==='duo'?MEM:[x]))];
+const duoTogether=l=>{const n=normOff(l);return MEM.every(m=>n.includes(m))};
 /* Selbstprüfung der Offiziers-Daten (läuft beim Start, Fehler landen in der Konsole) */
 const OFF_STATS=['buildTime','buildCost','researchTime','researchCost','resProd','resCost','load','marchSpeed','marchSize','all_hp','zepDmg','wallDef',...['inf','tank','art','siege'].flatMap(u=>[u+'_atk',u+'_def',u+'_hp'])];
 function offValidate(){const err=[];Object.entries(OFF.list).forEach(([id,o])=>{if(!OFF.rarity[o.r])err.push(id+': Seltenheit');if(!o.sk.length||o.sk.length>OFF.skillUnlock.length)err.push(id+': Anzahl Fähigkeiten');
@@ -855,15 +869,19 @@ const offSkVal=(sk,L,S)=>(sk.base+sk.perLv*(L-1))*(1+OFF.starMul*S);
 /* aktive Fähigkeiten eines Offiziers (nach Stufe freigeschaltet) → {stat: Prozent} */
 function offStats(id){const o=S.off&&S.off.owned[id];if(!o)return{};const d=OFF.list[id],out={};
  d.sk.forEach((sk,i)=>{if(o.lv>=OFF.skillUnlock[i])out[sk.s]=(out[sk.s]||0)+offSkVal(sk,o.lv,o.stars)});return out}
+function memStats(id){const d=S.off&&S.off.duo;if(!d||!d.owned)return{};const out={};memOf(id).sk.forEach((sk,i)=>{if(d.lv>=OFF.skillUnlock[i])out[sk.s]=(out[sk.s]||0)+offSkVal(sk,d.lv,d.stars)});return out}
+function pairStats(){const d=S.off&&S.off.duo;if(!d||!d.owned)return{};const out={};OFF.duo.synergy.forEach(sy=>out[sy.s]=(out[sy.s]||0)+sy.base+sy.perStar*d.stars);return out}
 function duoStats(){const d=S.off&&S.off.duo;if(!d||!d.owned)return{};const D=OFF.duo,out={};
  D.members.forEach(m=>m.sk.forEach((sk,i)=>{if(d.lv>=OFF.skillUnlock[i])out[sk.s]=(out[sk.s]||0)+offSkVal(sk,d.lv,d.stars)}));
  D.synergy.forEach(sy=>out[sy.s]=(out[sy.s]||0)+sy.base+sy.perStar*d.stars);return out}
-/* Summe für einen Marsch: list = Offiziers-IDs oder ['duo'] (max. 2 Plätze, Duo belegt beide) */
-function marchOffBonus(list){const out={};(list||[]).slice(0,OFF.marchSlots).forEach(id=>{const st=id==='duo'?duoStats():offStats(id);Object.entries(st).forEach(([k,v])=>out[k]=(out[k]||0)+v)});
+/* Summe für einen Marsch: list = Offiziers-IDs (max. 2 Plätze). Patrick und Jussi belegen je einen Platz;
+   nur wenn BEIDE im selben Marsch sind, kommt der Paar-Bonus (Synergie) dazu. Altes 'duo' = beide. */
+function marchOffBonus(list){const out={},l=normOff(list).slice(0,OFF.marchSlots),add=st=>Object.entries(st).forEach(([k,v])=>out[k]=(out[k]||0)+v);
+ l.forEach(id=>add(isMem(id)?memStats(id):offStats(id)));if(duoTogether(l))add(pairStats());
  Object.keys(out).forEach(k=>{out[k]=out[k]/100;if(OFF.caps[k]!=null)out[k]=Math.min(out[k],OFF.caps[k])});return out}
 /* Basis-Boni aus den Posten (passiv), mit Obergrenzen */
 function baseOffBonus(){const out={};if(!S.off)return out;Object.entries(S.off.posts).forEach(([p,id])=>{if(!id)return;
-  if(id==='duo'){const d=S.off.duo,b=OFF.duo.basePost;out[b.s]=(out[b.s]||0)+offSkVal(b,d.lv,d.stars);return}
+  if(id==='duo'||isMem(id)){const d=S.off.duo,b=OFF.duo.basePost;out[b.s]=(out[b.s]||0)+offSkVal(b,d.lv,d.stars);return}
   const st=offStats(id),cat={build:['buildTime','buildCost'],res:['resProd','resCost'],research:['researchTime','researchCost']}[p];
   cat.forEach(k=>{if(st[k])out[k]=(out[k]||0)+st[k]})});
  Object.keys(out).forEach(k=>{out[k]=out[k]/100;if(OFF.caps[k]!=null)out[k]=Math.min(out[k],OFF.caps[k])});return out}
@@ -878,9 +896,9 @@ function offRecruit(kind,rng=Math.random){const R=OFF.recruit[kind];if(!S.off)re
  if(own){const n=OFF.rarity[rar].dupFrags;own.frags+=n;return{type:'dup',id,amount:n}}
  S.off.owned[id]={lv:1,xp:0,stars:0,frags:S.off.loose[id]||0};delete S.off.loose[id];return{type:'new',id}}
 /* Stufe über XP / Handbücher, Sterne über Fragmente */
-function offAddXp(id,xp){const o=id==='duo'?S.off.duo:S.off.owned[id];if(!o)return;const r=id==='duo'?'gold':OFF.list[id].r,max=OFF.rarity[r].maxLv;o.xp+=xp;
+function offAddXp(id,xp){if(isMem(id))id='duo';const o=id==='duo'?S.off.duo:S.off.owned[id];if(!o)return;const r=id==='duo'?'gold':OFF.list[id].r,max=OFF.rarity[r].maxLv;o.xp+=xp;
  while(o.lv<max&&o.xp>=offXpNext(o.lv,r)){o.xp-=offXpNext(o.lv,r);o.lv++}if(o.lv>=max)o.xp=0}
-function offStarUp(id){const o=id==='duo'?S.off.duo:S.off.owned[id];if(!o||o.stars>=5)return false;const r=id==='duo'?'gold':OFF.list[id].r,c=OFF.rarity[r].starFrags[o.stars];if(o.frags<c)return false;o.frags-=c;o.stars++;return true}
+function offStarUp(id){if(isMem(id))id='duo';const o=id==='duo'?S.off.duo:S.off.owned[id];if(!o||o.stars>=5)return false;const r=id==='duo'?'gold':OFF.list[id].r,c=OFF.rarity[r].starFrags[o.stars];if(o.frags<c)return false;o.frags-=c;o.stars++;return true}
 function newOffState(){return{owned:{brandt:{lv:1,xp:0,stars:0,frags:0}},loose:{},duo:{owned:OFF.duo.startOwned,lv:OFF.duo.startLv,xp:0,stars:OFF.duo.startStars,frags:0},
  posts:{build:null,res:null,research:null},march:[],tokens:{silver:10,gold:2},books:{b1:20,b2:3,b3:0},pity:0}}
 const LOGIN=[{gold:20},{food:1000,steel:1000},{gold:40},{fuel:1000,ammo:1000},{gold:60},{inf:30},{gold:150,tank:10}];
@@ -1080,7 +1098,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)
  if(s&&s.v===4){s.troops.siege=s.troops.siege||0;s.tier.siege=s.tier.siege||1;s.wounded.siege=s.wounded.siege||0;s.v=5}
  if(s&&s.v===5){migrate5to6(s)}
  if(s&&s.v===6){migrate6to7(s)}
- if(s&&s.v===7){s.cmd=s.heroes.brandt;return s}}catch(e){console.log('load',e)}return null}
+ if(s&&s.v===7){s.cmd=s.heroes.brandt;if(s.off){Object.keys(s.off.posts).forEach(k=>{if(s.off.posts[k]==='duo')s.off.posts[k]='patrick'})}(s.marches||[]).forEach(m=>{if(m.off)m.off=normOff(m.off)});return s}}catch(e){console.log('load',e)}return null}
 /* Migration v6 → v7: Offiziers-System anlegen; bisherige Kommandanten (Brandt, Weber, Kranz, Vogel) werden Offiziere mit ihrer Stufe */
 function migrate6to7(s){const o=newOffState();Object.entries(s.heroes||{}).forEach(([id,h])=>{if(OFF.list[id])o.owned[id]={lv:Math.min(h.lv||1,OFF.rarity[OFF.list[id].r].maxLv),xp:0,stars:0,frags:0}});s.off=o;s.v=7}
 /* Migration v5 → v6: Geld→Munition, Feldjäger→Mörser (Truppen, Stufen, Verwundete, Forschung, Märsche, Berichte, Weltkarte) */
@@ -1885,7 +1903,7 @@ window.act={
  send(id){const e=ent(id),tot=UK.reduce((a,u)=>a+Math.min(pick[u],S.troops[u]),0);if(!e||!tot)return toast('Wähle Truppen aus');
   if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);if(e.busy)return;
   const tr={};UK.forEach(u=>{tr[u]=Math.min(pick[u],S.troops[u]);S.troops[u]-=tr[u]});const mspd=marchSpd(tr),useAir=pickAir&&S.air&&!S.air.busy&&e.k!=='field',trav=Math.round(travel(e)*1000/mspd/(useAir?1+airBon().spd:1));
-  const m={id:S.nid++,kind:e.k==='rebel'?'atk':e.k==='city'?'city':'gat',eid:id,troops:tr,ph:'go',dep:now(),arr:now()+trav,trav,air:!!useAir,off:(window.mOff||[]).filter(x=>!offBusy().has(x)&&!offPosted().has(x))};window.mOff=[];e.busy=m.id;if(useAir)S.air.busy=m.id;S.marches.push(m);closeSheet();toast('Truppen marschieren los');SFX.march();refresh();save()},
+  const m={id:S.nid++,kind:e.k==='rebel'?'atk':e.k==='city'?'city':'gat',eid:id,troops:tr,ph:'go',dep:now(),arr:now()+trav,trav,air:!!useAir,off:normOff(window.mOff).filter(x=>!offBusy().has(x)&&!offPosted().has(x))};window.mOff=[];e.busy=m.id;if(useAir)S.air.busy=m.id;S.marches.push(m);closeSheet();toast('Truppen marschieren los');SFX.march();refresh();save()},
  claim(id){const q=QUESTS.find(x=>x.id===id);if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);addGive(q.r);showReward('Aufgabe erledigt',q.r,q.t);refresh();save()},
  collect(pid){const r=TYPES[PLOT[pid].t].prod,cp=cap();let got=0;
   PLOTS.filter(q=>TYPES[q.t].prod===r&&S.lv[q.id]).forEach(q=>{const a=Math.floor(Math.min(S.stash[q.id]||0,Math.max(0,cp-S.res[r])));if(a<1)return;S.res[r]+=a;S.stash[q.id]-=a;got+=a;
@@ -1971,10 +1989,10 @@ const STATN={buildTime:'Bauzeit',buildCost:'Baukosten',researchTime:'Forschungsz
  inf_atk:'Infanterie-Angriff',inf_def:'Infanterie-Verteidigung',inf_hp:'Infanterie-Leben',tank_atk:'Panzer-Angriff',tank_def:'Panzer-Verteidigung',tank_hp:'Panzer-Leben',art_atk:'Artillerie-Angriff',art_def:'Artillerie-Verteidigung',art_hp:'Artillerie-Leben',siege_atk:'Mörser-Angriff',siege_def:'Mörser-Verteidigung',siege_hp:'Mörser-Leben'};
 const NEG={buildTime:1,buildCost:1,researchTime:1,researchCost:1,resCost:1};
 const fmtPct=(k,v)=>`${NEG[k]?'−':'+'}${(+v).toFixed(1).replace('.',',')} %`;
-const offBusy=()=>new Set(S.marches.flatMap(m=>m.off||[]));
-const offPosted=()=>new Set(Object.values(S.off.posts).filter(Boolean));
+const offBusy=()=>new Set(S.marches.flatMap(m=>normOff(m.off)));
+const offPosted=()=>new Set(normOff(Object.values(S.off.posts).filter(Boolean)));
 const offStatus=id=>{for(const[p,v]of Object.entries(S.off.posts))if(v===id)return'Posten: '+OFF.posts[p].n;return offBusy().has(id)?'Im Marsch':''};
-function offPortrait(id,big){const d=window.SPR_DATA||{};if(id==='duo')return`<div class="of-duopic"><img src="${d.legendary_cmd_1||''}"><img src="${d.legendary_cmd_2||''}"></div>`;
+function offPortrait(id,big){const d=window.SPR_DATA||{};if(isMem(id))return`<img class="of-pic of-mem" src="${d[memOf(id).spr]||''}" alt="">`;if(id==='duo')return`<div class="of-duopic"><img src="${d.legendary_cmd_1||''}"><img src="${d.legendary_cmd_2||''}"></div>`;
  if(d['h_'+id]&&id!=='kranz')return`<img class="of-pic" src="${d['h_'+id]}" alt="">`; /* Kranz-Altbild (Weltkriegs-Abzeichen) bewusst nicht verwenden */const o=OFF.list[id],c=OFF.rarity[o.r].col,ini=o.n.replace(/^(Dr\.|Feldwebel|Hauptmann|Unteroffizier|Leutnant|Major|Oberst|Oberstleutnant)\s+/,'').split(' ').map(w=>w[0]).join('').slice(0,2);
  return`<svg class="of-pic" viewBox="0 0 100 110" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="pg_${id}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".55" stop-color="#2a2f2a"/><stop offset="1" stop-color="#0c0e0d"/></radialGradient><linearGradient id="pu_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5638"/><stop offset="1" stop-color="#1e2416"/></linearGradient></defs>
  <rect width="100" height="110" fill="url(#pg_${id})"/><g opacity=".18" fill="#fff"><circle cx="20" cy="20" r="1"/><circle cx="80" cy="30" r="1.2"/><circle cx="70" cy="12" r=".8"/><circle cx="30" cy="38" r=".7"/></g>
@@ -1994,10 +2012,12 @@ function rankIns(s,big){const pips=[1,2,3,0,2,0][s],leaf=s>=3,gen=s===5;let g=''
  if(gen)g+=`<path d="M20 6l2.4 5 5.5.6-4 3.8 1.1 5.4L20 18l-5 2.8 1.1-5.4-4-3.8 5.5-.6z" fill="url(#rg)" stroke="#5a3c0e" stroke-width=".8"/>`;
  return`<svg class="oc-rank ${big?'lg':''}" viewBox="0 0 40 46"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e2b453"/><stop offset="1" stop-color="#9a6a1e"/></linearGradient></defs><path d="M8 2h24l4 6v36H4V8z" fill="#2a3326" stroke="#c9a24a" stroke-width="1.5"/><path d="M8 2h24l4 6H4z" fill="#3a4632"/>${g}</svg>`}
 const starRow=(n,cls='')=>`<div class="oc-stars ${cls}">${[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}">★</i>`).join('')}</div>`;
+const offName=id=>id==='duo'?'Ironclad & Skyward':isMem(id)?memOf(id).n:OFF.list[id].n;
+const memShort=id=>memOf(id).n.split(' ')[0];
 const statusBadge=id=>{for(const[p,v]of Object.entries(S.off.posts))if(v===id)return`<div class="oc-badge base">${`<svg viewBox="0 0 24 24">${SKI[p==='research'?'research':p==='res'?'res':'build']}</svg>`}STAB · ${OFF.posts[p].n}</div>`;return offBusy().has(id)?`<div class="oc-badge war"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M5 9V5h4"/></svg>IM EINSATZ</div>`:''};
 function offCard(id){const dd=window.SPR_DATA||{};
- if(id==='duo'){const d=S.off.duo;return`<button class="oc-card oc-gold oc-duo" onclick="offAct.tab('duo')"><div class="oc-glow"></div><div class="oc-pic oc-duopic"><img src="${dd.legendary_cmd_1||''}"><img src="${dd.legendary_cmd_2||''}"><div class="oc-link">⚡</div>${statusBadge('duo')}</div>
-  <div class="oc-hex">${d.lv}</div><div class="oc-gem">DUO</div><div class="oc-plate"><b>Ironclad &amp; Skyward</b><span>Legendäres Kommandanten-Duo</span>${starRow(d.stars)}</div></button>`}
+ if(isMem(id)){const d=S.off.duo,m=memOf(id),pt=MEM.find(x=>x!==id),cl=m.n.split('„')[1].replace('“','');return`<button class="oc-card oc-gold oc-memc" onclick="offAct.sel('${id}')"><div class="oc-glow"></div><div class="oc-pic">${offPortrait(id)}${statusBadge(id)}</div>
+  <div class="oc-hex">${d.lv}</div>${rankIns(d.stars)}<div class="oc-pair" title="Paar-Bonus mit ${memShort(pt)}">⚡ ${memShort(pt)}</div><div class="oc-plate"><b>${memShort(id)} „${cl}“</b><span>Legendär · ${m.role}</span>${starRow(d.stars)}</div></button>`}
  const o=OFF.list[id],own=S.off.owned[id],loose=S.off.loose[id]||0,need=OFF.rarity[o.r].starFrags[0];
  return`<button class="oc-card oc-${o.r} ${own?'':'oc-lock'}" onclick="offAct.sel('${id}')"><div class="oc-glow"></div><div class="oc-pic">${offPortrait(id)}${own?statusBadge(id):''}</div>
   ${own?`<div class="oc-hex">${own.lv}</div>${rankIns(own.stars)}`:`<div class="oc-lockic">🔒</div>`}
@@ -2013,7 +2033,7 @@ function promoBox(o,r,id,lab){const need=o.stars>=5?0:OFF.rarity[r].starFrags[o.
  return`<div class="oc-promo ${ready?'ready':''}">${rankIns(o.stars,1)}<div class="oc-pr"><div class="oc-rk">${OFF.ranks[o.stars]}</div>${starRow(o.stars,'lg')}
   <div class="oc-bar frag"><i style="width:${p}%"></i><em>${o.stars>=5?'HÖCHSTER RANG':`${lab} ${o.frags} / ${need}`}</em></div>
   <button class="oc-btn gold" ${ready?'':'disabled'} onclick="offAct.star('${id}')">${o.stars>=5?'GENERAL':`BEFÖRDERN ➜ ${OFF.ranks[o.stars+1].toUpperCase()}`}</button></div></div>`}
-function offDetail(id){const o=OFF.list[id],own=S.off.owned[id],R=OFF.rarity[o.r];
+function offDetail(id){if(isMem(id))return offMemDetail(id);const o=OFF.list[id],own=S.off.owned[id],R=OFF.rarity[o.r];
  const head=`<button class="oc-back" onclick="offAct.sel(null)">‹ KADER</button>`;
  if(!own){const loose=S.off.loose[id]||0,need=R.starFrags[0];return`${head}<div class="oc-det"><div class="oc-hero oc-${o.r} oc-lock"><div class="oc-glow"></div>${offPortrait(id,1)}<div class="oc-nm"><b>${o.n}</b><span style="color:${R.col}">${R.n} · ${o.role}</span></div></div>
   <div class="oc-side"><div class="oc-unlock"><b>Noch nicht im Kader</b><span>Sammle Fragmente bei der Rekrutierung.</span><div class="oc-bar frag"><i style="width:${Math.min(100,loose/need*100)}%"></i><em>${loose} / ${need}</em></div><button class="oc-btn gold" ${loose>=need?'':'disabled'} onclick="offAct.unlock('${id}')">REKRUTIEREN</button></div>
@@ -2024,29 +2044,40 @@ function offDetail(id){const o=OFF.list[id],own=S.off.owned[id],R=OFF.rarity[o.r
  <div class="oc-sec">Einsatzort</div><div class="oc-posts"><div class="oc-ptitle base">Basis-Stab</div>${posts}<div class="oc-ptitle war">${offBusy().has(id)?'Gerade im Einsatz':'Ohne Posten bereit für Märsche'}</div></div></div></div>`}
 function offKader(){const ids=Object.keys(OFF.list).sort((a,b)=>RAR_ORDER[OFF.list[a].r]-RAR_ORDER[OFF.list[b].r]||(!!S.off.owned[b]-!!S.off.owned[a]));
  const own=ids.filter(i=>S.off.owned[i]).length;
- return`<div class="oc-kh"><span>KADER ${own+1}/${ids.length+1}</span><div class="oc-legend"><i class="g"></i>Legendär<i class="p"></i>Episch<i class="b"></i>Selten<i class="c"></i>Gewöhnlich</div></div><div class="oc-grid">${offCard('duo')}${ids.map(offCard).join('')}</div>`}
+ return`<div class="oc-kh"><span>KADER ${own+2}/${ids.length+2}</span><div class="oc-legend"><i class="g"></i>Legendär<i class="p"></i>Episch<i class="b"></i>Selten<i class="c"></i>Gewöhnlich</div></div><div class="oc-grid">${MEM.map(offCard).join('')}${ids.map(offCard).join('')}</div>`}
+function offMemDetail(id){const d=S.off.duo,m=memOf(id),pt=MEM.find(x=>x!==id),pm=memOf(pt),dd=window.SPR_DATA||{},R=OFF.rarity.gold,cl=m.n.split('„')[1].replace('“','');
+ const busy=offBusy(),ptState=busy.has(pt)?'im Einsatz':offPosted().has(pt)?'im Stab':'bereit';
+ const posts=Object.entries(OFF.posts).map(([p,P])=>{const cur=S.off.posts[p],lock=S.lv.hq<P.hq;return`<button class="oc-postbtn ${cur===id?'on':''}" ${lock||busy.has(id)?'disabled':''} onclick="offAct.post('${p}','${cur===id?'':id}')"><svg viewBox="0 0 24 24">${SKI[p]}</svg>${P.n}${lock?`<em>HQ ${P.hq}</em>`:cur===id?'<em>aktiv</em>':''}</button>`}).join('');
+ const syn=OFF.duo.synergy.map(sy=>`<span>${skIcon(sy.s)}${fmtPct(sy.s,sy.base+sy.perStar*d.stars)} ${STATN[sy.s]}</span>`).join('');
+ return`<button class="oc-back" onclick="offAct.sel(null)">‹ KADER</button><div class="oc-det"><div class="oc-hero oc-gold"><div class="oc-glow"></div>${offPortrait(id,1)}<div class="oc-hex lg">${d.lv}</div>${statusBadge(id)}<div class="oc-nm"><b>${memShort(id)} „${cl}“</b><span style="color:${R.col}">Legendär · ${m.role}</span></div></div>
+ <div class="oc-side">${promoBox(d,'gold',id,'Duo-Fragmente')}${bookShelf(d,'gold',id)}<div class="oc-note">Stufe, Rang und Sterne teilt ${memShort(id)} mit ${memShort(pt)}: Beide steigen gemeinsam auf.</div>
+ <div class="oc-sec">Eigene Fähigkeiten <small>wirken auch ohne Partner</small></div>${skillTiles(m.sk,d.lv,d.stars,R.maxLv)}
+ <div class="oc-pairbox"><div class="oc-pairh"><img src="${dd[m.spr]||''}"><span>⚡</span><img src="${dd[pm.spr]||''}"><div><b>Paar-Bonus mit ${memShort(pt)}</b><small>Aktiv, wenn beide im selben Marsch sind · ${memShort(pt)} ist ${ptState}</small></div></div>
+  <div class="oc-mbon">${syn}</div><div class="oc-pairab">${OFF.duo.skills.map(sk=>`<span class="${d.lv>=sk.lv?'':'off'}">${sk.type==='aktiv'?'⚡':'∞'} ${sk.n}${d.lv>=sk.lv?'':` · ab Stufe ${sk.lv}`}</span>`).join('')}</div>
+  <button class="oc-btn gold" onclick="offAct.tab('duo')">ZUM DUO-BEREICH</button></div>
+ <div class="oc-sec">Einsatzort</div><div class="oc-posts"><div class="oc-ptitle base">Basis-Stab</div>${posts}<div class="oc-ptitle war">${busy.has(id)?'Gerade im Einsatz':'Ohne Posten bereit für Märsche'}</div></div></div></div>`}
 const DUO_FL=['Bevor der erste Schuss fällt, verdunkelt Jussis Zeppelin den Himmel – und Patricks Geschütze eröffnen eine vernichtende Vorab-Salve auf die feindlichen Linien.','Solange Panzer und Artillerie Seite an Seite kämpfen, weicht keiner zurück. Die Truppen halten stand, wo andere längst gefallen wären.'];
 const DUO_IC=['<svg viewBox="0 0 64 64"><path d="M8 22c0-6 10-10 22-10s20 4 20 10-8 10-20 10S8 28 8 22z" fill="#c9cfd2" stroke="#2a2a2a" stroke-width="1.5"/><path d="M18 31l-2 5h14l-2-5" fill="#6b7377"/><g stroke="#ffb030" stroke-width="2.5" stroke-linecap="round"><path d="M22 40l-4 14M32 40v16M42 40l4 14"/></g><g fill="#ff5a20"><circle cx="18" cy="56" r="3"/><circle cx="32" cy="58" r="3"/><circle cx="46" cy="56" r="3"/></g></svg>','<svg viewBox="0 0 64 64"><path d="M22 10l14 5v12c0 9-6 15-14 18-8-3-14-9-14-18V15z" fill="#4d6a3a" stroke="#c9a24a" stroke-width="2"/><path d="M42 18l14 5v12c0 9-6 15-14 18-8-3-14-9-14-18V23z" fill="#7a5a2a" stroke="#c9a24a" stroke-width="2"/><path d="M26 44h12v6H26z" fill="#e8b84f"/></svg>'];
-function offDuo(){const d=S.off.duo,D=OFF.duo,dd=window.SPR_DATA||{},busy=offBusy().has('duo'),post=Object.entries(S.off.posts).find(([p,v])=>v==='duo');
+function offDuo(){const d=S.off.duo,D=OFF.duo,dd=window.SPR_DATA||{},bz=offBusy(),together=S.marches.some(m=>duoTogether(m.off));
  const syn=D.synergy.map(s=>`<div class="oc-syn"><div class="oc-skic">${skIcon(s.s)}</div><b>${fmtPct(s.s,s.base+s.perStar*d.stars)}</b><span>${STATN[s.s]}</span></div>`).join('');
- const mem=D.members.map((m,i)=>`<div class="oc-mem ${i?'r':''}"><img src="${dd[m.spr]||''}"><div class="oc-mt"><b>${m.n.split(' ')[0]}</b><em>„${m.n.split('„')[1].replace('“','')}“</em><span>${m.role}</span></div><div class="oc-mskills">${m.sk.map((sk,k)=>{const on=d.lv>=OFF.skillUnlock[k];return`<div class="oc-ms ${on?'':'off'}" title="${STATN[sk.s]}">${skIcon(sk.s)}<b>${SKN[sk.s]}</b><i>${on?fmtPct(sk.s,offSkVal(sk,d.lv,d.stars)):'Stufe '+OFF.skillUnlock[k]}</i></div>`}).join('')}</div></div>`).join('');
+ const mem=D.members.map((m,i)=>`<div class="oc-mem ${i?'r':''}" onclick="offAct.tab('kader');offAct.sel('${MEM[i]}')"><img src="${dd[m.spr]||''}"><div class="oc-mstat">${statusBadge(MEM[i])||'<div class="oc-badge ready">BEREIT</div>'}</div><div class="oc-mt"><b>${m.n.split(' ')[0]}</b><em>„${m.n.split('„')[1].replace('“','')}“</em><span>${m.role}</span></div><div class="oc-mskills">${m.sk.map((sk,k)=>{const on=d.lv>=OFF.skillUnlock[k];return`<div class="oc-ms ${on?'':'off'}" title="${STATN[sk.s]}">${skIcon(sk.s)}<b>${SKN[sk.s]}</b><i>${on?fmtPct(sk.s,offSkVal(sk,d.lv,d.stars)):'Stufe '+OFF.skillUnlock[k]}</i></div>`}).join('')}</div></div>`).join('');
  const abil=D.skills.map((s,i)=>{const on=d.lv>=s.lv,val=s.base+s.perStar*d.stars;return`<div class="oc-abil ${on?'':'off'}"><div class="oc-aic">${DUO_IC[i]}</div><div class="oc-at"><div class="oc-atype ${s.type}">${s.type==='aktiv'?'⚡ AKTIV':'∞ PASSIV'}</div><b>${s.n}</b><p>${DUO_FL[i]}</p><div class="oc-achip">${i?`Leben aller Truppen +${val} %`:`Salve: ${val} % des Artillerie-Angriffs`}</div>${on?'':`<div class="oc-alock">🔒 Ab Duo-Stufe ${s.lv}</div>`}</div></div>`}).join('');
  return`<div class="oc-duov"><div class="oc-banner"><div class="oc-bglow"></div>${mem}<div class="oc-bmid"><div class="oc-emb">⚡</div><div class="oc-btitle">IRONCLAD<br><small>&amp;</small><br>SKYWARD</div><div class="oc-bsub">Legendäres Kommandanten-Duo</div>${starRow(d.stars,'lg')}<div class="oc-hex lg">${d.lv}</div>
-  ${busy?`<div class="oc-badge war">IM EINSATZ</div>`:post?`<div class="oc-badge base">STAB · ${OFF.posts[post[0]].n}</div>`:'<div class="oc-badge ready">EINSATZBEREIT · belegt beide Marsch-Plätze</div>'}</div></div>
- <div class="oc-sec gold">Gespann-Bonus <small>steigt mit jedem Stern</small></div><div class="oc-synrow">${syn}</div>
- <div class="oc-sec gold">Duo-Fähigkeiten</div><div class="oc-abils">${abil}</div>
- <div class="oc-duoup">${promoBox(d,'gold','duo','Duo-Fragmente')}${bookShelf(d,'gold','duo')}</div></div>`}
+  ${together?'<div class="oc-badge war">PAAR-BONUS AKTIV · gemeinsam im Einsatz</div>':'<div class="oc-badge ready">Paar-Bonus wirkt, wenn beide im selben Marsch sind</div>'}</div></div>
+ <div class="oc-sec gold">Paar-Bonus <small>nur wenn Patrick und Jussi gemeinsam marschieren · steigt mit jedem Stern</small></div><div class="oc-synrow">${syn}</div>
+ <div class="oc-sec gold">Duo-Fähigkeiten <small>nur gemeinsam</small></div><div class="oc-abils">${abil}</div>
+ <div class="oc-sec gold">Gemeinsamer Aufstieg <small>Stufe und Rang gelten für beide</small></div><div class="oc-duoup">${promoBox(d,'gold','duo','Duo-Fragmente')}${bookShelf(d,'gold','duo')}</div></div>`}
 function offPosten(){const bb=baseOffBonus(),busy=offBusy(),posted=offPosted(),keysOf={build:['buildTime','buildCost'],res:['resProd','resCost'],research:['researchTime','researchCost']};
- const nm=id=>id==='duo'?'Ironclad & Skyward':OFF.list[id].n;
+ const nm=offName;
  const posts=Object.entries(OFF.posts).map(([p,P])=>{const id=S.off.posts[p],lock=S.lv.hq<P.hq,keys=keysOf[p];return`<div class="oc-post ${lock?'lock':''} ${id?'full':''}"><div class="oc-ph"><svg viewBox="0 0 24 24">${SKI[p]}</svg>${P.n}</div>
   <div class="oc-pslot" onclick="${lock?'':`offAct.pick('${p}')`}">${id?offPortrait(id):`<div class="oc-plus">${lock?'🔒':'+'}</div>`}</div><div class="oc-pn">${lock?`Ab HQ-Stufe ${P.hq}`:id?nm(id):'Posten frei'}</div>
   <div class="oc-pb">${keys.map(k=>`<span class="${bb[k]?'on':''}">${skIcon(k)}${bb[k]?fmtPct(k,bb[k]*100):'—'}</span>`).join('')}</div>${id?`<button class="oc-x" onclick="offAct.post('${p}','')">✕</button>`:''}</div>`}).join('');
- let pick='';if(window.offPick){const p=window.offPick,keys=keysOf[p];const cand=['duo',...Object.keys(S.off.owned)].filter(id=>!busy.has(id)&&S.off.posts[p]!==id).map(id=>{const st=id==='duo'?{[OFF.duo.basePost.s]:offSkVal(OFF.duo.basePost,S.off.duo.lv,S.off.duo.stars)}:offStats(id);return{id,st,val:keys.reduce((s,k)=>s+(st[k]||0),0)}}).sort((a,b)=>b.val-a.val);
+ let pick='';if(window.offPick){const p=window.offPick,keys=keysOf[p];const cand=[...MEM,...Object.keys(S.off.owned)].filter(id=>!busy.has(id)&&S.off.posts[p]!==id).map(id=>{const st=isMem(id)?{[OFF.duo.basePost.s]:offSkVal(OFF.duo.basePost,S.off.duo.lv,S.off.duo.stars)}:offStats(id);return{id,st,val:keys.reduce((s,k)=>s+(st[k]||0),0)}}).sort((a,b)=>b.val-a.val);
   pick=`<div class="oc-pick"><div class="oc-sec">Wer übernimmt „${OFF.posts[p].n}“?</div><div class="oc-pickg">${cand.map(c=>`<button onclick="offAct.post('${p}','${c.id}')">${offPortrait(c.id)}<b>${nm(c.id)}</b><span>${keys.filter(k=>c.st[k]).map(k=>fmtPct(k,c.st[k])+' '+STATN[k]).join(' · ')||'kein Bonus für diesen Posten'}</span></button>`).join('')}</div><button class="oc-btn" onclick="offAct.pick(null)">ABBRECHEN</button></div>`}
- const ready=['duo',...Object.keys(S.off.owned)].filter(id=>!busy.has(id)&&!posted.has(id)),war=[...busy];
- const chip=(id,cls)=>`<div class="oc-chip ${cls}">${offPortrait(id)}<b>${nm(id)}</b>${id==='duo'?'<em>2 Plätze</em>':''}</div>`;
+ const ready=[...MEM,...Object.keys(S.off.owned)].filter(id=>!busy.has(id)&&!posted.has(id)),war=[...busy];
+ const chip=(id,cls)=>`<div class="oc-chip ${cls}">${offPortrait(id)}<b>${nm(id)}</b>${isMem(id)?`<em>⚡ ${memShort(MEM.find(x=>x!==id))}</em>`:''}</div>`;
  return`<div class="oc-zones"><div class="oc-zone base"><div class="oc-zh"><svg viewBox="0 0 24 24">${SKI.build}</svg>BASIS-STAB<small>arbeitet in der Stadt · wirkt dauerhaft</small></div><div class="oc-postg">${posts}</div>${pick}</div>
- <div class="oc-zone war"><div class="oc-zh"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M5 9V5h4"/></svg>EINSATZ<small>zieht mit in den Kampf · 2 Plätze pro Marsch</small></div>
+ <div class="oc-zone war"><div class="oc-zh"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M5 9V5h4"/></svg>EINSATZ<small>zieht mit in den Kampf · 2 Plätze pro Marsch · Patrick + Jussi zusammen = Paar-Bonus</small></div>
   <div class="oc-sub">Bereit</div><div class="oc-chips">${ready.map(id=>chip(id,'ready')).join('')||'<span class="muted small">Niemand frei</span>'}</div>
   <div class="oc-sub">Unterwegs</div><div class="oc-chips">${war.map(id=>chip(id,'war')).join('')||'<span class="muted small">Kein Offizier im Marsch</span>'}</div></div></div>`}
 function offRekrut(){const t=S.off.tokens,pity=S.off.pity||0,P=OFF.recruit.pity.goldLegendary,R=OFF.recruit;
@@ -2060,14 +2091,14 @@ function offRekrut(){const t=S.off.tokens,pity=S.off.pity||0,P=OFF.recruit.pity.
 /* Ziehungs-Inszenierung: Karten verdeckt, dann nacheinander aufdecken */
 function pullShow(list){let ov=document.getElementById('pull');if(ov)ov.remove();ov=document.createElement('div');ov.id='pull';const best=list.some(q=>q.type==='duoFrags')?'gold':list.some(q=>q.type!=='duoFrags'&&OFF.list[q.id].r==='purple')?'purple':'';
  ov.className=best;ov.innerHTML=`<div class="pl-rays"></div><div class="pl-title">${best==='gold'?'LEGENDÄR!':best==='purple'?'EPISCHER FUND!':'REKRUTIERUNG'}</div><div class="pl-grid n${list.length}">${list.map((q,i)=>{let r,nm,tx,pid;
-  if(q.type==='duoFrags'){r='gold';nm='Ironclad & Skyward';tx=`+${q.amount} Duo-Fragmente`;pid='duo'}else{r=OFF.list[q.id].r;nm=OFF.list[q.id].n;tx=q.type==='new'?'NEU!':q.type==='dup'?`+${q.amount} Fragmente`:`+${q.amount} Fragmente`;pid=q.id}
+  if(q.type==='duoFrags'){r='gold';pid=MEM[i%2];nm=memOf(pid).n;tx=`+${q.amount} Duo-Fragmente`}else{r=OFF.list[q.id].r;nm=OFF.list[q.id].n;tx=q.type==='new'?'NEU!':q.type==='dup'?`+${q.amount} Fragmente`:`+${q.amount} Fragmente`;pid=q.id}
   return`<div class="pl-card oc-${r}" style="--d:${.35+i*.18}s"><div class="pl-in"><div class="pl-back"><span>SoG</span></div><div class="pl-front"><div class="oc-glow"></div>${offPortrait(pid)}<b>${nm}</b><em class="${q.type==='new'?'new':''}">${tx}</em></div></div></div>`}).join('')}</div><button class="oc-btn gold pl-ok" onclick="document.getElementById('pull').remove()">WEITER</button>`;
  document.getElementById('app').appendChild(ov);if(best==='gold')setTimeout(()=>{try{SFX.win()}catch(e){}},400+list.length*180)}
 window.offAct={tab(t){window.offTab=t;window.offSel=null;window.offPick=null;gogRender()},sel(id){window.offSel=id;gogRender();const b=document.getElementById('gogb');if(b)b.scrollTop=0},
- book(id,k){if(!S.off.books[k])return;const o=id==='duo'?S.off.duo:S.off.owned[id],r=id==='duo'?'gold':OFF.list[id].r;if(o.lv>=OFF.rarity[r].maxLv)return;const lv0=o.lv;S.off.books[k]--;offAddXp(id,OFF.books[k].xp);if(o.lv>lv0){toast(`Stufe ${o.lv} erreicht!`);SFX.build()}else SFX.click();refresh();save();gogRender()},
- star(id){if(offStarUp(id)){const o=id==='duo'?S.off.duo:S.off.owned[id];promoShow(id==='duo'?'Ironclad & Skyward':OFF.list[id].n,o.stars);refresh();save();gogRender()}},
+ book(id,k){if(isMem(id))id='duo';if(!S.off.books[k])return;const o=id==='duo'?S.off.duo:S.off.owned[id],r=id==='duo'?'gold':OFF.list[id].r;if(o.lv>=OFF.rarity[r].maxLv)return;const lv0=o.lv;S.off.books[k]--;offAddXp(id,OFF.books[k].xp);if(o.lv>lv0){toast(`Stufe ${o.lv} erreicht!`);SFX.build()}else SFX.click();refresh();save();gogRender()},
+ star(id){if(isMem(id))id='duo';if(offStarUp(id)){const o=id==='duo'?S.off.duo:S.off.owned[id];promoShow(id==='duo'?'Patrick & Jussi':OFF.list[id].n,o.stars);refresh();save();gogRender()}},
  unlock(id){const o=OFF.list[id],need=OFF.rarity[o.r].starFrags[0],l=S.off.loose[id]||0;if(l<need)return;S.off.owned[id]={lv:1,xp:0,stars:0,frags:l-need};delete S.off.loose[id];pullShow([{type:'new',id}]);save();gogRender()},
- post(p,id){if(id&&S.lv.hq<OFF.posts[p].hq)return;if(id&&offBusy().has(id))return toast('Ist gerade im Einsatz');Object.keys(S.off.posts).forEach(k=>{if(S.off.posts[k]===id)S.off.posts[k]=null});S.off.posts[p]=id||null;window.offPick=null;refresh();save();gogRender()},
+ post(p,id){if(id&&S.lv.hq<OFF.posts[p].hq)return;if(id&&offPosted().has(id)&&!Object.values(S.off.posts).includes(id))return toast('Gehört schon zum Stab');if(id&&offBusy().has(id))return toast('Ist gerade im Einsatz');Object.keys(S.off.posts).forEach(k=>{if(S.off.posts[k]===id)S.off.posts[k]=null});S.off.posts[p]=id||null;window.offPick=null;refresh();save();gogRender()},
  pick(p){window.offPick=p;gogRender()},
  recruit(kind,n){const t=S.off.tokens;if(t[kind]<n)return;t[kind]-=n;const res=[];for(let i=0;i<n;i++)res.push(offRecruit(kind));window.offLast=res;SFX.coin();save();gogRender();pullShow(res)},
  buyGold(){const c=OFF.recruit.goldTokenPrice;if(S.gold<c)return toast('Nicht genug Gold');S.gold-=c;S.off.tokens.gold++;SFX.coin();refresh();save();gogRender()}};
@@ -2075,15 +2106,16 @@ function promoShow(name,st){let ov=document.getElementById('promo');if(ov)ov.rem
  ov.innerHTML=`<div class="pl-rays"></div><div class="pm-box"><small>BEFÖRDERUNG</small>${rankIns(st,1)}<b>${name}</b><div class="pm-rank">${OFF.ranks[st]}</div><div class="oc-stars lg">${[0,1,2,3,4].map(i=>`<i class="${i<st?'on':''} ${i===st-1?'new':''}">★</i>`).join('')}</div><div class="pm-txt">Alle Fähigkeiten +${Math.round(OFF.starMul*100)} %</div><button class="oc-btn gold" onclick="document.getElementById('promo').remove()">WEGTRETEN!</button></div>`;
  document.getElementById('app').appendChild(ov);try{SFX.win()}catch(e){}}
 /* Marsch: Einsatz-Plätze */
-function offMarchPick(id){const busy=offBusy(),posted=offPosted(),avail=['duo',...Object.keys(S.off.owned)].filter(x=>!busy.has(x)&&!posted.has(x));window.mOff=(window.mOff||[]).filter(x=>avail.includes(x));
- const sel=window.mOff,isDuo=sel[0]==='duo',dd=window.SPR_DATA||{};
- const slot=i=>{const x=isDuo?'duo':sel[i];return`<div class="oc-mslot ${x?'full':''} ${isDuo?'duo':''}">${x?(isDuo?`<img src="${dd['legendary_cmd_'+(i+1)]||''}">`:offPortrait(x)):'<span>+</span>'}<b>${x?(isDuo?OFF.duo.members[i].n.split(' ')[0]:OFF.list[x].n):'Einsatz-Platz '+(i+1)}</b></div>`};
+function offMarchPick(id){const busy=offBusy(),posted=offPosted(),avail=[...MEM,...Object.keys(S.off.owned)].filter(x=>!busy.has(x)&&!posted.has(x));window.mOff=normOff(window.mOff).filter(x=>avail.includes(x));
+ const sel=window.mOff,pair=duoTogether(sel),one=sel.find(isMem),pt=one&&MEM.find(x=>x!==one);
+ const slot=i=>{const x=sel[i];return`<div class="oc-mslot ${x?'full':''} ${x&&isMem(x)?'duo':''}">${x?offPortrait(x):'<span>+</span>'}<b>${x?(isMem(x)?memShort(x):OFF.list[x].n):'Einsatz-Platz '+(i+1)}</b></div>`};
  const mb=marchOffBonus(sel),top=Object.entries(mb).sort((a,b)=>b[1]-a[1]).slice(0,4);
- return`<div class="oc-march"><div class="oc-mh"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M5 9V5h4"/></svg>OFFIZIERE IM EINSATZ</div><div class="oc-mrow">${slot(0)}${isDuo?'<div class="oc-mlink">⚡</div>':''}${slot(1)}</div>
- ${isDuo?'<div class="oc-mnote">Das Duo zieht gemeinsam los und belegt beide Plätze.</div>':''}
- <div class="oc-mchips">${avail.map(x=>`<button class="${sel.includes(x)?'on':''} ${x==='duo'?'gold':''}" onclick="offAct.mp('${x}',${id})">${offPortrait(x)}<span>${x==='duo'?'Ironclad & Skyward':OFF.list[x].n}</span></button>`).join('')||'<span class="muted small">Alle Offiziere sind im Stab oder unterwegs.</span>'}</div>
+ const note=pair?`<div class="oc-mnote pairon">⚡ PAAR-BONUS AKTIV · ${OFF.duo.synergy.map(sy=>fmtPct(sy.s,sy.base+sy.perStar*S.off.duo.stars)+' '+STATN[sy.s]).join(' · ')}${S.off.duo.lv>=OFF.duo.skills[0].lv?' · Eiserner Himmel bereit':''}</div>`
+  :one?`<div class="oc-mnote">${avail.includes(pt)?`Nimm ${memShort(pt)} dazu, dann wirkt der Paar-Bonus.`:`${memShort(pt)} ist ${busy.has(pt)?'gerade im Einsatz':'im Stab'}. Ohne Partner kein Paar-Bonus.`}</div>`:'';
+ return`<div class="oc-march"><div class="oc-mh"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M5 9V5h4"/></svg>OFFIZIERE IM EINSATZ</div><div class="oc-mrow">${slot(0)}${pair?'<div class="oc-mlink">⚡</div>':''}${slot(1)}</div>${note}
+ <div class="oc-mchips">${avail.map(x=>`<button class="${sel.includes(x)?'on':''} ${isMem(x)?'gold':''}" onclick="offAct.mp('${x}',${id})">${offPortrait(x)}<span>${isMem(x)?memShort(x)+' ⚡':OFF.list[x].n}</span></button>`).join('')||'<span class="muted small">Alle Offiziere sind im Stab oder unterwegs.</span>'}</div>
  ${top.length?`<div class="oc-mbon">${top.map(([k,v])=>`<span>${skIcon(k)}${fmtPct(k,v*100)}</span>`).join('')}</div>`:''}</div>`}
-offAct.mp=(x,id)=>{let s=window.mOff||[];if(x==='duo')s=s[0]==='duo'?[]:['duo'];else{if(s[0]==='duo')s=[];s=s.includes(x)?s.filter(y=>y!==x):[...s,x].slice(-OFF.marchSlots)}window.mOff=s;renderSheet()};
+offAct.mp=(x,id)=>{let s=normOff(window.mOff);s=s.includes(x)?s.filter(y=>y!==x):[...s,x].slice(-OFF.marchSlots);window.mOff=s;renderSheet()};
 function gogOff(){if(!S.off)S.off=newOffState();const t=window.offTab;let body;
  if(t==='kader')body=window.offSel?offDetail(window.offSel):offKader();else if(t==='duo')body=offDuo();else if(t==='posten')body=offPosten();else body=offRekrut();
  return offTabs()+`<div class="oc-body">${body}</div>`}

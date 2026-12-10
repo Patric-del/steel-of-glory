@@ -224,3 +224,16 @@ Die Bauzeit in der Max-Tabelle ist also gewollt. Sie zählt aber nur in der Baul
 - **Marsch:** Box „Offiziere im Einsatz“ mit zwei Plätzen. Das Duo füllt beide Plätze und ist mit ⚡ verbunden. Darunter Bonus-Chips.
 - Platzhalter-Porträt „Bild folgt“ für die 6 Offiziere ohne Bild.
 - Die Werte und Formeln sind gegenüber Schritt 6 unverändert, es wurde nur die Darstellung geändert.
+
+## 13. Patrick und Jussi als eigene Karten (Stand 10.12.2026)
+- **Kader:** Patrick „Ironclad“ und Jussi „Skyward“ sind jetzt zwei eigene legendäre Karten, wie bei GoG. Jede hat ihr eigenes Porträt, ihren Namen, ihre Rolle und ihren Status (STAB / IM EINSATZ / bereit). Ein kleines ⚡-Schild zeigt den Partner.
+- **Einsatz:** Jeder belegt **einen** Marsch-Platz und kann auch allein ziehen oder in den Stab. Das ändert die frühere Entscheidung „Duo belegt beide Plätze“.
+- **Eigene Fähigkeiten** wirken immer, auch ohne Partner:
+  - Patrick: Panzer-Angriff, Panzer-Leben, Marschgröße
+  - Jussi: Artillerie-Angriff, Zeppelin-Schaden, Artillerie-Verteidigung
+- **Paar-Bonus:** Die Synergie (Panzer- und Artillerie-Angriff, Marschgröße, Zeppelin-Schaden) und die Duo-Fähigkeiten (Eiserner Himmel, Unzertrennlich) wirken **nur, wenn beide im selben Marsch sind**. Die Formel ist unverändert: `base + perStar · Sterne`.
+- **Fortschritt:** Stufe, Sterne, Duo-Fragmente und XP bleiben ein **gemeinsamer** Datensatz (`S.off.duo`). Beide steigen zusammen auf.
+- **Stab:** Jedes Mitglied kann einzeln einen Posten besetzen. Der Wert dafür ist unverändert: `basePost`, also Bauzeit `4 % + 0,08 %/Stufe`.
+- **Prüfung:** Bei Stufe 20 mit 1 Stern hat Patrick allein +9,03 % Panzer-Angriff. Mit Jussi zusammen sind es +14,03 %, weil der Paar-Bonus +5 % (3 + 2·1) dazukommt.
+- **Alte Spielstände:** Ein alter Wert `'duo'` in einem Marsch wird zu Patrick + Jussi. Ein Stab-Posten mit `'duo'` geht an Patrick.
+- **Offen zur Entscheidung:** Sollen Patrick und Jussi später **getrennt** aufsteigen, mit eigener Stufe, eigenen Sternen und eigenen Fragmenten?
