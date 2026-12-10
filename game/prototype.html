@@ -1354,6 +1354,65 @@ function zepStats(z,offPct){const L=Math.max(1,Math.min(ZEP.maxLv,z.lv||1)),m=z.
   sup:{all_def:ZEP.mods.hull.per.all_def*lv('hull'),all_hp:ZEP.mods.hull.per.all_hp*lv('hull')},marchSpeed:ZEP.mods.eng.per.marchSpeed*lv('eng'),scout:ZEP.mods.eng.per.scout*lv('eng')}}
 /* Ausbau-Aufträge (für Beschleuniger: Art 'z' nimmt Bau- und Universal-Beschleuniger) */
 const zepLvTime=L=>Math.max(1,Math.round(ZEP.lvMin(L)*60/tempoDiv()*tf())),zepModTime=m=>Math.max(1,Math.round(ZEP.modMin(m)*60/tempoDiv()*tf()));
+/* =====================================================================
+   SERVER-WELTKARTE (Roadmap-Schritt 4) – Datenmodell, Zonen, Ziele, Märsche, Simulation.
+   Reine Rechenfunktionen, deterministisch aus dem Königreich-Seed (Server und App rechnen gleich).
+   Noch nicht mit der lokalen Karte / UI verdrahtet.
+   ===================================================================== */
+SOG.world={
+ size:512,center:{x:256,y:256},   // Königreich 512 × 512 Felder, Koordinaten 0…511
+ sector:32,                       // 16 × 16 Sektoren à 32 × 32 Felder (Laden/Abo nach sichtbarem Ausschnitt)
+ // Zonen als Ringe um das Zentrale Oberkommando (Abstand = Luftlinie zur Mitte)
+ zones:[
+  {id:1,n:'Grenzland',  rMin:192,danger:1,rebel:[1,6],  field:[1,3],dens:{rebel:10,field:9,city:1},spawn:true},
+  {id:2,n:'Hinterland', rMin:128,danger:2,rebel:[5,12], field:[2,4],dens:{rebel:10,field:8,city:1},spawn:true},
+  {id:3,n:'Frontgebiet',rMin:72, danger:3,rebel:[10,18],field:[3,5],dens:{rebel:9, field:6,city:1}},
+  {id:4,n:'Kernzone',   rMin:24, danger:4,rebel:[16,24],field:[4,6],dens:{rebel:8, field:5,city:0}},
+  {id:5,n:'Oberkommando',rMin:0, danger:5,rebel:[22,30],field:[6,6],dens:{rebel:4, field:3,city:0}}],
+ march:{secPerTile:12,cap:.50},   // Grundtempo 12 s je Feld bei Tempo 1,0; Tempo-Boni gesamt höchstens +50 %
+ gather:{rate:2.0,fieldAmt:L=>6000*L},  // 2 Rohstoffe/s (+8 % je Abbautechnik); Sammelpunkt Stufe L hat 6.000·L
+ respawn:{rebelMin:30,fieldMin:60},     // besiegte Lager / leere Felder kommen nach 30 / 60 Min. in derselben Zone neu
+ cityGap:3                              // Mindestabstand zwischen Städten
+};
+const WD=SOG.world;
+const wDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function zoneAt(x,y){const r=Math.hypot(x-WD.center.x,y-WD.center.y);return WD.zones.find(z=>r>=z.rMin)}
+function wRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const wSeed=(seed,sx,sy,k)=>(seed*73856093)^(sx*19349663)^(sy*83492791)^(k*2654435761);
+/* Ein Sektor wird deterministisch aus dem Königreich-Seed erzeugt. Jedes Ziel: {id,k,x,y,L,zone,…} */
+function genSector(seed,sx,sy){const S0=WD.sector,cx=sx*S0+S0/2,cy=sy*S0+S0/2,z=zoneAt(cx,cy),rng=wRng(wSeed(seed,sx,sy,1)),out=[],used=new Set();
+ const free=(gap)=>{for(let k=0;k<60;k++){const x=sx*S0+Math.floor(rng()*S0),y=sy*S0+Math.floor(rng()*S0);let ok=true;for(let dy=-gap;dy<=gap&&ok;dy++)for(let dx=-gap;dx<=gap;dx++)if(used.has((x+dx)+','+(y+dy))){ok=false;break}
+  if(ok&&Math.hypot(x-WD.center.x,y-WD.center.y)>3){used.add(x+','+y);return{x,y}}}return null};
+ const lvIn=([a,b])=>a+Math.floor(rng()*(b-a+1));
+ for(let i=0;i<z.dens.city;i++){const p=free(WD.cityGap);if(p){const zz=zoneAt(p.x,p.y);out.push({id:`city:${p.x}:${p.y}`,k:'city',...p,L:Math.min(25,2+zz.danger*3+Math.floor(rng()*4)),zone:zz.id,npc:true})}}
+ for(let i=0;i<z.dens.rebel;i++){const p=free(1);if(p){const zz=zoneAt(p.x,p.y),L=lvIn(zz.rebel),nr=npcRebel(L);out.push({id:`rebel:${p.x}:${p.y}`,k:'rebel',...p,L,zone:zz.id,troops:nr.troops,tier:nr.tier})}}
+ for(let i=0;i<z.dens.field;i++){const p=free(1);if(p){const zz=zoneAt(p.x,p.y),L=lvIn(zz.field);out.push({id:`field:${p.x}:${p.y}`,k:'field',...p,L,zone:zz.id,r:RES[Math.floor(rng()*4)],amt:WD.gather.fieldAmt(L)})}}
+ if(sx===WD.size/S0/2&&sy===WD.size/S0/2)out.push({id:'hq:256:256',k:'command',x:WD.center.x,y:WD.center.y,L:30,zone:5});   // Zentrales Oberkommando (Modul 9)
+ return out}
+function genKingdom(seed){const n=WD.size/WD.sector,all=[];for(let sy=0;sy<n;sy++)for(let sx=0;sx<n;sx++)all.push(...genSector(seed,sx,sy));return all}
+/* Startplatz für eine neue Spielerstadt: Grenzland oder Hinterland, frei, Mindestabstand zu Städten */
+function spawnCityPos(seed,taken,salt=0){const rng=wRng(wSeed(seed,salt,7,3));for(let k=0;k<4000;k++){const a=rng()*Math.PI*2,r=140+rng()*200,x=Math.round(WD.center.x+Math.cos(a)*r),y=Math.round(WD.center.y+Math.sin(a)*r);
+  if(x<2||y<2||x>WD.size-3||y>WD.size-3)continue;const z=zoneAt(x,y);if(!z.spawn)continue;if(taken.some(t=>Math.abs(t.x-x)<=WD.cityGap&&Math.abs(t.y-y)<=WD.cityGap))continue;return{x,y,zone:z.id}}return null}
+/* Marschtempo: langsamste Gattung · Logistik · (1 + min(50 %, Offiziere + VIP + Zeppelin)) */
+function marchSpeedInfo(o){const tr=o.troops||{},us=UK.filter(u=>(tr[u]||0)>0),unit=us.length?Math.min(...us.map(u=>SOG.troops[u].spd)):1;
+ const logist=1+.05*(o.logist??TL('logist')),off=(marchOffBonus(o.off||[]).marchSpeed||0),vip=vipB('marchSpeed',o.vip),
+  zep=o.zeppelin?(zepStats(o.zeppelin,0).marchSpeed+.03*(o.aeroS??TL('aeroS'))):0,sum=off+vip+zep,share=Math.min(WD.march.cap,sum);
+ return{unit,slow:us.find(u=>SOG.troops[u].spd===unit),logist,off,vip,zep,sum,share,capped:sum>WD.march.cap,mul:unit*logist*(1+share)}}
+function marchTime(from,to,o){const d=wDist(from,to),sp=marchSpeedInfo(o);return{d,...sp,sec:d*WD.march.secPerTile/sp.mul}}
+function carryCap(tr,o){return UK.reduce((a,u)=>a+(tr[u]||0)*SOG.troops[u].load,0)*(1+.06*(o.carryT??TL('carryT')))*(1+(marchOffBonus(o.off||[]).load||0))}
+/* Marsch auf der Karte simulieren: Hinweg → Aktion bei Ankunft (Kampf / Sammeln / Ausspähen) → Rückweg. Zeiten in Sekunden ab t0. */
+function simMarch(o){const ev=[],t0=o.t0||0,go=marchTime(o.from,o.to,o);let t=t0+go.sec,tr={...o.troops},loot=null,res=null;
+ ev.push({t:t0,e:`Abmarsch von (${o.from.x}|${o.from.y}) nach (${o.to.x}|${o.to.y}) · ${go.d.toFixed(1).replace('.',',')} Felder · Tempo ×${go.mul.toFixed(2).replace('.',',')}`});
+ ev.push({t,e:`Ankunft (${o.to.k==='rebel'?'Rebellenlager St. '+o.to.L:o.to.k==='field'?'Sammelpunkt '+RN[o.to.r]+' St. '+o.to.L:o.to.k})`});
+ if(o.to.k==='rebel'){res=simBattle(cSide({name:'Marsch',troops:tr,tier:o.tier,off:o.off,research:o.research,zeppelin:o.zeppelin,hospFree:o.hospFree??Infinity}),cSide({name:'Lager',troops:o.to.troops,tier:o.to.tier,ctx:'npc'}));
+  const win=res.win==='A';tr=res.A.left;const rr=res.rounds.filter(x=>x.r>0).length;
+  if(win){loot={};RES.forEach(r=>loot[r]=Math.round(o.to.L*o.to.L*60));loot.gold=o.to.L*3}
+  ev.push({t,e:`Kampf: ${win?"SIEG":"NIEDERLAGE"} nach ${rr} ${rr===1?"Runde":"Runden"} · Verluste ${fmtN(usum(res.A.lost))} (verwundet ${fmtN(usum(res.A.wounded))}, gefallen ${fmtN(usum(res.A.dead))}) · XP ${fmtN(res.xp)}${win?` · Lager verschwindet, neues in ${WD.respawn.rebelMin} Min. in der Zone`:''}`})}
+ else if(o.to.k==='field'){const cap=carryCap(tr,o),amt=Math.min(cap,o.to.amt),rate=WD.gather.rate*(1+.08*(o.gather??TL('gather'))),gs=amt/rate;loot={[o.to.r]:Math.floor(amt)};
+  ev.push({t,e:`Sammeln beginnt: Traglast ${fmtN(cap)}, Vorrat ${fmtN(o.to.amt)} → ${fmtN(amt)} ${RN[o.to.r]} mit ${rate.toFixed(2).replace('.',',')}/s`});t+=gs;ev.push({t,e:`Sammeln fertig nach ${fmtT(gs)}`})}
+ const back=marchTime(o.to,o.from,{...o,troops:tr});if(usum(tr)>0){t+=back.sec;ev.push({t,e:`Rückkehr in die Stadt (${fmtN(usum(tr))} Truppen${loot?' · Beute '+Object.entries(loot).map(([k,v])=>fmtN(v)+' '+(k==='gold'?'Gold':RN[k])).join(', '):''})${back.unit!==go.unit?` · Rückweg mit Tempo ×${back.mul.toFixed(2).replace('.',',')}, weil die langsamste Gattung gefallen ist`:''}`})}
+ else ev.push({t,e:'Keine Überlebenden – kein Rückmarsch'});
+ return{go,back,ev,res,loot,total:t-t0}}
 /* ---------- Kriegs-Zeppelin im Spiel (Schritt 3b): Zustand, Migration, Aufträge, Bildschirm ---------- */
 const newZep=()=>({zep:1,lv:1,mods:{bomb:0,aim:0,hull:0,eng:0},parts:20,busy:0});
 /* Migration Bomber → Zeppelin: Stufe 1–70 → ⌈Stufe·30/70⌉; Bauteile → Module (Bombenschacht→Bombenschacht, Panzerrumpf→Panzerhülle, Notfallsysteme→Zielsystem, Triebwerke→Triebwerke) */
