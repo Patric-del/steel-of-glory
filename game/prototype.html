@@ -339,7 +339,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 </style>
 <script>
 {
-const MAXL=26,CG=24,WG=32,BX=10,BY=18,TW=64,TH=32,KEY='eisenfront_proto_v2';
+const MAXL=26,CG=24,WG=96,RG=32,TW=64,TH=32,KEY='eisenfront_proto_v2';
 const LOGIN=[{gold:20},{food:1000,steel:1000},{gold:40},{fuel:1000,money:1000},{gold:60},{inf:30},{gold:150,tank:10}];
 const RES=['food','steel','fuel','money'];
 const RN={food:'Nahrung',steel:'Stahl',fuel:'Treibstoff',money:'Geld'};
@@ -463,21 +463,32 @@ function hash(x,y,s=0){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math
 function noise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,f=t=>t*t*(3-2*t),a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*f(xf)+(c-a)*f(yf)+(a-b-c+d)*f(xf)*f(yf)}
 
 /* ---------- State ---------- */
-let S,TER=[];
+let S,TER=[],BX=53,BY=45;
+function setBase(x,y){BX=x;BY=y;S.base={x,y}}
+const WFIX=v=>{const i=Math.floor(v/RG),l=v-i*RG;return i%2?RG-1-l:l};
 function buildTerrain(){TER=[];for(let y=0;y<WG;y++)for(let x=0;x<WG;x++){const d=Math.hypot(x-BX,y-BY),n=noise(x/5,y/5,S.seed)*.65+noise(x/2.3,y/2.3,S.seed+7)*.35;
  TER.push(d<2.6?'g':n<.27?'w':n>.75?'m':n>.6?'f':'g')}}
-const ter=(x,y)=>x<0||y<0||x>=WG||y>=WG?'w':(WTER?WTER[y*WG+x]:TER[y*WG+x]);
+const rter=(x,y)=>x<0||y<0||x>=WG||y>=WG?'w':(WTER?WTER[WFIX(y)*RG+WFIX(x)]:TER[y*WG+x]);
+const ter=(x,y)=>(Math.abs(x-BX)<=2&&Math.abs(y-BY)<=2&&x>=0&&y>=0&&x<WG&&y<WG)?'g':rter(x,y);
+const TN={g:'Grasland',w:'Wasser',f:'Wald',m:'Gebirge'};
+/* Teleport-Ziel prüfen: Mitte Grasland, rundherum kein Wasser, genug Abstand zu allem */
+function teleWhy(x,y){if(x<3||y<3||x>WG-4||y>WG-4)return'Zu nah am Kartenrand';if(rter(x,y)!=='g')return TN[rter(x,y)]+' – dort kann keine Basis stehen';
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(rter(x+dx,y+dy)==='w')return'Zu nah am Wasser';
+ if(Math.max(Math.abs(x-BX),Math.abs(y-BY))<3)return'Hier steht schon deine Basis';if(S.ents.some(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<3))return'Zu nah an einem anderen Ziel';return''}
 /* ---------- Gemalte Weltkarte: Bild + daraus gelesenes Gelände ---------- */
-const WA=[1.5327988,0.0226016,-0.0082188,1.3725330,-1066.9266,0.7397];let WTER=null,WIMG=null;
-function worldImg(){if(WIMG)return WIMG;const d=window.SPR_DATA;if(!d||!d.worldmap)return null;const im=SPR.worldmap||(SPR.worldmap=Object.assign(new Image(),{src:d.worldmap}));if(!(im.complete&&im.naturalWidth))return null;WIMG=im;buildWTer(im);return im}
+const WIN=0.6,WA=[1.5327988,0.0226016,-0.0082188,1.3725330,-1066.9266,0.7397];let WTER=null,WIMG=null;
+function worldImg(){if(WIMG)return WIMG;const d=window.SPR_DATA;if(!d||!d.worldsq)return null;const im=SPR.worldsq||(SPR.worldsq=Object.assign(new Image(),{src:d.worldsq}));if(!(im.complete&&im.naturalWidth))return null;WIMG=im;buildWTer(im);return im}
 function buildWTer(im){try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const D=x.getImageData(0,0,c.width,c.height).data;
- const det=WA[0]*WA[3]-WA[2]*WA[1],t=[];for(let gy=0;gy<WG;gy++)for(let gx=0;gx<WG;gx++){const w=P(gx+.5,gy+.5),X=w.x-WA[4],Y=w.y-WA[5],ix=Math.round((WA[3]*X-WA[2]*Y)/det),iy=Math.round((-WA[1]*X+WA[0]*Y)/det);
+ const N=c.width,t=[];for(let gy=0;gy<RG;gy++)for(let gx=0;gx<RG;gx++){const ix=Math.floor((gx+.5)/RG*N),iy=Math.floor((gy+.5)/RG*N);
   let k='w';if(ix>=0&&iy>=0&&ix<c.width&&iy<c.height){const i=(iy*c.width+ix)*4,r=D[i],g=D[i+1],b=D[i+2];k=b>r+15&&b>g?'w':(g>r&&r+g+b<240)?'f':(r>g+4&&r>95)?'m':'g'}t.push(k)}
- for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const i=(BY+dy)*WG+BX+dx;if(t[i]!=='g')t[i]='g'}
- WTER=t;if(S&&S.ents)S.ents.forEach(e=>{if(ter(e.x,e.y)!=='g'||Math.hypot(e.x-BX,e.y-BY)<2.5){const f=freeTile(15);if(f){e.x=f.x;e.y=f.y}}})}catch(e){WTER=null}}
-function freeTile(maxD){for(let k=0;k<400;k++){const x=Math.floor(Math.random()*WG),y=Math.floor(Math.random()*WG),d=Math.hypot(x-BX,y-BY);
- if(d<2.5||d>maxD||ter(x,y)!=='g'||S.ents.some(e=>Math.abs(e.x-x)<1&&Math.abs(e.y-y)<1))continue;return{x,y,d}}return null}
-function spawn(kind){const f=freeTile(15);if(!f)return;const L=Math.min(6,Math.max(1,Math.round(f.d/2.6)+(Math.random()<.3?1:0)-(Math.random()<.2?1:0)));
+ WTER=t;if(S&&S.ents)S.ents.forEach(e=>{if(e.busy)return;if(!tileOk(e.x,e.y,e.k,e)){const f=freeTile(e.k);if(f){e.x=f.x;e.y=f.y}}})}catch(e){WTER=null}}
+/* Abstand: Städte 3 Felder, alles andere 2 Felder Luft -> nichts überlappt */
+function tileOk(x,y,kind,self){if(x<1||y<1||x>=WG-1||y>=WG-1||ter(x,y)!=='g')return false;const big=kind==='city'||kind==='base';
+ if(Math.max(Math.abs(x-BX),Math.abs(y-BY))<(big?5:4)&&kind!=='base')return false;
+ return !S.ents.some(e=>{if(e===self)return false;const n=(big||e.k==='city')?3:2;return Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<n})}
+function freeTile(kind,near){for(let k=0;k<1500;k++){let x,y;if(near&&k<900){const a=Math.random()*7,r=4+Math.random()*near;x=Math.round(BX+Math.cos(a)*r);y=Math.round(BY+Math.sin(a)*r)}else{x=Math.floor(Math.random()*WG);y=Math.floor(Math.random()*WG)}
+ if(!tileOk(x,y,typeof kind==='string'?kind:'x'))continue;return{x,y,d:Math.hypot(x-BX,y-BY)}}return null}
+function spawn(kind,near){const f=freeTile(kind,near);if(!f)return;const L=Math.min(6,Math.max(1,Math.round(f.d/7)+(Math.random()<.3?1:0)-(Math.random()<.2?1:0)));
  const e={id:S.nid++,x:f.x,y:f.y,k:kind,L,busy:0};
  if(kind==='rebel'){const b=10*Math.pow(1.85,L-1),w=[Math.random()+.6,Math.random()+.3,Math.random()+.3,Math.random()+.2],ws=w[0]+w[1]+w[2]+w[3];e.army={inf:Math.round(b*2*w[0]/ws*1.1),tank:Math.round(b*w[1]/ws*1.1),art:Math.round(b*w[2]/ws*1.1),fj:Math.round(b*1.5*w[3]/ws*1.1)}}
  else if(kind==='field'){e.r=RES[Math.floor(Math.random()*4)];e.amt=800*L}
@@ -487,7 +498,8 @@ function newState(){const lv={};PLOTS.forEach(p=>lv[p.id]=0);Object.assign(lv,{h
  S={v:5,tier:{inf:1,tank:1,art:1,fj:1},pq:null,heroes:{brandt:{lv:1,xp:0}},ev:{start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)},stash:{},wounded:{inf:0,tank:0,art:0,fj:0},healq:null,raid:null,nextRaid:0,login:{day:0,last:''},sound:true,music:false,seed:Math.floor(Math.random()*1e6),res:{food:800,steel:800,fuel:400,money:300},gold:50,lv,troops:{inf:30,tank:0,art:0,fj:0},bq:[],tq:null,rq:null,builders:1,
   tech:{},cmd:{lv:1,xp:0},marches:[],reports:[],qdone:[],bought:[],stat:{trained:0,wins:0,gathers:0},ents:[],last:now(),gift:0,nid:1,hint:1,welcome:1};S.stat.defWins=0;S.cmd=S.heroes.brandt;
  PLOTS.forEach(p=>{if(TYPES[p.t].prod&&S.lv[p.id])S.stash[p.id]=rateP(p)*90});
- buildTerrain();for(let i=0;i<10;i++)spawn('city');for(let i=0;i<28;i++)spawn('rebel');for(let i=0;i<30;i++)spawn('field');return S}
+ setBase(53,45);S.wv=2;buildTerrain();genWorldEnts();return S}
+function genWorldEnts(){S.ents=S.ents.filter(e=>e.real);for(let i=0;i<6;i++)spawn('rebel',10);for(let i=0;i<6;i++)spawn('field',10);for(let i=0;i<55;i++)spawn('city');for(let i=0;i<150;i++)spawn('rebel');for(let i=0;i<170;i++)spawn('field')}
 function save(){S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sogPush()}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2){s.lv.hosp=0;s.lv.wall=1;s.stash={};s.wounded={inf:0,tank:0,art:0};s.healq=null;s.raid=null;s.nextRaid=0;s.login={day:0,last:''};s.sound=true;s.music=false;s.stat.defWins=0;s.v=3}
  if(s&&s.v===3){s.tier={inf:1,tank:1,art:1};s.pq=null;s.heroes={brandt:s.cmd};s.ev={start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)};s.v=4}
@@ -577,7 +589,7 @@ function procMarches(n){let ch=false;
    else if(m.kind==='city'||m.kind==='scout'){if(t.k==='city')m.kind==='city'?cityBattle(m,t):scoutDone(m,t);m.ph='back';m.ret=m.arr+m.trav;t.busy=0}
    else if(t.k==='field'&&t.amt>0){const amt=Math.min(Math.floor(carry(m.troops)),t.amt);t.amt-=amt;m.loot={[t.r]:amt};m.ph='gat';m.gend=m.arr+Math.max(8,amt/40/(1+.08*TL('gather')))*1000}
    else{m.ph='back';m.ret=m.arr+m.trav;t.busy=0}}
-  if(m.ph==='gat'&&n>=m.gend){ch=true;m.ph='back';m.ret=m.gend+m.trav;t.busy=0;if(t.k==='field'&&t.amt<=0){S.ents=S.ents.filter(e=>e!==t);spawn('field')}}
+  if(m.ph==='gat'&&n>=m.gend){ch=true;m.ph='back';m.ret=m.gend+m.trav;t.busy=0;if(t.k==='field'&&t.amt<=0){S.ents=S.ents.filter(e=>e!==t);spawn('field',25)}}
   if(m.ph==='back'&&n>=m.ret){ch=true;m.ph='done';if(m.air&&S.air)S.air.busy=0;UK.forEach(u=>S.troops[u]+=m.troops[u]||0);
    if(m.loot){RES.forEach(r=>{if(m.loot[r])S.res[r]+=m.loot[r]});if(m.loot.gold)S.gold+=m.loot.gold}
    if(m.kind==='gat'&&m.loot){S.stat.gathers++;const r=Object.keys(m.loot)[0];evPts(m.loot[r]/10);addReport({kind:'gat',title:`Sammeln beendet: +${fmtN(m.loot[r])} ${RN[r]}`,win:true});toast(`+${fmtN(m.loot[r])} ${RN[r]} eingesammelt`)}
@@ -612,7 +624,7 @@ function battle(m,t){const L=t.L,A={...m.troops},D0={...t.army};stInit();const D
  const f=fight(A,D,addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),{atk:0,hp:0},true,null);if(f.win)UK.forEach(u=>f.dLost[u]=D[u]||0);if(bk)UK.forEach(u=>f.dLost[u]+=bk[u]);
  const{dead,wd}=resolveAtt(m,A,f);UK.forEach(u=>t.army[u]=Math.max(0,(t.army[u]||0)-f.dLost[u]));const kills=usum(f.dLost);S.st.kills+=kills;if(f.win&&S.air)S.air.parts+=L*2;
  let loot=null,xp=0;if(f.win){loot={};RES.forEach(r=>loot[r]=Math.round(L*L*60*(.6+Math.random()*.8)));loot.gold=L*3;m.loot=loot;S.stat.wins++;S.st.rebels++;S.st.atkWin++;
-  S.ents=S.ents.filter(e=>e!==t);spawn('rebel');xp=L*45;cmdXP(xp);evPts(L*150)}else S.st.atkLoss++;
+  S.ents=S.ents.filter(e=>e!==t);spawn('rebel',25);xp=L*45;cmdXP(xp);evPts(L*150)}else S.st.atkLoss++;
  addReport({kind:'atk',win:f.win,title:f.win?`Sieg gegen Rebellenlager Stufe ${L}`:`Niederlage gegen Rebellenlager Stufe ${L}`,where:`X ${t.x} · Y ${t.y}`,
   heroes:heroList(),ub:myUB(),ecmd:[{n:'Rebellenführer',lv:L,hue:20}],att:{name:MYN(),troops:A,dead,wounded:wd,tier:{...S.tier}},def:{name:`Rebellenlager Stufe ${L}`,troops:D0,dead:f.dLost,wounded:{},tier:null},air:m.air?airRep(bk):null,sa:f.sa,sd:f.sd,bon:addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),dbon:{atk:0,hp:0},loot,xp});
  battleFx(t.x,t.y,f.win);
@@ -871,7 +883,9 @@ function drawCity(n){const bg=cityImg();if(!bg)return drawCityGrid(n);
  if(S.air&&S.air.busy){const f=(n/9000)%1,a=f*Math.PI*2,c=P(12+Math.cos(a)*9,12+Math.sin(a)*9,140);bomber(c.x,c.y,.9,a+Math.PI)}}
 
 function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=[],push=(z,f)=>items.push({z,f});const wi=worldImg();
- if(wi){ctx.save();ctx.beginPath();const q=[P(0,0),P(WG,0),P(WG,WG),P(0,WG)];ctx.moveTo(q[0].x,q[0].y);q.slice(1).forEach(v=>ctx.lineTo(v.x,v.y));ctx.closePath();ctx.clip();ctx.transform(...WA);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(wi,0,0);ctx.restore();
+ if(wi){for(let j=0;j<WG/RG;j++)for(let i=0;i<WG/RG;i++){const q=[P(i*RG,j*RG),P((i+1)*RG,j*RG),P((i+1)*RG,(j+1)*RG),P(i*RG,(j+1)*RG)];if(q[1].x<tl.x||q[3].x>br.x||q[2].y<tl.y||q[0].y>br.y)continue;
+  ctx.save();const sx=i%2?-1:1,sy=j%2?-1:1,k=(RG+.06)/wi.naturalWidth;
+  ctx.transform(TW/2,TH/2,-TW/2,TH/2,0,0);ctx.transform(sx,0,0,sy,i*RG+(i%2?RG:0),j*RG+(j%2?RG:0));ctx.transform(k,0,0,k,-.03,-.03);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(wi,0,0);ctx.restore()}
   ctx.strokeStyle='rgba(255,230,160,.35)';ctx.lineWidth=3;poly([P(0,0),P(WG,0),P(WG,WG),P(0,WG)],null,'rgba(255,230,160,.35)')}
  if(!wi)for(let y=0;y<WG;y++)for(let x=0;x<WG;x++){const p=P(x+.5,y+.5);if(p.x<tl.x-TW||p.x>br.x+TW||p.y<tl.y-TH*2||p.y>br.y+TH*2)continue;
   const t=ter(x,y),h=hash(x,y,5);
@@ -885,6 +899,7 @@ function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=
  push(BX+BY+1.2,()=>{const x=BX,y=BY;const hl=S.lv.hq;if(sprDraw(hl>=14?'wb_3':hl>=6?'wb_2':'wb_1',x+.5,y+.5,1.9,12)){const l=P(x+.5,y+.5,-24);label(l.x,l.y+4,'Deine Stadt',`Stufe ${hl}`);return}poly([P(x-.4,y-.4),P(x+1.4,y-.4),P(x+1.4,y+1.4),P(x-.4,y+1.4)],'#6f8a52');
   [[x-.4,y-.4,x+1.4,y-.25],[x-.4,y-.4,x-.25,y+1.4]].forEach(a=>gbox(...a,0,9,'#9a8f7a'));gbox(x+.1,x===x?y+.1:0,x+.9,y+.9,0,16,'#b9ab8c');roofX(x+.05,y+.05,x+.95,y+.95,16,10,'#4c5a66','#b9ab8c');
   gbox(x-.4,y+1.25,x+1.4,y+1.4,0,9,'#9a8f7a');gbox(x+1.25,y-.4,x+1.4,y+1.4,0,9,'#9a8f7a');flag(x+.5,y+.5,26,22,'#e0a83e',n);const l=P(x+.5,y+.5,-24);label(l.x,l.y+4,'Deine Stadt',`Stufe ${S.lv.hq}`)});
+ if(sel.tile){const{x,y}=sel.tile,ok=!teleWhy(x,y);push(x+y+.5,()=>{ctx.lineWidth=3;poly([P(x-1,y-1),P(x+2,y-1),P(x+2,y+2),P(x-1,y+2)],ok?'rgba(120,220,120,.22)':'rgba(230,80,60,.22)',ok?'#8be08b':'#e5735f')})}
  S.ents.forEach(e=>{const x=e.x,y=e.y,p=P(x+.5,y+.5);if(p.x<tl.x-TW*2||p.x>br.x+TW*2||p.y<tl.y-TH*4||p.y>br.y+TH*3)return;
   push(x+y+1,()=>{
    if(e.id===sel.ent){ctx.lineWidth=2.5;poly([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],null,'#ffd36a')}
@@ -933,13 +948,19 @@ function tap(sx,sy){const w=toWorld(sx,sy);hideHint();
  if(mode==='city'){const rr=Math.max(18,22/cam.city.z);for(const b of bubbles)if(Math.hypot(w.x-b.x,w.y-b.y)<rr){act.collect(b.pid);return}
   let best=null,bd=1e9;PLOTS.forEach(p=>{const L=S.lv[p.id],h=p.t==='hq'?60:30*(L?1:.3),c=P(p.x+p.s/2,p.y+p.s/2,h/2),d=Math.hypot(w.x-c.x,(w.y-c.y)*1.2);if(d<52&&d<bd){bd=d;best=p}});if(best)act.plot(best.id);return}
  const{gx,gy}=toGrid(w.x,w.y+10);if(Math.abs(gx-BX-.5)<1.2&&Math.abs(gy-BY-.5)<1.2)return setMode('city');
- let best=null,bd=1.1;S.ents.forEach(e=>{const d=Math.hypot(gx-(e.x+.5),gy-(e.y+.5));if(d<bd){bd=d;best=e}});if(best)act.ent(best.id)}
+ let best=null,bd=1.1;S.ents.forEach(e=>{const d=Math.hypot(gx-(e.x+.5),gy-(e.y+.5));if(d<bd){bd=d;best=e}});if(best)act.ent(best.id);else if(gx>=0&&gy>=0&&gx<WG&&gy<WG)act.tile(Math.floor(gx),Math.floor(gy))}
+const TELE_G=300,RTELE_G=50;
+function sheetTile(x,y){const why=teleWhy(x,y),busy=S.marches.length>0,t=rter(x,y);
+ return`<div class="sh-head"><div class="big">${ic('fort','')}</div><div><h2>${TN[t]}</h2><div class="muted">X ${x} · Y ${y} · ${Math.round(Math.hypot(x-BX,y-BY))} Felder von deiner Basis</div></div></div>
+ ${busy?'<p class="warn">Teleport nur möglich, wenn keine Truppen unterwegs sind.</p>':''}
+ <div class="box"><div class="lbl">Ziel-Teleport</div>${why?`<p class="warn" style="margin:4px 0 0">${why}</p>`:`<div class="small muted">Versetzt deine ganze Basis genau auf dieses Feld.</div><button class="btn gold" style="margin-top:8px" ${busy?'disabled':''} onclick="act.tele(${x},${y})">Hierher teleportieren · ${ic('gold')} ${TELE_G}</button>`}</div>
+ <div class="box"><div class="lbl">Zufalls-Teleport</div><div class="small muted">Versetzt deine Basis an einen zufälligen freien Ort.</div><button class="btn sec" style="margin-top:8px" ${busy?'disabled':''} onclick="act.tele()">Zufällig teleportieren · ${ic('gold')} ${RTELE_G}</button></div>`}
 
 /* ---------- Sheets & panels ---------- */
-let pickAir=true,sheetFn=null,panelName=null,trainSel='inf',trainN=10,pick={inf:0,tank:0,art:0,fj:0};const sel={plot:null,ent:null};
+let pickAir=true,sheetFn=null,panelName=null,trainSel='inf',trainN=10,pick={inf:0,tank:0,art:0,fj:0};const sel={plot:null,ent:null,tile:null};
 function openSheet(fn){sheetFn=fn;renderSheet();$('#sheetWrap').classList.add('on');$('#sheet').scrollTop=0}
 function renderSheet(){if(!sheetFn)return;const sh=$('#sheet'),st=sh.scrollTop;$('#sb').innerHTML=sheetFn();sh.scrollTop=st;live()}
-function closeSheet(){$('#sheetWrap').classList.remove('on');sheetFn=null;sel.plot=null;sel.ent=null}
+function closeSheet(){$('#sheetWrap').classList.remove('on');sheetFn=null;sel.plot=null;sel.ent=null;sel.tile=null}
 $('#backdrop').onclick=closeSheet;$('#sx').onclick=closeSheet;
 let ptab='stats';
 const PANELS={air:['Flugplatz',renderAir],research:['Forschung',renderResearch],event:['Rebellenjagd',renderEvent],tasks:['Aufgaben',renderTasks],army:['Armee',renderArmy],alliance:['Allianz',renderAlliance],mail:['Berichte',renderMail],shop:['Shop',renderShop],cmd:['Profil',renderCmd]};
@@ -1176,6 +1197,11 @@ function focus(gx,gy,z){const c=cam[mode],p=P(gx,gy);c.x=p.x;c.y=p.y+40;if(z)c.z
 
 /* ---------- Actions ---------- */
 window.act={
+ tile(x,y){sel.tile={x,y};sel.ent=null;openSheet(()=>sheetTile(x,y))},
+ tele(x,y){if(S.marches.length)return toast('Erst alle Truppen zurückholen');const rnd=x==null,c=rnd?RTELE_G:TELE_G;if(S.gold<c)return toast('Nicht genug Gold – schau in den Shop');
+  if(rnd){let f=null;for(let k=0;k<3000&&!f;k++){const a=3+Math.floor(Math.random()*(WG-6)),b=3+Math.floor(Math.random()*(WG-6));if(!teleWhy(a,b))f={x:a,y:b}}if(!f)return toast('Kein freier Ort gefunden');x=f.x;y=f.y}
+  else{const w=teleWhy(x,y);if(w)return toast(w)}
+  S.gold-=c;const n0=now(),o=P(BX+.5,BY+.5);fx.push({k:'boom',scene:'world',x:o.x,y:o.y-10,t0:n0,dur:1100});setBase(x,y);closeSheet();focus(x+.5,y+.5);const p=P(x+.5,y+.5);fx.push({k:'burst',scene:'world',x:p.x,y:p.y-10,t0:n0+200,dur:1200},{k:'text',scene:'world',x:p.x,y:p.y-60,t0:n0+200,dur:1600,txt:'Teleport!',col:'#ffd36a'});toast(`Basis teleportiert nach X ${x} · Y ${y}`);refresh();save()},
  plot(pid){if(!window.gogSkip&&S.lv[pid]&&((pid==='barracks')||(pid==='lab')||(pid==='airfield'&&S.air))){hideHint();if(mode!=='city')setMode('city');closePanel();closeSheet();return gogOpen(pid==='barracks'?'train':pid==='lab'?'research':'air')}window.gogSkip=0;hideHint();if(mode!=='city')setMode('city');closePanel();sel.plot=pid;const p=PLOT[pid];focus(p.x+p.s/2,p.y+p.s/2);openSheet(()=>sheetPlot(pid))},
  idle(){const p=PLOTS.find(p=>!S.bq.find(b=>b.pid===p.id)&&S.lv[p.id]<MAXL&&(p.id==='hq'||S.lv[p.id]<S.lv.hq)&&afford(bcost(p.t,S.lv[p.id]+1)));act.plot(p?p.id:'hq')},
  ent(id){const e=ent(id);if(!e)return;sel.ent=id;UK.forEach(u=>pick[u]=S.troops[u]);openSheet(()=>sheetEnt(id))},
@@ -1331,7 +1357,7 @@ function sogPush(force){if(!sogMe||!S||S.owner!==sogMe.id)return;const n=Date.no
 function sogApplyName(){const el=document.getElementById('cname');if(el)el.textContent=MYN()}
 function sogPlayers(list){if(!S)return;const seen={};S.realPos=S.realPos||{};
  list.forEach(p=>{seen[p.id]=1;let e=S.ents.find(x=>x.real&&x.pid===p.id);
-  if(!e){let pos=S.realPos[p.id];if(!pos||S.ents.some(x=>x.x===pos.x&&x.y===pos.y)){const f=freeTile(14);if(!f)return;pos={x:f.x,y:f.y};S.realPos[p.id]=pos}
+  if(!e){let pos=S.realPos[p.id];if(!pos||S.ents.some(x=>x.x===pos.x&&x.y===pos.y)){const f=freeTile('city',20);if(!f)return;pos={x:f.x,y:f.y};S.realPos[p.id]=pos}
    e={id:S.nid++,x:pos.x,y:pos.y,k:'city',real:1,pid:p.id,busy:0};S.ents.push(e)}
   const pb=p.pub||{},tr=pb.troops||{},ti=pb.tier||{};
   e.name=p.name;e.badge=p.badge||'';e.rp=Number(p.power)||0;e.L=Math.max(1,Math.min(MAXL,pb.hq||1));e.wall=pb.wall||1;e.kills=Number(pb.kills)||0;
@@ -1345,7 +1371,7 @@ window.sogRecv=function(m){try{
   S.owner=me.id;S.myName=me.name;sogApplyName();save();sogPush(true);if(!window._sogOk){window._sogOk=1;toast('Online verbunden: '+me.name)}return}
  if(m.t==='players'){sogPlayers(m.list||[]);return}
 }catch(e){console.log(e)}};
-S=load();if(S)buildTerrain();else newState();if(S.lv.airfield==null)S.lv.airfield=0;if(S.tech&&('eco' in S.tech||'atk' in S.tech||'log' in S.tech)){const o=S.tech;S.tech={indust:o.eco||0,ballist:o.atk||0,logist:o.log||0,drill:o.drill||0};if(S.rq&&!TECH[S.rq.t])S.rq=null}stInit();S.raid=null;if(!S.sound)$('#sndw').style.display='none';
+S=load();if(S){if(S.wv!==2){setBase(53,45);S.marches=[];S.wv=2;buildTerrain();genWorldEnts()}else{setBase(S.base.x,S.base.y);buildTerrain()}}else newState();if(S.lv.airfield==null)S.lv.airfield=0;if(S.tech&&('eco' in S.tech||'atk' in S.tech||'log' in S.tech)){const o=S.tech;S.tech={indust:o.eco||0,ballist:o.atk||0,logist:o.log||0,drill:o.drill||0};if(S.rq&&!TECH[S.rq.t])S.rq=null}stInit();S.raid=null;if(!S.sound)$('#sndw').style.display='none';
 resize();initCams();
 new ResizeObserver(()=>resize()).observe($('#app'));
 if(!S.hint){const h=$('#hint');if(h)h.remove()}
