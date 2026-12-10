@@ -173,3 +173,43 @@ Die Obergrenzen gelten in den Basis-Posten und zusätzlich als Sicherheitsnetz a
 - `assets/commanders/legendary_cmd_2.png` (dazu `imgAlt`: `.jpg`)
 
 Beide Formate liegen im Projekt.
+
+## 10. Klarstellung: Lina Falk im Basis-Posten
+
+Im Posten wirken nur die Fähigkeiten, die zum Posten passen:
+
+| Falk sitzt in … | Diese Werte wirken |
+|---|---|
+| Bauleitung | Bauzeit und Baukosten (beide −15,6 % auf Max-Stufe) |
+| Versorgung | Ressourcenkosten (hier: Ausbildungskosten) |
+| Forschungsstab | Forschungskosten |
+
+Die Bauzeit in der Max-Tabelle ist also gewollt. Sie zählt aber nur in der Bauleitung.
+
+## 11. Schritt 6b – Bildschirme und Anbindung
+
+- **Kader:** Karten nach Seltenheit sortiert. Farbiger Rahmen, Stufe, Sterne, Status (Posten oder Marsch). Fehlt ein Offizier noch, steht dort der Stand der Fragmente.
+- **Detail:**
+  - XP-Balken mit den Handbüchern I–III
+  - Beförderung mit Fragmenten (Rang und Sterne)
+  - Fähigkeiten mit Wert jetzt und auf der nächsten Stufe; gesperrte Fähigkeiten zeigen, ab welcher Stufe sie kommen
+  - Posten-Zuweisung
+- **Duo-Seite:** beide Porträts, gemeinsame Stufe, Sterne und Duo-Fragmente, Fähigkeiten der beiden Mitglieder, Synergie, Duo-Fähigkeiten.
+- **Posten:**
+  - drei Posten mit Porträt oder freiem Platz
+  - aktueller Bonus mit Obergrenzen
+  - Auswahl-Liste, sortiert nach passendem Bonus
+  - Anzeige „Für Märsche bereit“
+- **Rekrutierung:**
+  - Silber- und Gold-Marken, je 1× oder 10× ziehen
+  - Chancen-Anzeige und Garantie-Zähler bis zum sicheren Gold-Treffer
+  - Kauf einer Gold-Marke
+  - Ergebnis-Karten mit Aufdeck-Effekt (neu, doppelt, Fragmente, Duo-Fragmente)
+- **Marsch:**
+  - zwei Plätze im Angriffs- und Sammel-Fenster; das Duo füllt beide
+  - Vorschau der Offiziers-Boni
+  - Offiziere im Posten oder unterwegs sind gesperrt
+- **Anbindung an die Wirtschaft:** Die Posten wirken jetzt wirklich auf Bauzeit, Baukosten, Forschungszeit, Forschungskosten, Produktion und Ausbildungskosten.
+- **XP aus Kämpfen:** Offiziere im Marsch bekommen dieselbe XP wie der Kommandant, wenn sie gegen Rebellen siegen.
+- **Startbestand:** 10 Silber-Marken, 2 Gold-Marken, 20 Handbücher I, 3 Handbücher II.
+- **Noch offen:** Die Kampf-Boni der Offiziere werden mit Schritt 1 (Kampfsimulation) verrechnet.
