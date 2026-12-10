@@ -635,6 +635,13 @@ function bomber(x,y,s,ang=0){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.s
  ctx.fillStyle='#2a2f22';[-20,-10,10,20].forEach(e=>{ctx.beginPath();ctx.arc(e,-4,2.6,0,7);ctx.fill()});ctx.fillStyle='#9cc9ea';ctx.beginPath();ctx.ellipse(0,-22,3,4,0,0,7);ctx.fill();ctx.restore()}
 function drawQ(t,q,n){const w=48,f=Math.min(1,(n-q.start)/(q.end-q.start));ctx.fillStyle='rgba(10,13,14,.9)';ctx.beginPath();ctx.roundRect(t.x-w/2-3,t.y-12,w+6,20,5);ctx.fill();
  ctx.fillStyle='#333';ctx.fillRect(t.x-w/2,t.y+2,w,4);ctx.fillStyle='#ffd36a';ctx.fillRect(t.x-w/2,t.y+2,w*f,4);ctx.fillStyle='#fff';ctx.font='700 9px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(fmtT((q.end-n)/1000),t.x,t.y-4)}
+
+/* ---------- Gerenderte Gebäudegrafik (Meshy) ---------- */
+const SPR={};
+function sprStage(L){return L>=18?3:L>=9?2:1}
+function sprImg(t,L){const d=window.SPR_DATA;if(!d)return null;const k=t+'_'+sprStage(L);if(!d[k])return null;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
+function drawSpr(p,L){const im=sprImg(p.t,L),s=p.s,c=P(p.x+s/2,p.y+s/2),bt=P(p.x+s,p.y+s),w=s*TW*.98,h=w*im.naturalHeight/im.naturalWidth;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,bt.y+3*s-h,w,h);ctx.restore()}
 function drawBuilding(p,n){const L=S.lv[p.id],q=S.bq.find(b=>b.pid===p.id),m=.22,x0=p.x+m,y0=p.y+m,x1=p.x+p.s-m,y1=p.y+p.s-m,xm=(x0+x1)/2,ym=(y0+y1)/2,k=bheight(L);
  if(p.nodraw){const b=P(9,14.35,0);badge(b.x,b.y+8,'Mauer '+L,p.id===sel.plot?'#ffd36a':'#e0a83e');if(q)drawQ(P(9,14,60),q,n);return}
  if(p.id===sel.plot){ctx.lineWidth=2.5;poly([P(x0-.08,y0-.08),P(x1+.08,y0-.08),P(x1+.08,y1+.08),P(x0-.08,y1+.08)],null,'#ffd36a')}
@@ -646,6 +653,7 @@ function drawBuilding(p,n){const L=S.lv[p.id],q=S.bq.find(b=>b.pid===p.id),m=.22
   const a=P(x0,y1,26),b=P(x1,y1,26),c=P(x1,y0,26);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
   const cb=P(x1-.1,y0+.1,0),ct=P(x1-.1,y0+.1,60),arm=P(x0-.2,y0+.1,58);ctx.strokeStyle='#e0a83e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cb.x,cb.y);ctx.lineTo(ct.x,ct.y);ctx.lineTo(arm.x,arm.y);ctx.stroke();
   const sw=Math.sin(n/500)*.15,hook=P(x0+.2+sw,y0+.4,30);ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(arm.x+(hook.x-arm.x)*.0,arm.y);ctx.lineTo(hook.x,hook.y);ctx.stroke();gbox(x0+.1+sw,y0+.3,x0+.3+sw,y0+.5,25,4,'#8a8f96')}
+ else if(sprImg(p.t,L))drawSpr(p,L);
  else switch(p.t){
   case'hq':{gbox(x0,y0,x1,y1,0,14,'#8f8573');gbox(x0+.35,y0+.35,x1-.35,y1-.35,14,30*k,'#b9ab8c');winY(x0+.35,x1-.35,y1-.35,20,4,Math.min(3,1+Math.floor(L/3)));winX(x1-.35,y0+.35,y1-.35,20,4,Math.min(3,1+Math.floor(L/3)));
    roofX(x0+.3,y0+.3,x1-.3,y1-.3,14+30*k,16,'#4c5a66','#b9ab8c');
