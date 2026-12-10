@@ -250,7 +250,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 
 <script>
 {
-const MAXL=26,CG=18,WG=32,BX=16,BY=16,TW=64,TH=32,KEY='eisenfront_proto_v2';
+const MAXL=26,CG=24,WG=32,BX=16,BY=16,TW=64,TH=32,KEY='eisenfront_proto_v2';
 const LOGIN=[{gold:20},{food:1000,steel:1000},{gold:40},{fuel:1000,money:1000},{gold:60},{inf:30},{gold:150,tank:10}];
 const RES=['food','steel','fuel','money'];
 const RN={food:'Nahrung',steel:'Stahl',fuel:'Treibstoff',money:'Geld'};
@@ -267,12 +267,13 @@ const TYPES={
  hosp:{n:'Lazarett',cost:{food:60,steel:80,money:40},t:10,d:'Verwundete kommen hierher, statt zu fallen. Heilen kostet nur 30 % der Ausbildungskosten.'},
  airfield:{n:'Flugplatz',cost:{food:2000,steel:3000,fuel:2500,money:1500},t:60,d:'Heimat deines Bombers. Wird ab Kaserne Stufe 10 freigeschaltet. Jede Flugplatz-Stufe schaltet weitere Bomber-Stufen frei – bis Stufe 70.'},
  wall:{n:'Stadtmauer',cost:{food:50,steel:150,money:50},t:12,d:'Schützt deine Stadt: +10 % Angriff und Leben deiner Verteidiger je Stufe. Wichtig, sobald echte Spieler dich angreifen können.'}};
-const PLOTS=[{id:'hq',t:'hq',x:8,y:8},
- {id:'bank1',t:'bank',x:4,y:4},{id:'bank2',t:'bank',x:6,y:4},{id:'depot',t:'depot',x:4,y:6},{id:'lab',t:'lab',x:6,y:6},
- {id:'barracks',t:'barracks',x:10,y:4},{id:'steel1',t:'steel',x:12,y:4},{id:'steel2',t:'steel',x:10,y:6},{id:'steel3',t:'steel',x:12,y:6},
- {id:'fuel1',t:'fuel',x:4,y:8},{id:'fuel2',t:'fuel',x:6,y:8},
- {id:'farm1',t:'farm',x:4,y:10},{id:'farm2',t:'farm',x:6,y:10},{id:'farm3',t:'farm',x:4,y:12},{id:'farm4',t:'farm',x:6,y:12},
- {id:'hosp',t:'hosp',x:10,y:10},{id:'airfield',t:'airfield',x:15,y:4,s:3},{id:'wall',t:'wall',x:8,y:13,nodraw:1}];
+const PLOTS=[{id:'hq',t:'hq',x:10,y:10,s:3},
+ {id:'barracks',t:'barracks',x:7,y:7},{id:'lab',t:'lab',x:15,y:7},{id:'depot',t:'depot',x:15,y:15},{id:'hosp',t:'hosp',x:7,y:15},
+ {id:'farm1',t:'farm',x:1,y:7},{id:'farm2',t:'farm',x:1,y:10},{id:'farm3',t:'farm',x:1,y:13},{id:'farm4',t:'farm',x:1,y:16},
+ {id:'steel1',t:'steel',x:7,y:2},{id:'steel2',t:'steel',x:10,y:2},{id:'steel3',t:'steel',x:13,y:2},
+ {id:'fuel1',t:'fuel',x:1,y:3},{id:'fuel2',t:'fuel',x:4,y:2},
+ {id:'bank1',t:'bank',x:20,y:7},{id:'bank2',t:'bank',x:20,y:14},
+ {id:'airfield',t:'airfield',x:18,y:1,s:3},{id:'wall',t:'wall',x:12,y:18,nodraw:1}];
 PLOTS.forEach(p=>p.s=p.s||2);
 const PLOT={};PLOTS.forEach(p=>PLOT[p.id]=p);
 const U={inf:{n:'Infanterie',k:'I',col:'#8fb565',atk:10,def:12,hp:30,load:6,cost:{food:20,steel:8},t:1.2,un:1},
@@ -458,7 +459,7 @@ function tick(){const n=now();let dt=(n-S.last)/1000;S.last=n;dt=Math.min(Math.m
  PLOTS.forEach(p=>{if(!TYPES[p.t].prod||!S.lv[p.id])return;const r=rateP(p);S.stash[p.id]=Math.min(r*600*(1+.1*TL('automat')),(S.stash[p.id]||0)+r*dt)});
  let ch=false;
  S.bq=S.bq.filter(b=>{if(n>=b.end){S.lv[b.pid]=b.L;const p=PLOT[b.pid];toast(`${TYPES[p.t].n} – Stufe ${b.L} fertig`);ch=true;evPts(40*b.L);
-  const c=p.nodraw?P(9,14,40):P(p.x+1,p.y+1,40);fx.push({k:'burst',scene:'city',x:c.x,y:c.y,t0:n,dur:1100},{k:'text',scene:'city',x:c.x,y:c.y-20,t0:n,dur:1400,txt:'Stufe '+b.L+'!',col:'#ffd36a'});SFX.build();
+  const c=p.nodraw?P(12,18,40):P(p.x+1,p.y+1,40);fx.push({k:'burst',scene:'city',x:c.x,y:c.y,t0:n,dur:1100},{k:'text',scene:'city',x:c.x,y:c.y-20,t0:n,dur:1400,txt:'Stufe '+b.L+'!',col:'#ffd36a'});SFX.build();
   if(b.pid==='airfield'&&!S.air){S.air={lv:1,comp:{bay:0,hull:0,sys:0,eng:0},parts:20,busy:0};setTimeout(()=>showReward('Bomber freigeschaltet!',null,'Dein erster Bomber steht auf dem Flugplatz. Schicke ihn bei Angriffen mit: Er wirft vor dem Kampf Bomben und stärkt deine Truppen.'),600)}
   if(b.pid==='hq'){const g={gold:b.L*5};addGive(g);setTimeout(()=>showReward(`Hauptquartier Stufe ${b.L}`,g,'Neue Gebäudestufen sind freigeschaltet.'),500)}return false}return true});
  if(S.healq&&n>=S.healq.end){UK.forEach(u=>S.troops[u]+=S.healq.n[u]||0);toast('Verwundete sind geheilt');S.healq=null;ch=true}
@@ -562,7 +563,7 @@ const cv=$('#cv'),ctx=cv.getContext('2d');let VW=400,VH=800,DPR=1,mode='city';
 const cam={city:{x:0,y:0,z:1},world:{x:0,y:0,z:1}};
 const P=(gx,gy,z=0)=>({x:(gx-gy)*TW/2,y:(gx+gy)*TH/2-z});
 function resize(){const r=$('#app').getBoundingClientRect();VW=r.width;VH=r.height;DPR=devicePixelRatio||1;cv.width=VW*DPR;cv.height=VH*DPR;clampCam()}
-function initCams(){const c=P(9,9);cam.city={x:c.x,y:c.y-10,z:Math.min(1.6,VW/(7.2*TW))};const b=P(BX+.5,BY+.5);cam.world={x:b.x,y:b.y,z:.95}}
+function initCams(){const c=P(12,12);cam.city={x:c.x,y:c.y-10,z:Math.min(1.6,VW/(9.5*TW))};const b=P(BX+.5,BY+.5);cam.world={x:b.x,y:b.y,z:.8}}
 function clampCam(){const c=cam[mode],G=mode==='city'?CG:WG;c.z=Math.min(2.6,Math.max(mode==='city'?.45:.35,c.z));
  const half=G*TW/2;c.x=Math.max(-half,Math.min(half,c.x));c.y=Math.max(0,Math.min(G*TH,c.y))}
 const toWorld=(sx,sy)=>{const c=cam[mode];return{x:(sx-VW/2)/c.z+c.x,y:(sy-VH/2)/c.z+c.y}};
@@ -639,11 +640,12 @@ function drawQ(t,q,n){const w=48,f=Math.min(1,(n-q.start)/(q.end-q.start));ctx.f
 /* ---------- Gerenderte Gebäudegrafik (Meshy) ---------- */
 const SPR={};
 function sprStage(L){return L>=18?3:L>=9?2:1}
-function sprImg(t,L){const d=window.SPR_DATA;if(!d)return null;const k=t+'_'+sprStage(L);if(!d[k])return null;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
+function sprKey(t,L){return t==='hq'&&L>=22&&window.SPR_DATA&&window.SPR_DATA.hqbig?'hqbig':t+'_'+sprStage(L)}
+function sprImg(t,L){const d=window.SPR_DATA;if(!d)return null;const k=sprKey(t,L);if(!d[k])return null;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
 function drawSpr(p,L){const im=sprImg(p.t,L),s=p.s,c=P(p.x+s/2,p.y+s/2),bt=P(p.x+s,p.y+s),w=s*TW*.98,h=w*im.naturalHeight/im.naturalWidth;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,bt.y+3*s-h,w,h);ctx.restore()}
 function drawBuilding(p,n){const L=S.lv[p.id],q=S.bq.find(b=>b.pid===p.id),m=.22,x0=p.x+m,y0=p.y+m,x1=p.x+p.s-m,y1=p.y+p.s-m,xm=(x0+x1)/2,ym=(y0+y1)/2,k=bheight(L);
- if(p.nodraw){const b=P(9,14.35,0);badge(b.x,b.y+8,'Mauer '+L,p.id===sel.plot?'#ffd36a':'#e0a83e');if(q)drawQ(P(9,14,60),q,n);return}
+ if(p.nodraw){const b=P(12.6,18.6,0);badge(b.x,b.y+8,'Mauer '+L,p.id===sel.plot?'#ffd36a':'#e0a83e');if(q)drawQ(P(12,18,70),q,n);return}
  if(p.id===sel.plot){ctx.lineWidth=2.5;poly([P(x0-.08,y0-.08),P(x1+.08,y0-.08),P(x1+.08,y1+.08),P(x0-.08,y1+.08)],null,'#ffd36a')}
  if(!L&&!q){ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=1.4;poly([P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)],'rgba(255,255,255,.08)','rgba(255,255,255,.55)');ctx.restore();
   const c=P(xm,ym);gbox(xm-.03,ym-.03,xm+.03,ym+.03,0,16,'#7a5a34');gbox(xm-.25,ym-.02,xm+.25,ym+.02,10,9,'#c9a45a');
@@ -693,46 +695,53 @@ function drawBuilding(p,n){const L=S.lv[p.id],q=S.bq.find(b=>b.pid===p.id),m=.22
  if(L){const b=P(p.x+p.s-.25,p.y+p.s-.25,0);badge(b.x,b.y+4,String(L));if(cam.city.z>1.05){const l=P(xm,ym,0);label(l.x,l.y+18,TYPES[p.t].n)}}
  if(q)drawQ(P(xm,ym,p.t==='hq'?110:66),q,n);else if(L&&TYPES[p.t].prod)bubble(p,n)}
 
-/* ---------- City scene ---------- */
-const inWall=(x,y)=>x>=4&&x<=13&&y>=4&&y<=13;
-const isRoad=(x,y)=>(x>=8&&x<=9&&y>=10)||(y>=8&&y<=9&&x>=10)||(x>=8&&x<=9&&y>=4&&y<=7);
-const isRiver=(x,y)=>y>=16;
-const yard=(x,y)=>x>=10&&x<=13&&y>=10&&y<=13&&!(x<=11&&y<=11);
-function drawCity(n){const items=[],push=(z,f)=>items.push({z,f});
+/* ---------- City scene (GoG-Aufbau: HQ in der Mitte, Innenstadt hinter Mauern, Rohstoffe draußen) ---------- */
+const W0=6,W1=18,GX=12,GY=18;
+const inWall=(x,y)=>x>=W0&&x<W1&&y>=W0&&y<W1;
+const isRoad=(x,y)=>(x>=11&&x<=12&&y>=13&&y<22)||(y>=11&&y<=12&&x>=13&&x<CG)||(x>=11&&x<=12&&y>=W0&&y<10)||(y>=11&&y<=12&&x>=W0&&x<10);
+const isRiver=(x,y)=>y>=22;
+const yard=(x,y)=>x>=7&&x<=9&&y>=13&&y<=16&&!(x>=7&&y>=15);
+const plaza=(x,y)=>x>=9&&x<=14&&y>=9&&y<=14;
+const onPlot=(x,y)=>PLOTS.some(p=>!p.nodraw&&x>=p.x&&x<p.x+p.s&&y>=p.y&&y<p.y+p.s);
+function wallStage(){const L=S.lv.wall;return L>=18?3:L>=9?2:1}
+function sprDraw(k,gx,gy,wT,lift){const d=window.SPR_DATA;if(!d||!d[k])return false;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}if(!(im.complete&&im.naturalWidth))return false;
+ const c=P(gx,gy),w=wT*TW,h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,c.y+(lift||0)-h,w,h);ctx.restore();return true}
+function sprDrawFlip(k,gx,gy,wT,lift){const d=window.SPR_DATA;if(!d||!d[k])return false;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}if(!(im.complete&&im.naturalWidth))return false;
+ const c=P(gx,gy),w=wT*TW,h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.translate(c.x,0);ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,-w/2,c.y+(lift||0)-h,w,h);ctx.restore();return true}
+function drawCity(n){const items=[],push=(z,f)=>items.push({z,f}),ws=wallStage();
+ // Boden
  for(let y=0;y<CG;y++)for(let x=0;x<CG;x++){let c;const h=hash(x,y,3);
-  if(isRiver(x,y))c=y===16?'#3d6f86':'#2f5f78';else if(isRoad(x,y))c=(x+y)%2?'#8c8472':'#948b78';else if(yard(x,y))c=(x+y)%2?'#a99266':'#b09a6c';
+  if(isRiver(x,y))c=y===22?'#3d6f86':'#2f5f78';else if(isRoad(x,y))c=(x+y)%2?'#8c8472':'#948b78';else if(plaza(x,y))c=(x+y)%2?'#a39a86':'#aaa18c';
+  else if(yard(x,y))c=(x+y)%2?'#a99266':'#b09a6c';else if(onPlot(x,y))c=inWall(x,y)?((x+y)%2?'#8f8a7a':'#958f7e'):((x+y)%2?'#7d8a5a':'#83905f');
   else if(inWall(x,y))c=(x+y)%2?'#5f7d45':'#638249';else c=h<.5?'#4b6e3a':h<.8?'#4f733d':'#557a41';tile(x,y,c)}
- // river shimmer + bridge
- ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;for(let i=0;i<10;i++){const f=((n/3000)+i/10)%1,a=P(f*CG,16.4+(i%2)*.8),b=P(f*CG+.6,16.4+(i%2)*.8);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
- push(8+16+.5,()=>{gbox(8,15.9,10,18,0,5,'#7a5a34','#9a7448');for(let i=0;i<8;i++){const a=P(8,16+i*.26,5),b=P(10,16+i*.26,5);ctx.strokeStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}});
- // plaza + fountain
- push(8+6.5,()=>{poly([P(8.1,4.2),P(9.9,4.2),P(9.9,7.9),P(8.1,7.9)],'#a39a86');cyl(9,6,16,0,4,'#9a917c');const w=P(9,6,4);ctx.fillStyle='#5fa3c4';ctx.beginPath();ctx.ellipse(w.x,w.y,13,6.5,0,0,7);ctx.fill();cyl(9,6,3,4,14,'#c9c0aa');
-  for(let i=0;i<5;i++){const f=((n/700)+i/5)%1,p=P(9,6,18+Math.sin(f*Math.PI)*8);ctx.fillStyle=`rgba(200,235,255,${.8-f*.6})`;ctx.beginPath();ctx.arc(p.x+(f-.5)*16,p.y+f*6,1.6,0,7);ctx.fill()}
-  gbox(8.6,4.6,9.4,5.2,0,6,'#8f8573');const st=P(9,4.9,6);ctx.fillStyle='#6f7f6a';ctx.fillRect(st.x-3,st.y-16,6,16);ctx.beginPath();ctx.arc(st.x,st.y-19,3.2,0,7);ctx.fill()});
- // walls
- const wc=wallCol(),wh=14+Math.min(S.lv.wall,26)*1.1;
- const seg=(x0,y0,x1,y1)=>push((x0+x1+y0+y1)/2,()=>{gbox(x0,y0,x1,y1,0,wh,wc);const L=Math.max(x1-x0,y1-y0),hz=x1-x0>y1-y0;for(let i=0;i<3;i++){const a=i/3+.05,b=a+.18;hz?gbox(x0+L*a,y0,x0+L*b,y1,wh,5,wc):gbox(x0,y0+L*a,x1,y0+L*b,wh,5,wc)}});
- for(let i=4;i<14;i++){seg(3.85,i,4.15,i+1);seg(i,3.85,i+1,4.15);if(i<8||i>9){seg(13.85,i,14.15,i+1);seg(i,13.85,i+1,14.15)}}
- const tc=S.lv.wall>=18?'#6f7b82':S.lv.wall>=8?'#7e8990':S.lv.wall>=4?'#a2a49c':'#9a8f7a',tower=(cx,cy,h=34+S.lv.wall*1.6)=>push(cx+cy+.3,()=>{gbox(cx-.32,cy-.32,cx+.32,cy+.32,0,h,tc);for(let i=0;i<2;i++)for(let j=0;j<2;j++)gbox(cx-.32+i*.4,cy-.32+j*.4,cx-.32+i*.4+.24,cy-.32+j*.4+.24,h,6,tc);flag(cx,cy,h+6,16,'#e0a83e',n)});
- [[4,4],[14,4],[4,14],[14,14],[8,14],[10,14],[14,8],[14,10]].forEach(([a,b])=>tower(a,b));
- push(9+14+.4,()=>{gbox(8,13.8,10,14.2,wh+10,8,tc)});push(14+9+.4,()=>{gbox(13.8,8,14.2,10,wh+10,8,tc)});
- // trees and rocks outside
- for(let y=0;y<16;y++)for(let x=0;x<CG;x++){if(inWall(x,y)||isRoad(x,y)||(x>=3&&x<=14&&y>=3&&y<=14)||(x>=14&&x<=18&&y>=3&&y<=7))continue;const h=hash(x,y,9);if(h<.55){const ox=hash(x,y,1)*.6+.2,oy=hash(x,y,2)*.6+.2;push(x+y+ox+oy,()=>tree(x+ox,y+oy,.8+h*.6))}
-  else if(h>.93){push(x+y+1,()=>{const p=P(x+.5,y+.5);ctx.fillStyle='#7d7f78';ctx.beginPath();ctx.moveTo(p.x-10,p.y+2);ctx.lineTo(p.x-3,p.y-10);ctx.lineTo(p.x+8,p.y-4);ctx.lineTo(p.x+11,p.y+3);ctx.fill();ctx.fillStyle='#9a9c94';ctx.beginPath();ctx.moveTo(p.x-3,p.y-10);ctx.lineTo(p.x+8,p.y-4);ctx.lineTo(p.x+1,p.y+1);ctx.fill()})}}
- // buildings
- bubbles=[];PLOTS.forEach(p=>push(p.nodraw?24.5:p.x+p.y+p.s,()=>drawBuilding(p,n)));
- // drill yard soldiers
+ // Fluss + Brücke
+ ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;for(let i=0;i<12;i++){const f=((n/3000)+i/12)%1,a=P(f*CG,22.4+(i%2)*.8),b=P(f*CG+.6,22.4+(i%2)*.8);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ push(11+22+.5,()=>{gbox(11,21.9,13,24,0,5,'#7a5a34','#9a7448');for(let i=0;i<8;i++){const a=P(11,22+i*.26,5),b=P(13,22+i*.26,5);ctx.strokeStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}});
+ // Mauern (Segmente gezeichnet, Türme und Tore als Grafik)
+ const wc=['#8a5a40','#8f918a','#55606a'][ws-1],wtop=['#a06a4c','#a9aaa2','#6b7782'][ws-1],wh=16+Math.min(S.lv.wall,26)*.9;
+ const seg=(x0,y0,x1,y1)=>push((x0+x1+y0+y1)/2,()=>{gbox(x0,y0,x1,y1,0,wh,wc,wtop);const L=Math.max(x1-x0,y1-y0),hz=x1-x0>y1-y0;for(let i=0;i<3;i++){const a=i/3+.05,b=a+.18;hz?gbox(x0+L*a,y0,x0+L*b,y1,wh,5,wc,wtop):gbox(x0,y0+L*a,x1,y0+L*b,wh,5,wc,wtop)}});
+ for(let i=W0;i<W1;i++){seg(W0-.15,i,W0+.15,i+1);seg(i,W0-.15,i+1,W0+.15);if(i<11||i>12){seg(W1-.15,i,W1+.15,i+1);seg(i,W1-.15,i+1,W1+.15)}}
+ const tw=(cx,cy)=>push(cx+cy+.35,()=>{if(!sprDraw('tower_'+ws,cx,cy,1.05,10)){gbox(cx-.32,cy-.32,cx+.32,cy+.32,0,wh+20,wc,wtop)}});
+ [[W0,W0],[W1,W0],[W0,W1],[W1,W1],[W0,10],[10,W0],[W0,14],[14,W0],[W1,8],[8,W1],[W1,15.5],[15.5,W1]].forEach(([a,b])=>tw(a,b));
+ push(GX+GY+.4,()=>{if(!sprDrawFlip('gate_'+ws,GX,GY,2.5,22))gbox(11,17.8,13,18.2,wh,10,wc,wtop)});
+ push(W1+12+.4,()=>{if(!sprDraw('gate_'+ws,W1,12,2.5,22))gbox(17.8,11,18.2,13,wh,10,wc,wtop)});
+ // Bäume und Felsen draußen
+ for(let y=0;y<22;y++)for(let x=0;x<CG;x++){if(inWall(x,y)||isRoad(x,y)||onPlot(x,y)||(x>=W0-1&&x<=W1&&y>=W0-1&&y<=W1)||(x>=10&&x<=14&&y>=18))continue;const h=hash(x,y,9);if(h<.5){const ox=hash(x,y,1)*.6+.2,oy=hash(x,y,2)*.6+.2;push(x+y+ox+oy,()=>tree(x+ox,y+oy,.8+h*.6))}
+  else if(h>.94){push(x+y+1,()=>{const p=P(x+.5,y+.5);ctx.fillStyle='#7d7f78';ctx.beginPath();ctx.moveTo(p.x-10,p.y+2);ctx.lineTo(p.x-3,p.y-10);ctx.lineTo(p.x+8,p.y-4);ctx.lineTo(p.x+11,p.y+3);ctx.fill();ctx.fillStyle='#9a9c94';ctx.beginPath();ctx.moveTo(p.x-3,p.y-10);ctx.lineTo(p.x+8,p.y-4);ctx.lineTo(p.x+1,p.y+1);ctx.fill()})}}
+ // Gebäude
+ bubbles=[];PLOTS.forEach(p=>push(p.nodraw?GX+GY+.6:p.x+p.y+p.s,()=>drawBuilding(p,n)));
+ // Exerzierplatz neben der Kaserne
  const cnt=Math.min(16,Math.max(4,Math.round(S.troops.inf/6)));
- for(let i=0;i<cnt;i++){const r=Math.floor(i/4),c=i%4,u=((n/9000)+r*.04)%1,per=u*4,side=Math.floor(per),f=per-side,a=12.3,b=13.5,ya=10.5;
-  let x,y;[x,y]=side===0?[a+(b-a)*f,ya]:side===1?[b,ya+(b-ya)*f]:side===2?[b-(b-a)*f,b]:[a,b-(b-ya)*f];
-  const ox=(c-1.5)*.16,oy=(r)*.0;push(x+y+ox,()=>soldier(x+(side%2?ox:0),y+(side%2?0:ox)+oy,n,'#56653a',i))}
- if(allTroops().tank>0)push(11.5+12.5,()=>{gbox(11.1,12.2,11.9,12.8,0,6,'#6b6f45');gbox(11.3,12.3,11.7,12.7,6,5,'#5c603b');const g1=P(11.5,12.5,9),g2=P(12.3,12.5,9);ctx.strokeStyle='#3c3f28';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g1.x,g1.y);ctx.lineTo(g2.x,g2.y);ctx.stroke()});
- // trucks
- for(let i=0;i<2;i++){const f=((n/7000)+i*.5)%1,dir=i?1:-1,x=dir>0?10+f*8:18-f*8,y=dir>0?8.55:9.45;push(x+y,()=>truck(x,y,dir))}
- if(allTroops().fj>0){const f=((n/5000))%1,y=13.5-f*3.5;push(8.45+y,()=>truck(8.45,y,-1,'#6b7a4a'))}
- {const f=((n/8000))%1,y=10+f*8;push(9.4+y,()=>{const p=P(9.35,y);soldier(9.35,y,n);soldier(9.55,y-.2,n,'#56653a',1)})}
+ for(let i=0;i<cnt;i++){const r=Math.floor(i/4),c=i%4,u=((n/9000)+r*.04)%1,per=u*4,side=Math.floor(per),f=per-side,a=7.3,b=9.6,ya=13.3,yb=14.8;
+  let x,y;[x,y]=side===0?[a+(b-a)*f,ya]:side===1?[b,ya+(yb-ya)*f]:side===2?[b-(b-a)*f,yb]:[a,yb-(yb-ya)*f];
+  const ox=(c-1.5)*.14;push(x+y+ox,()=>soldier(x+(side%2?ox:0),y+(side%2?0:ox),n,'#56653a',i))}
+ if(allTroops().tank>0)push(9.5+16.5,()=>{gbox(9.1,16.2,9.9,16.8,0,6,'#6b6f45');gbox(9.3,16.3,9.7,16.7,6,5,'#5c603b');const g1=P(9.5,16.5,9),g2=P(10.3,16.5,9);ctx.strokeStyle='#3c3f28';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g1.x,g1.y);ctx.lineTo(g2.x,g2.y);ctx.stroke()});
+ // Verkehr
+ for(let i=0;i<2;i++){const f=((n/7000)+i*.5)%1,dir=i?1:-1,x=dir>0?13+f*11:24-f*11,y=dir>0?11.55:12.45;push(x+y,()=>truck(x,y,dir))}
+ {const f=((n/6000))%1,y=13.5+f*8;push(11.45+y,()=>truck(11.45,y,1,'#6b7a4a'))}
+ {const f=((n/8000))%1,y=21-f*7;push(12.4+y,()=>{soldier(12.35,y,n);soldier(12.55,y+.2,n,'#56653a',1)})}
  items.sort((a,b)=>a.z-b.z).forEach(i=>i.f());
- if(S.air&&S.air.busy){const f=(n/9000)%1,a=f*Math.PI*2,c=P(9+Math.cos(a)*7,9+Math.sin(a)*7,140);bomber(c.x,c.y,.9,a+Math.PI)}}
+ if(S.air&&S.air.busy){const f=(n/9000)%1,a=f*Math.PI*2,c=P(12+Math.cos(a)*9,12+Math.sin(a)*9,140);bomber(c.x,c.y,.9,a+Math.PI)}}
 
 /* ---------- World scene ---------- */
 function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=[],push=(z,f)=>items.push({z,f});
@@ -745,12 +754,19 @@ function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=
    if(t==='m')push(x+y+1,()=>{const b=P(x+.5,y+.5),hh=26+h*14;ctx.fillStyle='#6d6e68';ctx.beginPath();ctx.moveTo(b.x-30,b.y+8);ctx.lineTo(b.x,b.y-hh);ctx.lineTo(b.x+30,b.y+8);ctx.fill();ctx.fillStyle='#8c8d86';ctx.beginPath();ctx.moveTo(b.x,b.y-hh);ctx.lineTo(b.x+30,b.y+8);ctx.lineTo(b.x+4,b.y+12);ctx.fill();
     ctx.fillStyle='#eef';ctx.beginPath();ctx.moveTo(b.x,b.y-hh);ctx.lineTo(b.x+8,b.y-hh+10);ctx.lineTo(b.x-7,b.y-hh+10);ctx.fill()})}}
  // own base
- push(BX+BY+1.2,()=>{const x=BX,y=BY;poly([P(x-.4,y-.4),P(x+1.4,y-.4),P(x+1.4,y+1.4),P(x-.4,y+1.4)],'#6f8a52');
+ push(BX+BY+1.2,()=>{const x=BX,y=BY;const hl=S.lv.hq;if(sprDraw(hl>=14?'wcity_3':hl>=6?'wcity_2':'wcity_1',x+.5,y+.5,1.9,12)){const l=P(x+.5,y+.5,-24);label(l.x,l.y+4,'Deine Stadt',`Stufe ${hl}`);return}poly([P(x-.4,y-.4),P(x+1.4,y-.4),P(x+1.4,y+1.4),P(x-.4,y+1.4)],'#6f8a52');
   [[x-.4,y-.4,x+1.4,y-.25],[x-.4,y-.4,x-.25,y+1.4]].forEach(a=>gbox(...a,0,9,'#9a8f7a'));gbox(x+.1,x===x?y+.1:0,x+.9,y+.9,0,16,'#b9ab8c');roofX(x+.05,y+.05,x+.95,y+.95,16,10,'#4c5a66','#b9ab8c');
   gbox(x-.4,y+1.25,x+1.4,y+1.4,0,9,'#9a8f7a');gbox(x+1.25,y-.4,x+1.4,y+1.4,0,9,'#9a8f7a');flag(x+.5,y+.5,26,22,'#e0a83e',n);const l=P(x+.5,y+.5,-24);label(l.x,l.y+4,'Deine Stadt',`Stufe ${S.lv.hq}`)});
  S.ents.forEach(e=>{const x=e.x,y=e.y,p=P(x+.5,y+.5);if(p.x<tl.x-TW*2||p.x>br.x+TW*2||p.y<tl.y-TH*4||p.y>br.y+TH*3)return;
   push(x+y+1,()=>{
    if(e.id===sel.ent){ctx.lineWidth=2.5;poly([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],null,'#ffd36a')}
+   {const sk=e.k==='rebel'?(e.L>=5?'rebel_3':e.L>=3?'rebel_2':'rebel_1'):e.k==='field'?'field_'+e.r:e.k==='city'?(e.L>=14?'wcity_3':e.L>=6?'wcity_2':'wcity_1'):null;
+    if(sk&&sprDraw(sk,x+.5,y+.5,e.k==='city'?1.55:1.1,e.k==='city'?10:8)){
+     if(e.k==='rebel'){flag(x+.2,y+.6,0,26,'#b02a2a',n);const b=P(x+.5,y+.5,36);badge(b.x,b.y,'Lv '+e.L,'#e5735f')}
+     else if(e.k==='field'){const b=P(x+.5,y+.5,36);badge(b.x,b.y,'Lv '+e.L,'#8bc873')}
+     else{if(e.burn>n){for(let i=0;i<3;i++){const fp=P(x+.3+i*.2,y+.5+(i%2)*.2,24);ctx.fillStyle=`rgba(255,${120+Math.sin(n/80+i)*50},30,.9)`;ctx.beginPath();ctx.arc(fp.x,fp.y,5+Math.sin(n/90+i*2)*1.5,0,7);ctx.fill()}smoke(x+.5,y+.5,30,n)}
+      const l=P(x+.5,y+.5,-20);label(l.x,l.y+4,e.real?(e.badge?e.name+' ['+e.badge+']':e.name)+' ★':e.name,e.burn>n?'Geplündert':`Lv ${e.L}${e.power?' · '+fmtN(e.power):''}`)}
+     return}}
    if(e.k==='rebel'){poly([P(x+.1,y+.1),P(x+.9,y+.1),P(x+.9,y+.9),P(x+.1,y+.9)],'#7c6a45');
     [[.3,.35],[.7,.4],[.45,.72]].forEach(([a,b],i)=>{const t=P(x+a,y+b);ctx.fillStyle=i===1?'#8f3f30':'#a5533e';ctx.beginPath();ctx.moveTo(t.x-10,t.y+2);ctx.lineTo(t.x,t.y-15);ctx.lineTo(t.x+10,t.y+2);ctx.fill();ctx.fillStyle='#3a1f18';ctx.beginPath();ctx.moveTo(t.x-3,t.y+2);ctx.lineTo(t.x,t.y-8);ctx.lineTo(t.x+3,t.y+2);ctx.fill()});
     const f=P(x+.68,y+.75);ctx.fillStyle=`rgba(255,${140+Math.sin(n/90+e.id)*40},40,.9)`;ctx.beginPath();ctx.arc(f.x,f.y-2,2.6+Math.sin(n/70+e.id),0,7);ctx.fill();
