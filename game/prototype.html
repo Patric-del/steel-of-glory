@@ -1057,7 +1057,7 @@ function drawCityGrid(n){const items=[],push=(z,f)=>items.push({z,f}),ws=wallSta
 /* ---------- World scene ---------- */
 /* ---------- Gemalte Stadtkarte (wie GoG): Hintergrundbild + Bauplätze ---------- */
 const IMW=1536,IMH=857,IMX=-768,IMY=-48;
-const LOT={hq:[832,454,335],barracks:[382,460,195],lab:[731,255,195],hosp:[1153,488,195],depot:[795,696,195],steel1:[874,85,140],steel2:[958,133,140],steel3:[1041,180,140],bank1:[1129,227,140],bank2:[441,197,140],fuel1:[1364,553,134],fuel2:[1277,606,134],farm1:[357,145,134],farm2:[251,207,134],farm3:[332,253,134],farm4:[225,315,134],airfield:[1352,352,257],wall:[1067,584,0]};
+const LOT={hq:[865,516,469],barracks:[382,460,195],lab:[731,255,195],hosp:[1153,488,195],depot:[795,696,195],steel1:[874,85,140],steel2:[958,133,140],steel3:[1041,180,140],bank1:[1129,227,140],bank2:[441,197,140],fuel1:[1364,553,134],fuel2:[1277,606,134],farm1:[357,145,134],farm2:[251,207,134],farm3:[332,253,134],farm4:[225,315,134],airfield:[1352,352,257],wall:[1067,584,0]};
 const pix2g=(ix,iy)=>{const wx=ix+IMX,wy=iy+IMY;return{gx:(wx/32+wy/16)/2,gy:(wy/16-wx/32)/2}};
 PLOTS.forEach(p=>{const l=LOT[p.id];if(!l)return;const g=pix2g(l[0],l[1]-l[2]/4);if(l[2])p.s=l[2]/TW*.92;p.x=g.gx-p.s/2;p.y=g.gy-p.s/2});
 function cityImg(){return sprImgK('citymap')}
