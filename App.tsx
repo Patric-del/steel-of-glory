@@ -14,7 +14,7 @@ import { supabase } from './lib/supabase';
 export default function App() {
   const [mode, setMode] = useState<'game' | 'online'>('game');
   const [session, setSession] = useState<Session | null>(null);
-  const web = useRef<WebView>(null);
+  const web = useRef<any>(null);
   const ready = useRef(false);
   const lastSave = useRef(0);
 
