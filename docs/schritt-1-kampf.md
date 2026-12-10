@@ -244,3 +244,41 @@ XP für Kommandant und jeden Marsch-Offizier: 8351
 - `battle()`, `cityBattle()` und `defend()` auf `simBattle()` umstellen.
 - Die Marschgröße beim Losschicken begrenzen.
 - Den Kampfbericht-Bildschirm mit der Runden-Tabelle bauen.
+
+---
+## 7. Schritt 1b – Im Spiel verdrahtet (Stand 10.12.2026)
+Abgenommen und unverändert übernommen: Artillerie 40 / 8 / 30, Konter-Faktor 1,6, dmgScale 0,4, höchstens 10 Runden, Aufgabe bei 60 %, Verwundete 50 / 90 / 0 %, Marschgröße 150 + 100 pro HQ-Stufe, Rebellenlager-Vorschlag.
+
+**Kämpfe**
+- `battle()` (Rebellenlager), `cityBattle()` (Stadt plündern) und `defend()` (Stadtverteidigung) rechnen jetzt mit `simBattle()`.
+- Die Spieler-Seite setzt sich so zusammen:
+  - Forschung pro Gattung: wie bisher `atkBonus`/`defBonus`/`hpBonus` + 4 % je Stufe der Gattungs-Forschung
+  - Marsch-Offiziere inklusive Paar-Bonus, Eiserner Himmel und Unzertrennlich
+  - Bomber, falls er mitfliegt. Sein Bombenabwurf passiert weiter vor dem Kampf.
+  - Truppen-Tier pro Gattung
+- **Rebellenlager:** NPC, keine Verwundeten. Bei einem Sieg gilt das ganze Lager als besiegt.
+- **Städte:** Mauer = Mauerstufe · 5 % · Mauerfaktor (Mörser-Abzug). Die Verteidiger sind zu 90 % verwundet.
+- **Eigene Stadtverteidigung:** Mauer = Mauerstufe · 10 % · Mauerfaktor + Kranz-Bonus. Verwundete gehen ins Lazarett, bis es voll ist.
+- **Lazarett:** Freie Plätze = Lazarett-Kapazität − vorhandene Verwundete. Was nicht mehr hineinpasst, fällt, und der Bericht zeigt das an.
+- **XP:** nach der Formel aus dem Modell, jetzt auch bei einer Niederlage (30 %). Der Kommandant und jeder Marsch-Offizier bekommen denselben Wert, dazu kommt die XP für den Bombenabwurf.
+- Die Rebellen auf der Weltkarte haben noch die bisherigen Größen. Das Rebellenlager-Modell (110 · Stufe) kommt mit Modul 8.
+- Die Vorschau für Rebellen-Überfälle auf die eigene Stadt nutzt noch die alte Formel. Die Überfälle selbst sind im Spiel zurzeit abgeschaltet.
+
+**Marschgröße**
+- Die Truppen-Regler werden auf die Marschgröße begrenzt: HQ-Grundgröße · (1 + Marschgröße-% der gewählten Offiziere).
+- „Auffüllen“ verteilt die Truppen anteilig bis zur Grenze.
+- Wählst du Offiziere ab, wird neu begrenzt. Beim Losschicken wird noch einmal geprüft.
+- Die Grenze gilt auch für Sammel-Märsche.
+- Im Marsch-Fenster stehen die Anzeige „Marschgröße x / y“ mit Balken und die Aufschlüsselung (Grundgröße, Offiziere).
+
+**Vorhersage im Marsch-Fenster**
+- Für Rebellen und für ausgespähte Städte läuft vorab dieselbe Simulation.
+- Angezeigt werden: Sieg oder Niederlage, Anzahl der Runden, eigene Verluste (verwundet / gefallen), XP und der Duo-Status.
+
+**Kampfbericht** (neue Abschnitte nach dem Kopf):
+- **Kampfverlauf:** Wie die Schlacht endete, dann pro Runde dein Schaden mit den ausgeschalteten Gegnern pro Gattung, der Gegner-Schaden mit deinen Verlusten und die Stärke beider Seiten als Balken. Runde 0 (Salve) ist golden hervorgehoben.
+- **Verluste & Lazarett:** ausgeschaltet / verwundet → Lazarett / gefallen, die Lazarett-Belegung, eine Warnung, wenn es voll ist, und der Knopf „Zum Lazarett“.
+- **Erfahrung:** XP für den Kommandanten und die Marsch-Offiziere, mit Porträt.
+- **Aktive Boni:** alle Bonus-Quellen pro Seite, die Duo-Fähigkeiten mit ⚡ (aktiv) bzw. ✕ (inaktiv, mit Grund).
+- Die bisherigen Abschnitte (Truppenübersicht, Boni, Truppen-Info, Bonus-Details) bleiben.
+- Alte Berichte ohne Kampfverlauf werden wie bisher angezeigt.

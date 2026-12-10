@@ -744,6 +744,18 @@ input[type=range]{accent-color:#e8b84f}
 .oc-pairrule{display:block;color:#ffd970!important;margin-top:2px}
 .oc-upbtn{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:linear-gradient(135deg,rgba(90,60,16,.5),rgba(14,11,6,.85));border:1px solid #c9a24a;color:inherit;text-align:left}
 .oc-upbtn .of-pic{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:2px solid #e8b84f;flex:none}.oc-upbtn div{flex:1}.oc-upbtn b{display:block;font:400 14px 'Russo One';color:#fff3dc}.oc-upbtn span{font:500 12px Oswald;color:#e8dfc0}.oc-upbtn em{font-style:normal;font-size:26px;color:#ffd970}
+.mcap{margin-bottom:8px}.mcapb{height:8px;border-radius:4px;background:rgba(0,0,0,.5);overflow:hidden;margin:3px 0}.mcapb i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#ffd970)}
+.cbend{padding:6px 12px;font:500 13px Oswald;color:#e8c36a;letter-spacing:.04em}
+.cbt{width:100%;border-collapse:collapse;font-size:12px}.cbt th{font:500 11px Oswald;letter-spacing:.06em;text-transform:uppercase;color:#a9a38a;text-align:left;padding:4px 6px;border-bottom:1px solid rgba(201,162,74,.3)}.cbt th small{display:block;text-transform:none;letter-spacing:0;color:#7d7866}
+.cbt td{padding:6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}.cbt td.rn{font:600 20px Teko;color:#e8dfc0;text-align:center;width:44px}.cbt td.rn small{display:block;font:500 10px Oswald;color:#ffd970}
+.cbt tr.salvo td{background:rgba(232,184,79,.12)}.cbdmg{font:600 16px Teko}.cbk{display:flex;flex-wrap:wrap;gap:4px}.cbu{display:inline-flex;align-items:center;gap:2px;font:500 12px Oswald}.cbu svg,.cbu img{width:16px;height:16px}
+.cbstr{width:28%}.cbbar{height:6px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden;margin:2px 0}.cbbar i{display:block;height:100%}.cbbar.me i{background:#8fc46a}.cbbar.en i{background:#e5735f}.cbstr small{font:500 11px Oswald;color:#a9a38a}
+.cbloss{display:flex;gap:8px;padding:10px 12px}.cbl{flex:1;text-align:center;padding:8px;border-radius:8px;background:rgba(0,0,0,.35)}.cbl b{display:block;font:600 26px Teko;line-height:1}.cbl span{font:500 11px Oswald;color:#a9a38a;text-transform:uppercase;letter-spacing:.06em}.cbl.ok b{color:#8fc46a}.cbl.warn b{color:#e5735f}
+.cbhosp{padding:0 12px 10px}.cbhosp .btn{margin-top:6px}
+.cbxp{display:flex;gap:10px;flex-wrap:wrap;padding:10px 12px}.cbxi{display:flex;flex-direction:column;align-items:center;width:84px;text-align:center}.cbxi .of-pic,.cbxc{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:2px solid #c9a24a;overflow:hidden;display:grid;place-items:center;background:#1b2022}.cbxc svg{width:34px;height:34px}
+.cbxi b{font:600 18px Teko;color:#9fe07a;margin-top:2px}.cbxi span{font:500 10px Oswald;color:#c9c2a6;line-height:1.1}
+.cbbon{padding:8px 12px 12px}.cbp{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cbpn{font:500 12px Oswald;color:#e8dfc0}.cbpv{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#a9a38a}.cbpv b{color:#9fe07a;font-weight:600}
+.cbflag{font:500 12px Oswald;color:#ffd970;padding:4px 0}.cbflag.off{color:#8a8574}
 #vign{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.42) 100%)}
 
 </style>
@@ -1216,7 +1228,7 @@ function marchCap(hq,offList,flat){const M=CB.march,f=flat||{},base=M.base+M.per
 function npcRebel(L){const R=CB.npcRebel,tot=Math.round(R.perL*L),tr={};UK.forEach(u=>tr[u]=Math.round(tot*R.mix[u]));return{troops:tr,tier:Math.min(TMAXT,Math.ceil(L/3))}}
 /* Seite für einen Spieler-Marsch bauen: Forschung + Offiziere + Duo (Paar-Bonus, Unzertrennlich, Eiserner Himmel) + Mauer */
 function cSide(o){const parts=[],flags=[],off=normOff(o.off||[]).slice(0,OFF.marchSlots);
- if(o.research)parts.push({n:'Forschung',v:o.research});
+ if(o.research)parts.push({n:'Forschung',v:o.research});(o.extra||[]).forEach(p=>parts.push(p));
  if(off.length){const ob=marchOffBonus(off);parts.push({n:'Offiziere: '+off.map(id=>OFF.list[id].n).join(', ')+(duoTogether(off)?' (inkl. Paar-Bonus)':''),v:ob})}
  let salvo=0,zep=0;const tr={};UK.forEach(u=>tr[u]=Math.max(0,(o.troops&&o.troops[u])||0));
  if(duoTogether(off)){const pl=pairLv(),D=OFF.duo;
@@ -1331,26 +1343,43 @@ function fight(A,D,ab,db,atm,dtm){const sa=usum(A)?score(A,D,ab.atk,ab.hp,atm,ab
 function resolveAtt(m,A,f){const wd=wound(f.aLost)||{},dead={};UK.forEach(u=>{dead[u]=(f.aLost[u]||0)-(wd[u]||0);m.troops[u]=(A[u]||0)-(f.aLost[u]||0)});stInit();S.st.lost+=usum(dead);S.st.wounded+=usum(wd);return{dead,wd}}
 function battleFx(x,y,win){const bp=P(x+.5,y+.5,10),n=now();for(let i=0;i<4;i++)fx.push({k:'boom',scene:'world',x:bp.x+(i-1.5)*8,y:bp.y,t0:n+i*200,dur:1300});
  fx.push({k:'text',scene:'world',x:bp.x,y:bp.y-30,t0:n+700,dur:1600,txt:win?'SIEG!':'NIEDERLAGE',col:win?'#8bc873':'#e5735f'});SFX.boom();setTimeout(()=>win?SFX.win():SFX.lose(),700)}
-function battle(m,t){const L=t.L,A={...m.troops},D0={...t.army};stInit();const D={...D0},bk=bombRun(m,D);
- const f=fight(A,D,addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),{atk:0,hp:0},true,null);if(f.win)UK.forEach(u=>f.dLost[u]=D[u]||0);if(bk)UK.forEach(u=>f.dLost[u]+=bk[u]);
- const{dead,wd}=resolveAtt(m,A,f);UK.forEach(u=>t.army[u]=Math.max(0,(t.army[u]||0)-f.dLost[u]));const kills=usum(f.dLost);S.st.kills+=kills;if(f.win&&S.air)S.air.parts+=L*2;
- let loot=null,xp=0;if(f.win){loot={};RES.forEach(r=>loot[r]=Math.round(L*L*60*(.6+Math.random()*.8)));loot.gold=L*3;m.loot=loot;S.stat.wins++;S.st.rebels++;S.st.atkWin++;
-  S.ents=S.ents.filter(e=>e!==t);spawn('rebel',25);xp=L*45;cmdXP(xp);(m.off||[]).forEach(id=>offAddXp(id,xp));evPts(L*150)}else S.st.atkLoss++;
- addReport({kind:'atk',win:f.win,title:f.win?`Sieg gegen Rebellenlager Stufe ${L}`:`Niederlage gegen Rebellenlager Stufe ${L}`,where:`X ${t.x} · Y ${t.y}`,
-  heroes:heroList(),ub:myUB(),ecmd:[{n:'Rebellenführer',lv:L,hue:20}],att:{name:MYN(),troops:A,dead,wounded:wd,tier:{...S.tier}},def:{name:`Rebellenlager Stufe ${L}`,troops:D0,dead:f.dLost,wounded:{},tier:null},air:m.air?airRep(bk):null,sa:f.sa,sd:f.sd,bon:addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),dbon:{atk:0,hp:0},loot,xp});
- battleFx(t.x,t.y,f.win);
- if(f.win)setTimeout(()=>showReward('Sieg!',loot,`Rebellenlager Stufe ${L} besiegt · ${kills} Gegner getötet · +${xp} Kommandanten-Erfahrung.`,false,true),900);
+/* ---------- Kampf im Spiel: alle Gefechte laufen über simBattle() (Schritt 1b) ---------- */
+const hospFree=()=>Math.max(0,hospCap()-UK.reduce((s,u)=>s+S.wounded[u],0));
+function myResearch(){const v={};UK.forEach(u=>{v[u+'_atk']=atkBonus()+.04*TL(u+'A');v[u+'_def']=defBonus()+.04*TL(u+'D');v[u+'_hp']=hpBonus()+.04*TL(u+'H')});return v}
+function playerAtkSide(off,troops,air){const ab=air&&S.air?airBon():null;
+ return cSide({name:MYN(),troops,tier:{...S.tier},off:off||[],research:myResearch(),extra:ab?[{n:`Bomber Stufe ${S.air.lv}`,v:{all_atk:ab.atk,all_def:ab.def,all_hp:ab.hp}}]:[],hospFree:hospFree(),ctx:'attack'})}
+function repPack(res){const R=o=>{const x={};UK.forEach(u=>{const v=Math.round(o[u]||0);if(v)x[u]=v});return x};
+ return{rounds:res.rounds.map(r=>({r:r.r,ad:Math.round(r.aDmg),dd:Math.round(r.dDmg),ak:R(r.aKill),dk:R(r.dKill),la:R(r.left[0]),ld:R(r.left[1])})),end:res.end,
+  parts:res.aParts.map(p=>({n:p.n,v:p.v})),dparts:res.dParts.map(p=>({n:p.n,v:p.v})),flags:res.flags,pow:[res.A.pow0,res.A.powLeft,res.D.pow0,res.D.powLeft]}}
+function hospInfo(side,ctx,free){const sh=CB.wounded[ctx]||0,want=UK.reduce((s,u)=>s+Math.floor((side.lost[u]||0)*sh),0),got=usum(side.wounded);return{free,cap:hospCap(),got,over:Math.max(0,want-got)}}
+function applyAttLoss(m,res){UK.forEach(u=>{S.wounded[u]+=res.A.wounded[u]||0;m.troops[u]=res.A.left[u]||0});stInit();S.st.lost+=usum(res.A.dead);S.st.wounded+=usum(res.A.wounded)}
+function giveXP(xp,off){if(!xp)return{};cmdXP(xp);const o={};normOff(off).forEach(id=>{if(S.off.owned[id]){offAddXp(id,xp);o[id]=xp}});return o}
+function battle(m,t){const L=t.L,A={...m.troops},D0={...t.army};stInit();const D={...D0},bk=bombRun(m,D),free=hospFree();
+ const res=simBattle(playerAtkSide(m.off,A,m.air),cSide({name:`Rebellenlager Stufe ${L}`,troops:D,tier:t.tier||1,ctx:'npc'})),win=res.win==='A';
+ const dLost={};UK.forEach(u=>dLost[u]=win?(D0[u]||0):(res.D.lost[u]||0)+(bk?bk[u]:0));
+ applyAttLoss(m,res);UK.forEach(u=>t.army[u]=Math.max(0,(t.army[u]||0)-dLost[u]));const kills=usum(dLost);S.st.kills+=kills;if(win&&S.air)S.air.parts+=L*2;
+ const xp=res.xp+(bk?Math.round(armyPow(bk)*CB.xp.perPow):0),oxp=giveXP(xp,m.off);let loot=null;
+ if(win){loot={};RES.forEach(r=>loot[r]=Math.round(L*L*60*(.6+Math.random()*.8)));loot.gold=L*3;m.loot=loot;S.stat.wins++;S.st.rebels++;S.st.atkWin++;
+  S.ents=S.ents.filter(e=>e!==t);spawn('rebel',25);evPts(L*150)}else S.st.atkLoss++;
+ const ab=addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air);
+ addReport({kind:'atk',win,title:win?`Sieg gegen Rebellenlager Stufe ${L}`:`Niederlage gegen Rebellenlager Stufe ${L}`,where:`X ${t.x} · Y ${t.y}`,
+  heroes:heroList(),ub:myUB(),ecmd:[{n:'Rebellenführer',lv:L,hue:20}],att:{name:MYN(),troops:A,dead:res.A.dead,wounded:res.A.wounded,tier:{...S.tier}},def:{name:`Rebellenlager Stufe ${L}`,troops:D0,dead:dLost,wounded:{},tier:null},
+  air:m.air?airRep(bk):null,sa:res.A.pow0,sd:res.D.pow0,bon:ab,dbon:{atk:0,hp:0},loot,xp,oxp,cb:repPack(res),hosp:hospInfo(res.A,'attack',free)});
+ battleFx(t.x,t.y,win);
+ if(win)setTimeout(()=>showReward('Sieg!',loot,`Rebellenlager Stufe ${L} besiegt · ${kills} Gegner ausgeschaltet · +${xp} Erfahrung.`,false,true),900);
  else toast('Niederlage – Bericht unter „Berichte“')}
-function cityBattle(m,e){cityUpd(e);stInit();const A={...m.troops},D0={...e.army},D={...D0},bk=bombRun(m,D),wf=wallFactor(A),db={atk:SOG.wallPerLv.npc*e.wall*wf,hp:SOG.wallPerLv.npc*e.wall*wf,def:SOG.wallPerLv.npc*e.wall*wf};
- const f=fight(A,D,addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),db,true,ctm(e));if(bk)UK.forEach(u=>f.dLost[u]+=bk[u]);const{dead,wd}=resolveAtt(m,A,f);
- const dw={};UK.forEach(u=>{dw[u]=Math.floor(f.dLost[u]*.35);e.army[u]=Math.max(0,e.army[u]-f.dLost[u])});const ddead={};UK.forEach(u=>ddead[u]=f.dLost[u]-dw[u]);
- const kills=usum(ddead);S.st.kills+=kills;let loot=null,xp=0;
- if(f.win){const cap=carry(m.troops),avail=RES.reduce((s,r)=>s+e.res[r]*.6,0),k=avail?Math.min(1,cap/avail):0;loot={};RES.forEach(r=>{loot[r]=Math.floor(e.res[r]*.6*k);e.res[r]-=loot[r]});
-  m.loot=loot;if(S.air)S.air.parts+=e.L*5;S.st.cityWin++;S.st.atkWin++;S.st.plunder+=RES.reduce((s,r)=>s+loot[r],0);e.burn=now()+180000;xp=e.L*60;cmdXP(xp);evPts(e.L*200+kills)}else{S.st.cityLoss++;S.st.atkLoss++;evPts(kills*.5)}
- addReport({kind:'city',win:f.win,title:f.win?`${e.name} geplündert`:`Angriff auf ${e.name} gescheitert`,where:`X ${e.x} · Y ${e.y}`,
-  heroes:heroList(),ub:myUB(),ecmd:[{n:'General von '+e.name,lv:Math.min(10,Math.ceil(e.L*1.1)),hue:(e.id*67)%360},{n:'Oberst',lv:Math.max(1,e.L-2),hue:(e.id*67+90)%360}],att:{name:MYN(),troops:A,dead,wounded:wd,tier:{...S.tier}},air:m.air?airRep(bk):null,def:{name:`${e.name} (Stufe ${e.L})`,troops:D0,dead:ddead,wounded:dw,tierAll:e.tier,wall:e.wall},sa:f.sa,sd:f.sd,bon:addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),dbon:db,loot,xp});
- battleFx(e.x,e.y,f.win);
- if(f.win)setTimeout(()=>showReward(`${e.name} geplündert!`,loot,`${fmtN(kills)} Gegner getötet · +${xp} Kommandanten-Erfahrung. Die Beute kommt mit deinen Truppen zurück.`,false,true),900);
+function cityBattle(m,e){cityUpd(e);stInit();const A={...m.troops},D0={...e.army},D={...D0},bk=bombRun(m,D),wf=wallFactor(A),wv=SOG.wallPerLv.npc*e.wall*wf,free=hospFree();
+ const res=simBattle(playerAtkSide(m.off,A,m.air),cSide({name:`${e.name} (Stufe ${e.L})`,troops:D,tier:e.tier,wall:{lv:e.wall,v:wv},ctx:'defendCity'})),win=res.win==='A';
+ applyAttLoss(m,res);const dw={},ddead={};UK.forEach(u=>{dw[u]=res.D.wounded[u]||0;ddead[u]=(res.D.dead[u]||0)+(bk?bk[u]:0);e.army[u]=Math.max(0,e.army[u]-(res.D.lost[u]||0)-(bk?bk[u]:0))});
+ const kills=usum(ddead);S.st.kills+=kills;const xp=res.xp,oxp=giveXP(xp,m.off);let loot=null;
+ if(win){const cap=carry(m.troops),avail=RES.reduce((s,r)=>s+e.res[r]*.6,0),k=avail?Math.min(1,cap/avail):0;loot={};RES.forEach(r=>{loot[r]=Math.floor(e.res[r]*.6*k);e.res[r]-=loot[r]});
+  m.loot=loot;if(S.air)S.air.parts+=e.L*5;S.st.cityWin++;S.st.atkWin++;S.st.plunder+=RES.reduce((s,r)=>s+loot[r],0);e.burn=now()+180000;evPts(e.L*200+kills)}else{S.st.cityLoss++;S.st.atkLoss++;evPts(kills*.5)}
+ const db={atk:wv,hp:wv,def:wv};
+ addReport({kind:'city',win,title:win?`${e.name} geplündert`:`Angriff auf ${e.name} gescheitert`,where:`X ${e.x} · Y ${e.y}`,
+  heroes:heroList(),ub:myUB(),ecmd:[{n:'General von '+e.name,lv:Math.min(10,Math.ceil(e.L*1.1)),hue:(e.id*67)%360},{n:'Oberst',lv:Math.max(1,e.L-2),hue:(e.id*67+90)%360}],att:{name:MYN(),troops:A,dead:res.A.dead,wounded:res.A.wounded,tier:{...S.tier}},air:m.air?airRep(bk):null,
+  def:{name:`${e.name} (Stufe ${e.L})`,troops:D0,dead:ddead,wounded:dw,tierAll:e.tier,wall:e.wall},sa:res.A.pow0,sd:res.D.pow0,bon:addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air),dbon:db,loot,xp,oxp,cb:repPack(res),hosp:hospInfo(res.A,'attack',free)});
+ battleFx(e.x,e.y,win);
+ if(win)setTimeout(()=>showReward(`${e.name} geplündert!`,loot,`${fmtN(kills)} Gegner ausgeschaltet · +${xp} Erfahrung. Die Beute kommt mit deinen Truppen zurück.`,false,true),900);
  else setTimeout(()=>showReward('Angriff gescheitert',null,`${e.name} war zu stark. Spähe vorher aus und schicke Truppen, die gegen ihre Armee stark sind.`,true),900)}
 function scoutDone(m,e){cityUpd(e);stInit();S.st.scouts++;S.scout=S.scout||{};S.scout[e.id]={t:now(),army:{...e.army},res:{...e.res},wall:e.wall,tier:e.tier,power:e.power};
  addReport({kind:'scout',win:true,title:`Spähbericht: ${e.name}`,where:`X ${e.x} · Y ${e.y}`,sc:S.scout[e.id],name:e.name,L:e.L});toast(`Spähbericht über ${e.name} ist da`)}
@@ -1358,11 +1387,12 @@ function raidTick(n){S.raid=null;return false;if(!S.nextRaid){S.nextRaid=n+15000
  if(!S.raid&&n>=S.nextRaid){const t=allTroops(),base=Math.round((t.inf+t.tank*2+t.art*2)*.33+6*S.lv.hq),w=[Math.random()+.6,Math.random()+.3,Math.random()+.3],ws=w[0]+w[1]+w[2];
   S.raid={at:n+45000,start:n,army:{inf:Math.round(base*w[0]/ws),tank:Math.round(base*w[1]/ws*.5),art:Math.round(base*w[2]/ws*.5),siege:Math.round(base*w[1]/ws*.4)}};SFX.alarm();toast('Rebellen marschieren auf deine Stadt zu!');return true}
  if(S.raid&&n>=S.raid.at){defend();S.raid=null;S.nextRaid=n+(180+Math.random()*120)*1000;return true}return false}
-function defend(){const my=S.troops,en=S.raid.army,wb=SOG.wallPerLv.player*S.lv.wall*wallFactor(S.raid.army)+.04*hl('kranz'),any=UK.some(u=>my[u]>0);
- const sa=any?score(my,en,atkBonus()+wb,wb,true):0,sd=score(en,my,0),win=any&&sa>sd;
- const lf=win?.5*sd/sa:Math.min(1,sa?1-.5*sa/sd:1),lost={};UK.forEach(u=>{lost[u]=Math.round(my[u]*lf);my[u]-=lost[u]});const wd=wound(lost);
- let loot=null,stolen=null;if(win){loot={gold:5+S.lv.hq*2};S.gold+=loot.gold;S.stat.defWins++;cmdXP(20*S.lv.hq);evPts(300)}else{stolen={};RES.forEach(r=>{stolen[r]=Math.floor(S.res[r]*.15);S.res[r]-=stolen[r]})}
- addReport({kind:'def',win,title:win?'Rebellenangriff abgewehrt':'Rebellen haben deine Stadt geplündert',lost,enemy:{...en},wounded:wd,loot,stolen});
+function defend(){const my=S.troops,en=S.raid.army,wv=SOG.wallPerLv.player*S.lv.wall*wallFactor(en)+.04*hl('kranz'),any=UK.some(u=>my[u]>0),free=hospFree();
+ const res=simBattle(cSide({name:'Rebellen',troops:en,tier:1,ctx:'npc'}),cSide({name:MYN(),troops:{...my},tier:{...S.tier},research:myResearch(),wall:{lv:S.lv.wall,v:wv},ctx:'defendCity',hospFree:free}));
+ const win=any&&res.win==='D',lost={...res.D.lost},wd={...res.D.wounded};UK.forEach(u=>{my[u]=res.D.left[u]||0;S.wounded[u]+=wd[u]||0});
+ let loot=null,stolen=null;if(win){loot={gold:5+S.lv.hq*2};S.gold+=loot.gold;S.stat.defWins++;cmdXP(Math.round((res.A.pow0-res.A.powLeft)*CB.xp.perPow));evPts(300)}else{stolen={};RES.forEach(r=>{stolen[r]=Math.floor(S.res[r]*.15);S.res[r]-=stolen[r]})}
+ const cb=repPack({...res,aParts:res.dParts,dParts:res.aParts,flags:[]}),mine={...res.D.start},dead={...res.D.dead};cb.rounds=cb.rounds.map(x=>({r:x.r,ad:x.dd,dd:x.ad,ak:x.dk,dk:x.ak,la:x.ld,ld:x.la}));cb.pow=[cb.pow[2],cb.pow[3],cb.pow[0],cb.pow[1]];
+ addReport({kind:'def',win,title:win?'Rebellenangriff abgewehrt':'Rebellen haben deine Stadt geplündert',lost,enemy:{...en},wounded:wd,loot,stolen,cbDef:cb,mine,dead,hosp:hospInfo(res.D,'defendCity',free)});
  const n=now();[[6,14],[9,14.6],[12,14],[14,11]].forEach(([a,b],i)=>{const p=P(a,b,12);fx.push({k:'boom',scene:'city',x:p.x,y:p.y,t0:n+i*180,dur:1400})});
  SFX.boom();setTimeout(()=>win?SFX.win():SFX.lose(),600);
  setTimeout(()=>win?showReward('Angriff abgewehrt!',loot,'Deine Mauer und deine Truppen haben gehalten.'):showReward('Stadt geplündert',stolen,'Die Rebellen haben 15 % deiner Rohstoffe gestohlen. Baue die Mauer aus und halte Truppen in der Stadt.',true),800)}
@@ -1854,18 +1884,25 @@ function cityInfo(e){const sc=S.scout&&S.scout[e.id],age=sc?Math.round((now()-sc
  return`<div class="box"><div class="kv"><span>Macht</span><b>${fmtN(e.power)}</b></div><div class="kv"><span>Getötete Feinde</span><b>${fmtN(e.kills)}</b></div><div class="kv"><span>Allianz</span><b>–</b></div><div class="kv"><span>Marsch</span><b>${fmtT(travel(e))}</b></div>${e.burn>now()?'<div class="warn">Brennt – wurde gerade geplündert</div>':''}<button class="btn sec" onclick="act.cmp(${e.id})">Statistiken vergleichen</button></div>
  <div class="box"><div class="lbl">${sc?`Spähbericht von vor ${age} Min`:'Noch nicht ausgespäht'}</div>${sc?`<div class="cost">${UK.map(u=>`<span>${ub(u)} ${fmtN(sc.army[u])}</span>`).join('')}</div><div class="small muted" style="margin-top:6px">Truppenstufe T${sc.tier} · Mauer Stufe ${sc.wall} (+${sc.wall*5} % Verteidigung)</div><div class="cost" style="margin-top:6px">${RES.map(r=>`<span>${ic(r)}${fmtN(sc.res[r])}</span>`).join('')}</div>`:'<p class="small muted" style="margin:0">Spähe die Stadt aus, um ihre Armee, Mauer und Rohstoffe zu sehen.</p>'}
  <button class="btn sec" onclick="act.scout(${e.id})">Ausspähen · ${ic('ammo')} ${Math.round(50*e.L*(1-.1*TL('scoutT')))}</button></div>`}
-function troopPick(e,id){if(!UK.some(u=>S.troops[u]>0))return`<p class="warn">Keine Truppen in der Stadt.</p><button class="btn sec" onclick="act.plot('barracks')">Zur Kaserne</button>`;
+const mCap=()=>marchCap(S.lv.hq,window.mOff||[]);
+function clampPick(){const c=mCap().cap;UK.forEach(u=>pick[u]=Math.max(0,Math.min(pick[u]||0,S.troops[u])));let t=usum(pick);if(t>c){const k=c/t;UK.forEach(u=>pick[u]=Math.floor(pick[u]*k));t=usum(pick);
+  for(const u of UK){if(t>=c)break;const add=Math.min(c-t,S.troops[u]-pick[u]);pick[u]+=add;t+=add}}}
+function troopPick(e,id){if(!UK.some(u=>S.troops[u]>0))return`<p class="warn">Keine Truppen in der Stadt.</p><button class="btn sec" onclick="act.plot('barracks')">Zur Kaserne</button>`;clampPick();
  return`<h3>TRUPPEN AUSWÄHLEN</h3>`+UK.filter(u=>S.troops[u]>0).map(u=>`<div class="sl">${ub(u)}<input type="range" min="0" max="${S.troops[u]}" value="${pick[u]}" oninput="act.sl('${u}',this.value,${id})"><b id="sv-${u}">${pick[u]}</b></div>`).join('')+
-  `<div class="btns" style="margin-top:8px"><button class="btn sm sec" onclick="act.all(${id},1)">Alle</button><button class="btn sm sec" onclick="act.all(${id},0)">Keine</button></div><div class="box" id="sum">${sumHTML(id)}</div>${offMarchPick(id)}
+  `<div class="btns" style="margin-top:8px"><button class="btn sm sec" onclick="act.all(${id},1)">Auffüllen</button><button class="btn sm sec" onclick="act.all(${id},0)">Keine</button></div><div class="box" id="sum">${sumHTML(id)}</div>${offMarchPick(id)}
   ${S.air&&e.k!=='field'?`<button class="opt ${pickAir&&!S.air.busy?'sel':''} ${S.air.busy?'lock':''}" ${S.air.busy?'':`onclick="act.airToggle(${id})"`}><svg width="28" height="22" viewBox="0 0 60 40"><path d="M27 2h6l-1 36h-4zM2 16h56v5H2zM20 33h20v4H20z" fill="#8fb565"/></svg><div class="t"><b>Bomber mitschicken (Stufe ${S.air.lv})</b><span>${S.air.busy?'Ist gerade unterwegs':`Bombenabwurf ${Math.round(airBon().bomb*100)} % vor dem Kampf · +${Math.round(airBon().atk*100)} % Angriff`}</span></div></button>`:''}
   <button class="btn ${e.k==='field'?'green':''}" onclick="act.send(${id})">${e.k==='field'?'Sammeln':e.k==='city'?'Angreifen & plündern':'Angreifen'}</button><p class="small muted">${S.marches.length}/${maxM()} Märsche unterwegs</p>`}
-function sumHTML(id){const e=ent(id),tot=UK.reduce((a,u)=>a+pick[u],0);if(!tot)return'<span class="muted small">Wähle mindestens eine Einheit.</span>';
- if(e.k==='rebel'){const ua=pickAir&&S.air&&!S.air.busy,ab=addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},ua),sa=score(pick,e.army,ab.atk,ab.hp,true,ab.def),sd=score(e.army,pick,0),r=sa/(sa+sd),lab=r>.6?'Klar überlegen':r>.5?'Knapp überlegen':r>.4?'Knapp unterlegen':'Deutlich unterlegen',loss=sa>sd?Math.round(50*sd/sa):Math.round(100*Math.min(1,1-.5*sa/sd));
-  return`<div class="kv"><span>Einschätzung</span><b class="${r>.5?'ok':'warn'}" style="margin:0">${lab}</b></div><div class="meter"><div style="width:${r*100}%"></div></div><div class="kv small"><span>Erwartete Verluste</span><b>ca. ${loss} %</b></div>`}
- if(e.k==='city'){const sc=S.scout&&S.scout[e.id];if(!sc)return'<div class="kv"><span>Einschätzung</span><b class="muted">Unbekannt – erst ausspähen</b></div><div class="kv small"><span>Traglast für Beute</span><b>'+fmtN(carry(pick))+'</b></div>';
-  const db=SOG.wallPerLv.npc*sc.wall*wallFactor(pick),tm=u=>Math.pow(SOG.tierGrowth,sc.tier-1),sa=(()=>{const ab=addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},pickAir&&S.air&&!S.air.busy);return score(pick,sc.army,ab.atk,ab.hp,true,ab.def)})(),sd=score(sc.army,pick,db,db,tm,db),r=sa/(sa+sd);
-  return`<div class="kv"><span>Einschätzung (laut Spähbericht)</span><b class="${r>.5?'ok':'warn'}" style="margin:0">${r>.6?'Klar überlegen':r>.5?'Knapp überlegen':r>.4?'Knapp unterlegen':'Deutlich unterlegen'}</b></div><div class="meter"><div style="width:${r*100}%"></div></div><div class="kv small"><span>Traglast für Beute</span><b>${fmtN(carry(pick))}</b></div>`}
- const c=Math.floor(carry(pick)),amt=Math.min(c,e.amt);return`<div class="kv"><span>Traglast</span><b>${fmtN(c)}</b></div><div class="kv"><span>Ertrag</span><b>${ic(e.r)} ${fmtN(amt)}</b></div><div class="kv small"><span>Sammelzeit</span><b>${fmtT(Math.max(8,amt/40/(1+.08*TL('gather'))))}</b></div>`}
+function capHTML(){const m=mCap(),t=usum(pick);return`<div class="mcap"><div class="kv"><span>Marschgröße</span><b>${fmtN(t)} / ${fmtN(m.cap)}</b></div><div class="mcapb"><i style="width:${Math.min(100,t/m.cap*100)}%"></i></div><div class="small muted">Grundgröße ${fmtN(m.base)} (HQ ${S.lv.hq})${m.pct?` · Offiziere +${(m.pct*100).toFixed(1).replace('.',',')} %`:''}</div></div>`}
+function predHTML(res,ttl){const win=res.win==='A',L=res.A.lost,W=res.A.wounded,Dd=res.A.dead,r=res.rounds.filter(x=>x.r>0).length;
+ return`<div class="kv"><span>${ttl}</span><b class="${win?'ok':'warn'}" style="margin:0">${win?'Sieg':'Niederlage'} · ${r} ${r===1?'Runde':'Runden'}</b></div><div class="meter"><div style="width:${Math.round(res.A.powLeft/(res.A.pow0||1)*100)}%"></div></div>
+ <div class="kv small"><span>Eigene Verluste</span><b>${fmtN(usum(L))} (${fmtN(usum(W))} verwundet · ${fmtN(usum(Dd))} gefallen)</b></div><div class="kv small"><span>Erfahrung</span><b>+${fmtN(res.xp)}</b></div>${res.flags.length?`<div class="small muted">${res.flags.map(f=>'⚡ '+f).join('<br>')}</div>`:''}`}
+function sumHTML(id){const e=ent(id),tot=UK.reduce((a,u)=>a+pick[u],0);if(!tot)return capHTML()+'<span class="muted small">Wähle mindestens eine Einheit.</span>';
+ const ua=pickAir&&S.air&&!S.air.busy&&e.k!=='field',bomb=D=>{if(!ua)return D;const k={...D};UK.forEach(u=>k[u]=Math.floor((k[u]||0)*(1-airBon().bomb)));return k};
+ if(e.k==='rebel'){const res=simBattle(playerAtkSide(window.mOff,pick,ua),cSide({name:'Rebellen',troops:bomb(e.army),tier:e.tier||1,ctx:'npc'}));return capHTML()+predHTML(res,'Vorhersage')}
+ if(e.k==='city'){const sc=S.scout&&S.scout[e.id];if(!sc)return capHTML()+'<div class="kv"><span>Einschätzung</span><b class="muted">Unbekannt – erst ausspähen</b></div><div class="kv small"><span>Traglast für Beute</span><b>'+fmtN(carry(pick))+'</b></div>';
+  const res=simBattle(playerAtkSide(window.mOff,pick,ua),cSide({name:'Stadt',troops:bomb(sc.army),tier:sc.tier,wall:{lv:sc.wall,v:SOG.wallPerLv.npc*sc.wall*wallFactor(pick)},ctx:'defendCity'}));
+  return capHTML()+predHTML(res,'Vorhersage (laut Spähbericht)')+`<div class="kv small"><span>Traglast für Beute</span><b>${fmtN(carry(pick))}</b></div>`}
+ const c=Math.floor(carry(pick)),amt=Math.min(c,e.amt);return capHTML()+`<div class="kv"><span>Traglast</span><b>${fmtN(c)}</b></div><div class="kv"><span>Ertrag</span><b>${ic(e.r)} ${fmtN(amt)}</b></div><div class="kv small"><span>Sammelzeit</span><b>${fmtT(Math.max(8,amt/40/(1+.08*TL('gather'))))}</b></div>`}
 function marchesHTML(){if(!S.marches.length)return'<p class="muted small">Keine Truppen unterwegs. Tippe auf der Weltkarte auf ein Ziel.</p>';
  return S.marches.map(m=>{const[lab,st,en]=m.ph==='go'?[m.kind==='atk'?'Angriff – Marsch zum Ziel':m.kind==='city'?`Angriff auf ${(ent(m.eid)||{}).name||'Stadt'}`:m.kind==='scout'?'Späher unterwegs':'Marsch zum Feld',m.dep,m.arr]:m.ph==='gat'?['Sammelt',m.arr,m.gend]:['Rückmarsch',m.ret-m.trav,m.ret];
   return`<div class="card"><div class="hd"><span>${lab}</span><span class="cd" data-end="${en}"></span></div><div class="small muted">${m.kind==='scout'?'Späher':UK.filter(u=>m.troops[u]).map(u=>`${m.troops[u]} ${U[u].n}`).join(' · ')||'keine Überlebenden'}</div>${pbar({start:st,end:en})}</div>`}).join('')}
@@ -1880,12 +1917,29 @@ function sideTable(x,isMe){const tm=u=>x.tier?Math.pow(1.35,x.tier[u]-1):x.tierA
  const pl=armyPow(x.dead||{},tm)+Math.round(armyPow(x.wounded||{},tm)*.3);
  return`<table class="rtab"><tr><th>Einheit</th><th>Truppen</th><th>Gefallen</th><th>Verwundet</th><th>Übrig</th></tr>${rows||'<tr><td colspan="5" class="muted">Keine Truppen</td></tr>'}<tr class="tot"><td>Gesamt</td><td>${fmtN(tt.t)}</td><td>${fmtN(tt.d)}</td><td>${fmtN(tt.w)}</td><td>${fmtN(tt.s)}</td></tr></table>
  <div class="kv small" style="margin-top:6px"><span>Machtverlust</span><b class="warn" style="margin:0">−${fmtN(pl)}</b></div>`}
+/* Kampfbericht: Verlauf, Verluste & Lazarett, Erfahrung, aktive Boni */
+function cbHTML(r){const c=r.cb;if(!c)return'';const tr=o=>UK.filter(u=>o&&o[u]).map(u=>`<span class="cbu">${ub(u)}${fmtN(o[u])}</span>`).join('')||'<span class="muted">–</span>',sum=o=>UK.reduce((s,u)=>s+((o&&o[u])||0),0);
+ const a0=sum(r.att.troops),d0=sum(r.def.troops);
+ const rows=c.rounds.map(x=>{const la=sum(x.la),ld=sum(x.ld);return`<tr class="${x.r===0?'salvo':''}"><td class="rn">${x.r===0?'<b>⚡ 0</b><small>Salve</small>':x.r}</td>
+  <td><div class="cbdmg ok">${fmtN(x.ad)}</div><div class="cbk">${tr(x.ak)}</div></td><td><div class="cbdmg warn">${fmtN(x.dd)}</div><div class="cbk">${tr(x.dk)}</div></td>
+  <td class="cbstr"><div class="cbbar me"><i style="width:${a0?la/a0*100:0}%"></i></div><div class="cbbar en"><i style="width:${d0?ld/d0*100:0}%"></i></div><small>${fmtN(la)} : ${fmtN(ld)}</small></td></tr>`}).join('');
+ const A=r.att,h=r.hosp||{},W=sum(A.wounded),D=sum(A.dead);
+ const loss=`<div class="gr"><div class="gt">VERLUSTE &amp; LAZARETT</div><div class="cbloss"><div class="cbl"><b>${fmtN(W+D)}</b><span>ausgeschaltet</span></div><div class="cbl ok"><b>${fmtN(W)}</b><span>verwundet → Lazarett</span></div><div class="cbl warn"><b>${fmtN(D)}</b><span>gefallen</span></div></div>
+  <div class="cbhosp"><div class="kv small"><span>Lazarett</span><b>${fmtN(h.got||0)} aufgenommen · vorher frei ${fmtN(h.free||0)} von ${fmtN(h.cap||0)}</b></div>${h.over?`<div class="warn small" style="margin:4px 0 0">Lazarett voll: ${fmtN(h.over)} Verwundete konnten nicht aufgenommen werden und sind gefallen.</div>`:''}
+  ${W?`<button class="btn sm sec" onclick="closeSheet();act.plot('hosp')">Zum Lazarett</button>`:''}</div></div>`;
+ const ox=Object.entries(r.oxp||{});
+ const xp=`<div class="gr"><div class="gt">ERFAHRUNG</div><div class="cbxp"><div class="cbxi"><div class="cbxc"><svg><use href="#i-cmd"/></svg></div><b>+${fmtN(r.xp||0)}</b><span>Kommandant</span></div>${ox.map(([id,v])=>`<div class="cbxi">${offPortrait(id)}<b>+${fmtN(v)}</b><span>${OFF.list[id]?OFF.list[id].n:id}</span></div>`).join('')}</div></div>`;
+ const pv=v=>Object.entries(v||{}).filter(([k,x])=>x&&/_(atk|def|hp)$|marchSize|zepDmg/.test(k)).map(([k,x])=>{const i=k.lastIndexOf('_'),ty=k.slice(0,i),st=k.slice(i+1),nm=/marchSize|zepDmg/.test(k)?STATN[k]:`${ty==='all'?'Alle':U[ty]?U[ty].n:ty} ${({atk:'Angriff',def:'Verteidigung',hp:'Leben'})[st]}`;return`<span>${nm} <b>+${(x*100).toFixed(1).replace('.',',')} %</b></span>`}).join('');
+ const part=p=>`<div class="cbp"><div class="cbpn">${p.n}</div><div class="cbpv">${pv(p.v)||'<span class="muted">–</span>'}</div></div>`;
+ const bon=`<div class="gr"><div class="gt">AKTIVE BONI</div><div class="cbbon"><div class="lbl">Angreifer</div>${c.parts.filter(p=>pv(p.v)).map(part).join('')||'<div class="muted small">keine</div>'}${(c.flags||[]).map(f=>`<div class="cbflag ${/inaktiv/.test(f)?'off':''}">${/inaktiv/.test(f)?'✕':'⚡'} ${f}</div>`).join('')}
+  <div class="lbl" style="margin-top:8px">Verteidiger</div>${c.dparts.filter(p=>pv(p.v)).map(part).join('')||'<div class="muted small">keine</div>'}</div></div>`;
+ return`<div class="gr"><div class="gt">KAMPFVERLAUF</div><div class="cbend">${c.end}</div><table class="cbt"><tr><th>Runde</th><th>Dein Schaden<small>Gegner ausgeschaltet</small></th><th>Gegner-Schaden<small>du verlierst</small></th><th>Stärke<small>du : Gegner</small></th></tr>${rows}</table></div>${loss}${xp}${bon}`}
 function reportDetail(id){const r=S.reports.find(x=>x.id===id);if(!r)return'';const t=new Date(r.time).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
  if(r.kind==='scout'){const sc=r.sc;return`<div class="rban"><h2 style="color:#9cc9ea">Spähbericht</h2><div class="small muted">${r.name} · ${r.where} · ${t}</div></div>
   <div class="box"><div class="kv"><span>Macht</span><b>${fmtN(sc.power)}</b></div><div class="kv"><span>Mauer</span><b>Stufe ${sc.wall} (+${sc.wall*5} %)</b></div><div class="kv"><span>Truppenstufe</span><b>T${sc.tier}</b></div></div>
   <div class="box"><div class="lbl">Truppen in der Stadt</div><table class="rtab">${UK.map(u=>`<tr><td>${ub(u)} ${U[u].n}</td><td>${fmtN(sc.army[u])}</td></tr>`).join('')}<tr class="tot"><td>Gesamt</td><td>${fmtN(usum(sc.army))}</td></tr></table></div>
   <div class="box"><div class="lbl">Rohstoffe (bis zu 60 % plünderbar)</div><div class="cost">${RES.map(x=>`<span>${ic(x)}${fmtN(sc.res[x])}</span>`).join('')}</div></div>`}
- if(!r.att)return`<h2>${r.title}</h2><p class="muted">${t}</p>`;
+ if(!r.att)return`<h2>${r.title}</h2><p class="muted">${t}</p>`+(r.cbDef?cbHTML({cb:r.cbDef,att:{troops:r.mine||{},wounded:r.wounded||{},dead:r.dead||{}},def:{troops:r.enemy},hosp:r.hosp,xp:0,oxp:{}}):'');
  const A=r.att,D=r.def,atm=u=>A.tier?Math.pow(1.35,A.tier[u]-1):1,dtm=u=>D.tier?Math.pow(1.35,D.tier[u]-1):D.tierAll?Math.pow(1.35,D.tierAll-1):1;
  const tot=x=>usum(x.troops),dd=x=>usum(x.dead),ww=x=>usum(x.wounded),sv=x=>tot(x)-dd(x)-ww(x),pl=(x,tm)=>armyPow(x.dead||{},tm)+Math.round(armyPow(x.wounded||{},tm)*.3);
  const kA=dd(D)+ww(D),kD=dd(A)+ww(A),pc=v=>(v>=0?'+':'')+Math.round(v*100)+' %',ab=r.bon||{atk:0,hp:0},db=r.dbon||{atk:0,hp:0};
@@ -1899,6 +1953,7 @@ function reportDetail(id){const r=S.reports.find(x=>x.id===id);if(!r)return'';co
   <div class="gvs"><div><svg><use href="#i-cmd"/></svg><b>${A.name}</b><span class="pl">−${fmtN(pl(A,atm))}</span><span>X 16 · Y 16</span></div><div class="vs">VS</div>
   <div><svg style="filter:hue-rotate(${(r.ecmd&&r.ecmd[0].hue)||0}deg)"><use href="#i-cmd"/></svg><b>${D.name}</b><span class="pl">−${fmtN(pl(D,dtm))}</span><span>${r.where||''}</span></div></div>
   <div class="gheroes"><div>${(r.heroes||[{n:'Major Brandt',lv:1,hue:0}]).map(hero).join('')}</div><div>${(r.ecmd||[]).map(hero).join('')}</div></div></div>
+ ${cbHTML(r)}
  <button class="btn gold" onclick="gogOpen('ben',${r.id})">Bonus-Details</button>
  ${r.air?`<div class="gr"><div class="gt">LUFTUNTERSTÜTZUNG</div><div style="display:flex;gap:12px;align-items:center;padding:10px 12px"><svg width="64" height="44" viewBox="0 0 60 40"><path d="M27 2h6l-1 36h-4zM2 16h56v5H2zM20 33h20v4H20z" fill="#8fb565"/></svg><div><b style="font:700 16px Oswald,sans-serif">Bomber Stufe ${r.air.lv}</b><div class="small muted">${Object.keys(AIRC).map(k=>`${AIRC[k].n} ${r.air.comp[k]}`).join(' · ')}</div></div></div>
   ${row('Bombenabwurf: Gegner getötet','<span class="ok">'+fmtN(r.air.kills)+'</span>','–')}${row('Bomber Angriff','+'+Math.round(r.air.bon.atk*100)+' %','–')}${row('Bomber Verteidigung','+'+Math.round(r.air.bon.def*100)+' %','–')}${row('Bomber Gesundheit','+'+Math.round(r.air.bon.hp*100)+' %','–')}</div>`:''}
@@ -2001,9 +2056,9 @@ window.act={
  train(){const T=U[trainSel];if(S.tq||S.lv.barracks<T.un)return;const n=Math.min(trainN,maxTrain()),c=mul(ucost(trainSel),n);if(!afford(c))return toast('Nicht genug Rohstoffe');
   pay(c);S.tq={u:trainSel,n,start:now(),end:now()+n*T.t*tf()/((1+.05*TL('drill'))*(1+.05*S.lv.barracks))*1000};refresh();save()},
  research(k){if(S.rq)return;const L=TL(k)+1,c=rcost(k,L);if(L>TECH[k].max||treq(k).length||!afford(c))return;pay(c);S.rq={t:k,L,start:now(),end:now()+rtime(k,L)*1000};refresh();save()},
- sl(u,v,id){pick[u]=+v;$('#sv-'+u).textContent=v;$('#sum').innerHTML=sumHTML(id)},
- all(id,on){UK.forEach(u=>pick[u]=on?S.troops[u]:0);renderSheet()},
- send(id){const e=ent(id),tot=UK.reduce((a,u)=>a+Math.min(pick[u],S.troops[u]),0);if(!e||!tot)return toast('Wähle Truppen aus');
+ sl(u,v,id){const c=mCap().cap,oth=usum(pick)-pick[u];pick[u]=Math.max(0,Math.min(+v,c-oth,S.troops[u]));const el=document.querySelector(`input[oninput*="'${u}'"]`);if(el&&+el.value!==pick[u])el.value=pick[u];$('#sv-'+u).textContent=pick[u];$('#sum').innerHTML=sumHTML(id)},
+ all(id,on){UK.forEach(u=>pick[u]=on?S.troops[u]:0);clampPick();renderSheet()},
+ send(id){clampPick();const e=ent(id),tot=UK.reduce((a,u)=>a+Math.min(pick[u],S.troops[u]),0);if(!e||!tot)return toast('Wähle Truppen aus');if(tot>mCap().cap)return toast('Marschgröße überschritten');
   if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);if(e.busy)return;
   const tr={};UK.forEach(u=>{tr[u]=Math.min(pick[u],S.troops[u]);S.troops[u]-=tr[u]});const mspd=marchSpd(tr),useAir=pickAir&&S.air&&!S.air.busy&&e.k!=='field',trav=Math.round(travel(e)*1000/mspd/(useAir?1+airBon().spd:1));
   const m={id:S.nid++,kind:e.k==='rebel'?'atk':e.k==='city'?'city':'gat',eid:id,troops:tr,ph:'go',dep:now(),arr:now()+trav,trav,air:!!useAir,off:normOff(window.mOff).filter(x=>!offBusy().has(x)&&!offPosted().has(x))};window.mOff=[];e.busy=m.id;if(useAir)S.air.busy=m.id;S.marches.push(m);closeSheet();toast('Truppen marschieren los');SFX.march();refresh();save()},
