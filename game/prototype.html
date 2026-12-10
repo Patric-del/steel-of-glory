@@ -1106,7 +1106,7 @@ function spawn(kind,near){const f=freeTile(kind,near);if(!f)return;const L=Math.
  else{e.name=NAMES[S.ents.filter(x=>x.k==='city').length%NAMES.length];e.L=2+Math.floor(Math.random()*8);e.power=Math.round(e.L*e.L*900*(.8+Math.random()*.5))}
  S.ents.push(e)}
 function newState(){const lv={};PLOTS.forEach(p=>lv[p.id]=0);Object.assign(lv,{hq:1,farm1:1,steel1:1,fuel1:1,bank1:1,depot:1,barracks:1,wall:1});
- S={v:SOG.version,off:newOffState(),tier:{inf:1,tank:1,art:1,siege:1},pq:null,heroes:{brandt:{lv:1,xp:0}},ev:{start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)},stash:{},wounded:{inf:0,tank:0,art:0,siege:0},healq:null,raid:null,nextRaid:0,login:{day:0,last:''},sound:true,music:false,seed:Math.floor(Math.random()*1e6),res:{food:800,steel:800,fuel:400,ammo:300},gold:50,lv,troops:{inf:30,tank:0,art:0,siege:0},bq:[],tq:null,rq:null,builders:1,
+ S={v:SOG.version,off:newOffState(),vip:newVip(),items:{...SOG.speedups.start},tier:{inf:1,tank:1,art:1,siege:1},pq:null,heroes:{brandt:{lv:1,xp:0}},ev:{start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)},stash:{},wounded:{inf:0,tank:0,art:0,siege:0},healq:null,raid:null,nextRaid:0,login:{day:0,last:''},sound:true,music:false,seed:Math.floor(Math.random()*1e6),res:{food:800,steel:800,fuel:400,ammo:300},gold:50,lv,troops:{inf:30,tank:0,art:0,siege:0},bq:[],tq:null,rq:null,builders:1,
   tech:{},cmd:{lv:1,xp:0},marches:[],reports:[],qdone:[],bought:[],stat:{trained:0,wins:0,gathers:0},ents:[],last:now(),gift:0,nid:1,hint:1,welcome:1};S.stat.defWins=0;S.cmd=S.heroes.brandt;
  PLOTS.forEach(p=>{if(TYPES[p.t].prod&&S.lv[p.id])S.stash[p.id]=rateP(p)*90});
  buildTerrain();setBase(WSTART.x,WSTART.y);S.wv=3;genWorldEnts();return S}
@@ -1118,7 +1118,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)
  if(s&&s.v===5){migrate5to6(s)}
  if(s&&s.v===6){migrate6to7(s)}
  if(s&&s.v===7){migrate7to8(s)}
- if(s&&s.v===8){s.cmd=s.heroes.brandt;return s}}catch(e){console.log('load',e)}return null}
+ if(s&&s.v===8){s.cmd=s.heroes.brandt;s.vip=s.vip||newVip();s.items=s.items||{...SOG.speedups.start};return s}}catch(e){console.log('load',e)}return null}
 /* Migration v7 → v8: gemeinsames Duo (S.off.duo) → Patrick und Jussi einzeln. Beide übernehmen Stufe, XP und Sterne; Duo-Fragmente werden halbiert (Patrick bekommt den Rest). */
 function migrate7to8(s){const o=s.off;if(o){const d=o.duo||{lv:1,xp:0,stars:0,frags:0},f=d.frags||0;
   o.owned.patrick=o.owned.patrick||{lv:d.lv||1,xp:d.xp||0,stars:d.stars||0,frags:Math.ceil(f/2)};o.owned.jussi=o.owned.jussi||{lv:d.lv||1,xp:d.xp||0,stars:d.stars||0,frags:Math.floor(f/2)};delete o.duo;
@@ -1137,21 +1137,21 @@ function migrate5to6(s){const KEYS={money:'ammo',fj:'siege',fjA:'siegeA',fjD:'si
 
 const bcost=(t,L)=>{const b=TYPES[t].cost,o={},k=1-(baseOffBonus().buildCost||0);RES.forEach(r=>{if(b[r])o[r]=Math.round(b[r]*Math.pow(1.36,L-1)*k)});return o};
 const tf=()=>S.fast?.05:1;
-const btime=(t,L)=>Math.max(1,Math.round(TYPES[t].t*Math.pow(1.38,L-1)*(1-.03*TL('constr'))*(1-(baseOffBonus().buildTime||0))*tf()));
+const btime=(t,L)=>Math.max(1,Math.round(TYPES[t].t*Math.pow(1.38,L-1)*(1-.03*TL('constr'))*(1-speedShare('buildTime').total)*tf()));
 const rcost=(k,L)=>{const r=TECH[k].r,f=180*Math.pow(r,1.6)*Math.pow(1.5,L-1),o={food:Math.round(f),steel:Math.round(f),fuel:Math.round(f*.6),ammo:Math.round(f*.8)},rk=1-(baseOffBonus().researchCost||0);Object.keys(o).forEach(r=>o[r]=Math.round(o[r]*rk));return o};
 const rmin=(k,L)=>5*Math.pow(TECH[k].r,1.5)*Math.pow(1.42,L-1);
 const tempoDiv=()=>S.realTempo?1:20;
-const rtime=(k,L)=>Math.max(1,Math.round(rmin(k,L)*60/tempoDiv()*(1-.03*TL('science'))*(1-(baseOffBonus().researchTime||0))*tf()));
+const rtime=(k,L)=>Math.max(1,Math.round(rmin(k,L)*60/tempoDiv()*(1-.03*TL('science'))*(1-speedShare('researchTime').total)*tf()));
 const treq=k=>{const t=TECH[k],nl=TL(k)+1,lab=Math.min(26,t.r*4-3+Math.floor((nl-1)/3));const miss=[];if(S.lv.lab<lab)miss.push(`Forschungszentrum Stufe ${lab}`);if(t.air&&(S.lv.airfield||0)<t.air)miss.push(`Flugplatz Stufe ${t.air}`);for(const q in t.req||{})if(TL(q)<t.req[q])miss.push(`${TECH[q].n} Stufe ${t.req[q]}`);return miss};
 const maxM=()=>3+TL('march');
 const capFor=L=>Math.round(3000*Math.pow(1.25,Math.max(0,L-1)));
 const cap=()=>Math.round(capFor(S.lv.depot)*(1+.08*TL('store')));
 const PRODT={food:'agri',steel:'metal',fuel:'oil',ammo:'fin'};
-const prodMul=r=>1+.05*TL(PRODT[r])+.04*TL('indust')+(baseOffBonus().resProd||0);
+const prodMul=r=>1+.05*TL(PRODT[r])+.04*TL('indust')+speedShare('resProd').total;
 const rateP=p=>TYPES[p.t].rate*S.lv[p.id]*prodMul(TYPES[p.t].prod);
-const hospCap=()=>S.lv.hosp?Math.round((60+60*S.lv.hosp)*(1+.06*TL('medic'))):0;
+const hospCap=()=>S.lv.hosp?Math.round((60+60*S.lv.hosp)*(1+.06*TL('medic'))*(1+vipB('hospCap'))):0;
 const healCost=()=>{const o={};UK.forEach(u=>{for(const r in U[u].cost)o[r]=(o[r]||0)+Math.ceil(U[u].cost[r]*S.wounded[u]*.3)});return o};
-const healTime=()=>tf()*Math.max(3,UK.reduce((s,u)=>s+S.wounded[u]*U[u].t*.4,0)/((1+.05*S.lv.hosp)*(1+.06*TL('medic'))));
+const healTime=()=>tf()*Math.max(3,UK.reduce((s,u)=>s+S.wounded[u]*U[u].t*.4,0)/((1+.05*S.lv.hosp)*(1+.06*TL('medic'))))*(1-speedShare('healTime',0).total);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function wound(lost){const free=Math.max(0,hospCap()-UK.reduce((s,u)=>s+S.wounded[u],0)),tot=UK.reduce((s,u)=>s+(lost[u]||0),0);if(!tot||!free)return null;
  const share=Math.min(1,free/tot*1.25)*.8,w={};UK.forEach(u=>{w[u]=Math.floor((lost[u]||0)*share);S.wounded[u]+=w[u]});return w}
@@ -1171,7 +1171,7 @@ const defBonus=()=>.03*TL('guard')+.02*TL('bastion');
 const uMul=(u,k)=>{const b=k==='A'?atkBonus():k==='D'?defBonus():hpBonus();return tmul(u)*(1+b+.04*TL(u+k))};
 const tmul=u=>Math.pow(SOG.tierGrowth,S.tier[u]-1);
 const ucost=u=>{const o={},k=1-(baseOffBonus().resCost||0);for(const r in U[u].cost)o[r]=Math.round(U[u].cost[r]*Math.pow(1.4,S.tier[u]-1)*k);return o};
-const pcost=u=>mul(U[u].cost,SOG.promoCostMul*S.tier[u]),ptime=u=>Math.round(SOG.promoTime*S.tier[u]*tf());
+const pcost=u=>mul(U[u].cost,SOG.promoCostMul*S.tier[u]),ptime=u=>Math.round(SOG.promoTime*S.tier[u]*tf()*(1-speedShare('trainTime',0).total));
 function evPts(n,why){if(n<1)return;n=Math.round(n);S.ev.pts+=n;fx.push({k:'text',scene:mode,x:cam[mode].x,y:cam[mode].y+60,t0:now(),dur:1300,txt:`+${fmtN(n)} Eventpunkte`,col:'#c9a0ff'})}
 const npcPts=(i,t)=>Math.floor((30+hash(i,S.ev.seed,4)*270)*Math.min(t,EV_DUR)/60000*(.9+.2*hash(i,Math.floor(t/60000),5)));
 function evRank(){const t=now()-S.ev.start,list=NAMES.slice(0,12).map((n,i)=>({n,p:npcPts(i,t)}));list.push({n:'Du ('+MYN()+')',p:S.ev.pts,me:1});return list.sort((a,b)=>b.p-a.p)}
@@ -1179,9 +1179,9 @@ function evTick(n){if(n<S.ev.start+EV_DUR)return false;const r=evRank(),pos=r.fi
  addReport({kind:'ev',win:pos<=10,title:`Rebellenjagd beendet: Platz ${pos}`});if(rw){addGive(rw[1]);setTimeout(()=>showReward(`Event-Platz ${pos}!`,rw[1],'Die Rebellenjagd ist vorbei. Eine neue Runde hat begonnen.'),400)}else toast(`Rebellenjagd beendet – Platz ${pos}`);
  S.ev={start:n,pts:0,ms:[],seed:Math.floor(Math.random()*1e6)};return true}
 const maxTrain=()=>20+20*S.lv.barracks;
-const spCost=(k,rem)=>k==='b'&&rem<=10?0:Math.max(1,Math.ceil(rem/15));
+const spCost=(k,rem)=>k==='b'&&rem<=Math.max(10,vipB('freeSec'))?0:Math.max(1,Math.ceil(rem/15));
 const ent=id=>S.ents.find(e=>e.id===id);
-const travel=e=>Math.max(1,Math.round(Math.hypot(e.x-BX,e.y-BY)*2.6/((1+.05*TL('logist'))*(1+.04*hl('vogel')))*tf()));
+const travel=e=>Math.max(1,Math.round(Math.hypot(e.x-BX,e.y-BY)*2.6/((1+.05*TL('logist'))*(1+.04*hl('vogel'))*(1+speedShare('marchSpeed',0).total))*tf()));
 const carry=tr=>UK.reduce((a,u)=>a+(tr[u]||0)*U[u].load,0)*(1+.06*TL('carryT'))*(1+.05*hl('weber'));
 /* Schadensfaktor, wenn Gattung t auf Gattung u trifft */
 const MULT=(t,u)=>{let m=BEATS[t]===u?SOG.counterAdv:BEATS[u]===t?SOG.counterDis:1;if(t==='siege')m*=SOG.siege.fieldAtk;if(u==='siege')m*=SOG.siege.fieldTaken;return m};
@@ -1222,7 +1222,7 @@ function cBonus(parts){const b={};UK.forEach(u=>b[u]={atk:0,def:0,hp:0});(parts|
 const cTier=(s,u)=>typeof s.tier==='number'?s.tier:((s.tier&&s.tier[u])||1);
 const cPow=(s,n)=>UK.reduce((a,u)=>a+(n[u]||0)*PWU[u]*Math.pow(SOG.tierGrowth,cTier(s,u)-1),0);
 /* Marschgröße */
-function marchCap(hq,offList,flat){const M=CB.march,f=flat||{},base=M.base+M.perHQ*(hq-1)+(f.research??M.researchFlat)+(f.vip??M.vipFlat),pct=(marchOffBonus(offList||[]).marchSize||0);
+function marchCap(hq,offList,flat){const M=CB.march,f=flat||{},base=M.base+M.perHQ*(hq-1)+(f.research??M.researchFlat)+(f.vip??(M.vipFlat+vipB('marchFlat'))),pct=(marchOffBonus(offList||[]).marchSize||0);
  return{base,pct,cap:Math.floor(base*(1+pct))}}
 /* Rebellenlager-Vorschlag */
 function npcRebel(L){const R=CB.npcRebel,tot=Math.round(R.perL*L),tr={};UK.forEach(u=>tr[u]=Math.round(tot*R.mix[u]));return{troops:tr,tier:Math.min(TMAXT,Math.ceil(L/3))}}
@@ -1278,6 +1278,71 @@ function cText(res,ttl){const f=x=>x>=100?Math.round(x).toLocaleString('de-DE'):
  L.push('',`**Ergebnis: ${res.win==='A'?'SIEG Angreifer':'SIEG Verteidiger'}** – ${res.end}`);
  [['Angreifer',res.A],['Verteidiger',res.D]].forEach(([n,s])=>L.push(`${n}: verloren ${tr(s.lost)} → verwundet ${tr(s.wounded)}, gefallen ${tr(s.dead)} · Kampfkraft ${f(s.pow0)} → ${f(s.powLeft)}`));
  L.push(`XP für Kommandant und jeden Marsch-Offizier: ${res.xp}`);return L.join('\n')}
+/* =====================================================================
+   VIP & BESCHLEUNIGER (Roadmap-Schritt 2) – Datenmodell, Formeln, Verrechnung.
+   Noch ohne eigene Bildschirme. Alle Zahlen offen zum Prüfen.
+   ===================================================================== */
+SOG.vip={
+ maxLv:12,
+ // VIP-Punkte (gesamt), ab denen eine Stufe erreicht ist (Index = Stufe). VIP 1 hat jeder.
+ need:[0,0,200,1000,3000,7500,15000,30000,60000,120000,250000,500000,1000000],
+ permanent:true,                  // Stufe und Boni gelten dauerhaft – keine Aktivierungszeit, keine Punkte verfallen
+ daily:{base:100,perDay:20,max:300},  // Login: min(300, 100 + 20·(Serie−1)) Punkte; ein verpasster Tag setzt die Serie auf 1
+ items:{vp100:100,vp500:500,vp1000:1000,vp5000:5000},   // VIP-Punkte als Gegenstand (Events, Shop)
+ // Boni je Stufe (Index 1…12). Anteile, z. B. .10 = 10 %
+ bon:{
+  buildTime:   [0,0,.03,.05,.08,.10,.12,.14,.16,.18,.20,.22,.25],   // Bautempo
+  researchTime:[0,0,0,.03,.05,.07,.09,.11,.13,.15,.17,.19,.20],     // Forschungstempo
+  trainTime:   [0,0,0,0,.05,.05,.08,.10,.12,.15,.15,.18,.20],       // Ausbildung + Tier-Beförderung
+  healTime:    [0,0,0,.05,.05,.08,.10,.12,.15,.15,.18,.20,.25],     // Heilung im Lazarett
+  resProd:     [0,0,.05,.05,.08,.10,.12,.15,.18,.20,.22,.25,.30],   // Rohstoff-Produktion
+  marchSpeed:  [0,0,0,0,0,.05,.05,.08,.10,.10,.12,.15,.15],         // Marschtempo
+  marchFlat:   [0,0,0,0,0,0,50,100,150,200,250,300,400],            // flache Marschgröße (geht in die Grundgröße aus Schritt 1)
+  hospCap:     [0,0,0,.05,.05,.10,.10,.15,.15,.20,.20,.25,.30],     // Lazarett-Kapazität
+  xp:          [0,0,0,0,0,0,0,.05,.05,.10,.10,.15,.20],             // Kampf-XP für Kommandant und Offiziere
+  all_atk:     [0,0,0,0,0,0,0,0,.02,.03,.04,.05,.06],               // Angriff aller Truppen
+  all_def:     [0,0,0,0,0,0,0,0,0,.02,.03,.04,.05],                 // Verteidigung aller Truppen
+  freeSec:     [0,10,30,60,90,120,180,240,300,420,600,900,1200]}    // Bau gratis beenden, wenn Restzeit ≤ so viele Sekunden
+};
+// Gesamt-Obergrenzen: Offiziers-Posten (bereits auf ihre eigene Grenze gekappt) + VIP zusammen.
+// Technologien (Konstruktion, Wissenschaft …) wirken weiter getrennt und multiplikativ.
+SOG.limits={buildTime:.50,researchTime:.50,trainTime:.50,healTime:.50,resProd:.60,marchSpeed:.50};
+SOG.speedups={
+ dur:{'1m':60,'5m':300,'15m':900,'60m':3600,'3h':10800,'8h':28800},
+ types:{univ:'Universal',build:'Bau',research:'Forschung',train:'Ausbildung',heal:'Lazarett'},
+ fit:{b:['build','univ'],r:['research','univ'],t:['train','univ'],p:['train','univ'],h:['heal','univ']},  // zweckgebunden zuerst, dann universal
+ start:{univ_5m:5,univ_60m:1,build_15m:3,research_15m:2,train_15m:2,heal_5m:3}
+};
+const VIP=SOG.vip,SPD=SOG.speedups;
+const newVip=()=>({pts:0,streak:0,last:''});
+function vipLv(p){p=p??((S&&S.vip)?S.vip.pts:0);let L=1;for(let i=2;i<=VIP.maxLv;i++)if(p>=VIP.need[i])L=i;return L}
+const vipB=(k,L)=>{const a=VIP.bon[k];return a?(a[L??vipLv()]||0):0};
+const vipNext=()=>{const L=vipLv();return L>=VIP.maxLv?null:{lv:L+1,need:VIP.need[L+1],left:VIP.need[L+1]-S.vip.pts}};
+const vipDaily=st=>Math.min(VIP.daily.max,VIP.daily.base+VIP.daily.perDay*(st-1));
+const dayStr=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function vipLogin(t){t=t??Date.now();const d=dayStr(t);if(S.vip.last===d)return 0;S.vip.streak=S.vip.last===dayStr(t-864e5)?S.vip.streak+1:1;S.vip.last=d;const p=vipDaily(S.vip.streak);S.vip.pts+=p;return p}
+function vipAdd(p){const L0=vipLv();S.vip.pts+=p;return vipLv()>L0}
+/* Tempo-/Produktions-Anteil gesamt = Offiziere + VIP, gekappt auf SOG.limits */
+function speedShare(k,off){const o=off??((S&&S.off)?(baseOffBonus()[k]||0):0),v=vipB(k),lim=SOG.limits[k]??1;return{off:o,vip:v,sum:o+v,total:Math.min(lim,o+v),capped:o+v>lim}}
+const vipXP=x=>Math.round(x*(1+vipB('xp')));
+const vipCombat=()=>{const a=vipB('all_atk'),d=vipB('all_def');return a||d?[{n:`VIP ${vipLv()}`,v:{all_atk:a,all_def:d}}]:[]};
+/* ---------- Beschleuniger ---------- */
+const spItems=()=>S.items||(S.items={...SPD.start});
+function spQueue(k,key){return k==='b'?S.bq.find(b=>b.pid===key):k==='t'?S.tq:k==='h'?S.healq:k==='p'?S.pq:k==='r'?S.rq:null}
+/* Einen Beschleuniger-Typ einsetzen. Es werden nie mehr Stück verbraucht als die Restzeit braucht. */
+function useSpeed(k,key,item,n=1){const q=spQueue(k,key);if(!q)return{ok:false,why:'Kein laufender Auftrag'};const i=item.indexOf('_'),ty=item.slice(0,i),d=item.slice(i+1);
+ if(!SPD.fit[k].includes(ty))return{ok:false,why:'Beschleuniger passt nicht zu diesem Auftrag'};const inv=spItems(),dur=SPD.dur[d],rem=Math.max(0,(q.end-now())/1000);
+ n=Math.min(n,inv[item]||0,Math.ceil(rem/dur));if(n<=0)return{ok:false,why:'Nicht vorhanden'};inv[item]-=n;q.end=Math.max(now(),q.end-n*dur*1000);
+ return{ok:true,used:n,cut:Math.min(rem,n*dur),over:Math.max(0,n*dur-rem),done:q.end<=now()}}
+/* Plan „Restzeit abschließen“: große vor kleinen, zweckgebunden vor universal, nur ganze Stück, die nicht über die Restzeit hinausgehen
+   → kein Überschuss. Der kleine Rest wird per Gold (1 Gold je 15 s) oder – beim Bau – gratis (VIP) abgeschlossen. */
+function speedPlan(k,key){const q=spQueue(k,key);if(!q)return null;const inv=spItems(),rem=Math.max(0,Math.ceil((q.end-now())/1000)),free=k==='b'?vipB('freeSec'):0,ds=Object.entries(SPD.dur).sort((a,b)=>b[1]-a[1]);
+ let left=Math.max(0,rem-free);const use=[];
+ for(const[d,sec]of ds)for(const ty of SPD.fit[k]){const it=ty+'_'+d,n=Math.min(inv[it]||0,Math.floor(left/sec));if(n>0){use.push({it,n,sec});left-=n*sec}}
+ return{rem,free,use,cut:rem-free-left>0?rem-Math.max(0,free)-left:0,left,gold:left>0?Math.max(1,Math.ceil(left/15)):0,goldOnly:spCost(k,rem),over:0}}
+function speedFinish(k,key,payGold=true){const p=speedPlan(k,key);if(!p)return null;const q=spQueue(k,key),inv=spItems();
+ p.use.forEach(u=>{inv[u.it]-=u.n;q.end-=u.n*u.sec*1000});
+ if(p.left>0){if(!payGold||S.gold<p.gold)return{...p,finished:false};S.gold-=p.gold}q.end=Math.min(q.end,now());return{...p,finished:true}}
 function score(a,e,bonus,hpb=0,me=false,defb=null){const en=UK.reduce((s,u)=>s+(e[u]||0),0);let A=0,H=0,D=0;if(defb==null)defb=me===true?defBonus():0;
  UK.forEach(t=>{if(!a[t])return;let m=0;if(!en)m=1;else UK.forEach(u=>m+=(e[u]||0)/en*MULT(t,u));const tm=me===true?tmul(t):typeof me==='function'?me(t):1,tc=me===true&&m>1?.02*TL('tactic'):0,
   ra=me===true?.04*TL(t+'A'):0,rd=me===true?.04*TL(t+'D'):0,rh=me===true?.04*TL(t+'H'):0;
@@ -1347,7 +1412,7 @@ function battleFx(x,y,win){const bp=P(x+.5,y+.5,10),n=now();for(let i=0;i<4;i++)
 const hospFree=()=>Math.max(0,hospCap()-UK.reduce((s,u)=>s+S.wounded[u],0));
 function myResearch(){const v={};UK.forEach(u=>{v[u+'_atk']=atkBonus()+.04*TL(u+'A');v[u+'_def']=defBonus()+.04*TL(u+'D');v[u+'_hp']=hpBonus()+.04*TL(u+'H')});return v}
 function playerAtkSide(off,troops,air){const ab=air&&S.air?airBon():null;
- return cSide({name:MYN(),troops,tier:{...S.tier},off:off||[],research:myResearch(),extra:ab?[{n:`Bomber Stufe ${S.air.lv}`,v:{all_atk:ab.atk,all_def:ab.def,all_hp:ab.hp}}]:[],hospFree:hospFree(),ctx:'attack'})}
+ return cSide({name:MYN(),troops,tier:{...S.tier},off:off||[],research:myResearch(),extra:[...vipCombat(),...(ab?[{n:`Bomber Stufe ${S.air.lv}`,v:{all_atk:ab.atk,all_def:ab.def,all_hp:ab.hp}}]:[])],hospFree:hospFree(),ctx:'attack'})}
 function repPack(res){const R=o=>{const x={};UK.forEach(u=>{const v=Math.round(o[u]||0);if(v)x[u]=v});return x};
  return{rounds:res.rounds.map(r=>({r:r.r,ad:Math.round(r.aDmg),dd:Math.round(r.dDmg),ak:R(r.aKill),dk:R(r.dKill),la:R(r.left[0]),ld:R(r.left[1])})),end:res.end,
   parts:res.aParts.map(p=>({n:p.n,v:p.v})),dparts:res.dParts.map(p=>({n:p.n,v:p.v})),flags:res.flags,pow:[res.A.pow0,res.A.powLeft,res.D.pow0,res.D.powLeft]}}
@@ -1358,7 +1423,7 @@ function battle(m,t){const L=t.L,A={...m.troops},D0={...t.army};stInit();const D
  const res=simBattle(playerAtkSide(m.off,A,m.air),cSide({name:`Rebellenlager Stufe ${L}`,troops:D,tier:t.tier||1,ctx:'npc'})),win=res.win==='A';
  const dLost={};UK.forEach(u=>dLost[u]=win?(D0[u]||0):(res.D.lost[u]||0)+(bk?bk[u]:0));
  applyAttLoss(m,res);UK.forEach(u=>t.army[u]=Math.max(0,(t.army[u]||0)-dLost[u]));const kills=usum(dLost);S.st.kills+=kills;if(win&&S.air)S.air.parts+=L*2;
- const xp=res.xp+(bk?Math.round(armyPow(bk)*CB.xp.perPow):0),oxp=giveXP(xp,m.off);let loot=null;
+ const xp=vipXP(res.xp+(bk?Math.round(armyPow(bk)*CB.xp.perPow):0)),oxp=giveXP(xp,m.off);let loot=null;
  if(win){loot={};RES.forEach(r=>loot[r]=Math.round(L*L*60*(.6+Math.random()*.8)));loot.gold=L*3;m.loot=loot;S.stat.wins++;S.st.rebels++;S.st.atkWin++;
   S.ents=S.ents.filter(e=>e!==t);spawn('rebel',25);evPts(L*150)}else S.st.atkLoss++;
  const ab=addAirBon({atk:atkBonus(),hp:hpBonus(),def:defBonus()},m.air);
@@ -1371,7 +1436,7 @@ function battle(m,t){const L=t.L,A={...m.troops},D0={...t.army};stInit();const D
 function cityBattle(m,e){cityUpd(e);stInit();const A={...m.troops},D0={...e.army},D={...D0},bk=bombRun(m,D),wf=wallFactor(A),wv=SOG.wallPerLv.npc*e.wall*wf,free=hospFree();
  const res=simBattle(playerAtkSide(m.off,A,m.air),cSide({name:`${e.name} (Stufe ${e.L})`,troops:D,tier:e.tier,wall:{lv:e.wall,v:wv},ctx:'defendCity'})),win=res.win==='A';
  applyAttLoss(m,res);const dw={},ddead={};UK.forEach(u=>{dw[u]=res.D.wounded[u]||0;ddead[u]=(res.D.dead[u]||0)+(bk?bk[u]:0);e.army[u]=Math.max(0,e.army[u]-(res.D.lost[u]||0)-(bk?bk[u]:0))});
- const kills=usum(ddead);S.st.kills+=kills;const xp=res.xp,oxp=giveXP(xp,m.off);let loot=null;
+ const kills=usum(ddead);S.st.kills+=kills;const xp=vipXP(res.xp),oxp=giveXP(xp,m.off);let loot=null;
  if(win){const cap=carry(m.troops),avail=RES.reduce((s,r)=>s+e.res[r]*.6,0),k=avail?Math.min(1,cap/avail):0;loot={};RES.forEach(r=>{loot[r]=Math.floor(e.res[r]*.6*k);e.res[r]-=loot[r]});
   m.loot=loot;if(S.air)S.air.parts+=e.L*5;S.st.cityWin++;S.st.atkWin++;S.st.plunder+=RES.reduce((s,r)=>s+loot[r],0);e.burn=now()+180000;evPts(e.L*200+kills)}else{S.st.cityLoss++;S.st.atkLoss++;evPts(kills*.5)}
  const db={atk:wv,hp:wv,def:wv};
@@ -1388,7 +1453,7 @@ function raidTick(n){S.raid=null;return false;if(!S.nextRaid){S.nextRaid=n+15000
   S.raid={at:n+45000,start:n,army:{inf:Math.round(base*w[0]/ws),tank:Math.round(base*w[1]/ws*.5),art:Math.round(base*w[2]/ws*.5),siege:Math.round(base*w[1]/ws*.4)}};SFX.alarm();toast('Rebellen marschieren auf deine Stadt zu!');return true}
  if(S.raid&&n>=S.raid.at){defend();S.raid=null;S.nextRaid=n+(180+Math.random()*120)*1000;return true}return false}
 function defend(){const my=S.troops,en=S.raid.army,wv=SOG.wallPerLv.player*S.lv.wall*wallFactor(en)+.04*hl('kranz'),any=UK.some(u=>my[u]>0),free=hospFree();
- const res=simBattle(cSide({name:'Rebellen',troops:en,tier:1,ctx:'npc'}),cSide({name:MYN(),troops:{...my},tier:{...S.tier},research:myResearch(),wall:{lv:S.lv.wall,v:wv},ctx:'defendCity',hospFree:free}));
+ const res=simBattle(cSide({name:'Rebellen',troops:en,tier:1,ctx:'npc'}),cSide({name:MYN(),troops:{...my},tier:{...S.tier},research:myResearch(),extra:vipCombat(),wall:{lv:S.lv.wall,v:wv},ctx:'defendCity',hospFree:free}));
  const win=any&&res.win==='D',lost={...res.D.lost},wd={...res.D.wounded};UK.forEach(u=>{my[u]=res.D.left[u]||0;S.wounded[u]+=wd[u]||0});
  let loot=null,stolen=null;if(win){loot={gold:5+S.lv.hq*2};S.gold+=loot.gold;S.stat.defWins++;cmdXP(Math.round((res.A.pow0-res.A.powLeft)*CB.xp.perPow));evPts(300)}else{stolen={};RES.forEach(r=>{stolen[r]=Math.floor(S.res[r]*.15);S.res[r]-=stolen[r]})}
  const cb=repPack({...res,aParts:res.dParts,dParts:res.aParts,flags:[]}),mine={...res.D.start},dead={...res.D.dead};cb.rounds=cb.rounds.map(x=>({r:x.r,ad:x.dd,dd:x.ad,ak:x.dk,dk:x.ak,la:x.ld,ld:x.la}));cb.pow=[cb.pow[2],cb.pow[3],cb.pow[0],cb.pow[1]];
@@ -2054,7 +2119,7 @@ window.act={
  tn(v){trainN=+v;$('#tnv').textContent=v;const T=U[trainSel],c=mul(ucost(trainSel),trainN),tt=trainN*T.t*tf()/((1+.05*TL('drill'))*(1+.05*S.lv.barracks));
   $('#tsum').innerHTML=`${costHTML(c)}<div class="small muted" style="margin-top:6px">Dauer ${fmtT(tt)}</div>`;const b=$('#tsum').nextElementSibling;b.disabled=!afford(c);b.textContent=`${trainN} ${T.n} ausbilden`},
  train(){const T=U[trainSel];if(S.tq||S.lv.barracks<T.un)return;const n=Math.min(trainN,maxTrain()),c=mul(ucost(trainSel),n);if(!afford(c))return toast('Nicht genug Rohstoffe');
-  pay(c);S.tq={u:trainSel,n,start:now(),end:now()+n*T.t*tf()/((1+.05*TL('drill'))*(1+.05*S.lv.barracks))*1000};refresh();save()},
+  pay(c);S.tq={u:trainSel,n,start:now(),end:now()+n*T.t*tf()*(1-speedShare('trainTime',0).total)/((1+.05*TL('drill'))*(1+.05*S.lv.barracks))*1000};refresh();save()},
  research(k){if(S.rq)return;const L=TL(k)+1,c=rcost(k,L);if(L>TECH[k].max||treq(k).length||!afford(c))return;pay(c);S.rq={t:k,L,start:now(),end:now()+rtime(k,L)*1000};refresh();save()},
  sl(u,v,id){const c=mCap().cap,oth=usum(pick)-pick[u];pick[u]=Math.max(0,Math.min(+v,c-oth,S.troops[u]));const el=document.querySelector(`input[oninput*="'${u}'"]`);if(el&&+el.value!==pick[u])el.value=pick[u];$('#sv-'+u).textContent=pick[u];$('#sum').innerHTML=sumHTML(id)},
  all(id,on){UK.forEach(u=>pick[u]=on?S.troops[u]:0);clampPick();renderSheet()},
@@ -2068,7 +2133,7 @@ window.act={
    const w=bubblePos(q);fx.push({k:'text',scene:'city',x:w.x,y:w.y-10,t0:now(),dur:1000,txt:'+'+fmtN(a),col:'#ffe7b0'});if(mode==='city')flyRes(r,w)});
   if(!got){toast('Lager voll – baue das Lagerhaus aus');return}SFX.coin();top();renderSheet()},
  heal(){if(S.healq)return;const c=healCost(),tot=UK.reduce((s,u)=>s+S.wounded[u],0);if(!tot||!afford(c))return;pay(c);const n={...S.wounded};UK.forEach(u=>S.wounded[u]=0);S.healq={n,start:now(),end:now()+healTime()*1000};refresh();save()},
- login(){if(S.login.last===today())return;const claimed=S.login.day>=7?0:S.login.day,g=LOGIN[claimed];S.login.day=claimed+1;S.login.last=today();addGive(g);closeSheet();showReward(`Login-Bonus Tag ${claimed+1}`,g,'Komm morgen wieder für die nächste Belohnung.');refresh();save()},
+ login(){if(S.login.last===today())return;const claimed=S.login.day>=7?0:S.login.day,g=LOGIN[claimed];S.login.day=claimed+1;S.login.last=today();addGive(g);const L0=vipLv(),vp=vipLogin(),up=vipLv()>L0;closeSheet();showReward(`Login-Bonus Tag ${claimed+1}`,g,`+${vp} VIP-Punkte (Serie ${S.vip.streak} ${S.vip.streak===1?'Tag':'Tage'})${up?` · VIP ${vipLv()} erreicht!`:''}. Komm morgen wieder für die nächste Belohnung.`);refresh();save()},
  loginOpen(){openSheet(loginSheet)},
  testOpen(){openSheet(()=>`<div class="sh-head"><div class="big">${ic('power','')}</div><div><h2>Testmodus</h2><div class="muted">Alles freischalten zum Ausprobieren</div></div></div>
   <div class="box small"><div class="kv"><span>Alle Gebäude inkl. Flugplatz</span><b>Stufe 26</b></div><div class="kv"><span>Alle Forschungen</span><b>voll erforscht</b></div><div class="kv"><span>Alle 4 Kommandanten</span><b>Stufe 10</b></div><div class="kv"><span>Alle Truppen</span><b>T9</b></div>
