@@ -237,3 +237,44 @@ Die Bauzeit in der Max-Tabelle ist also gewollt. Sie zählt aber nur in der Baul
 - **Prüfung:** Bei Stufe 20 mit 1 Stern hat Patrick allein +9,03 % Panzer-Angriff. Mit Jussi zusammen sind es +14,03 %, weil der Paar-Bonus +5 % (3 + 2·1) dazukommt.
 - **Alte Spielstände:** Ein alter Wert `'duo'` in einem Marsch wird zu Patrick + Jussi. Ein Stab-Posten mit `'duo'` geht an Patrick.
 - **Offen zur Entscheidung:** Sollen Patrick und Jussi später **getrennt** aufsteigen, mit eigener Stufe, eigenen Sternen und eigenen Fragmenten?
+
+## 14. Einzelnes Leveln für alle Offiziere und neue Porträts (Stand 10.12.2026, Speicherstand v8)
+**Datenmodell**
+- `S.off.duo` gibt es nicht mehr. Patrick und Jussi stehen jetzt wie alle anderen in `S.off.owned.patrick` und `S.off.owned.jussi`. Jeder hat eigene Werte für Stufe, XP, Sterne und Fragmente.
+- In `OFF.list` haben beide einen normalen Eintrag (`r:'gold'`, `duo:true`), der automatisch aus `OFF.duo.members` erzeugt wird. XP, Handbücher, Beförderung und Fähigkeiten laufen deshalb über dieselben Funktionen wie bei allen Offizieren.
+- Beim Start sind beide im Kader, jeweils auf Stufe 1 mit 0 Sternen.
+
+**Rekrutierung**
+- Ein Legendär-Treffer (5 % oder die Pity bei der 50. Gold-Ziehung) gibt `duoFragsOnGold` = 10 Fragmente.
+- Sie gehen per Zufall zu 50 % an Patrick und zu 50 % an Jussi.
+- Testlauf mit 4000 Gold-Ziehungen: 203 Legendär-Treffer, davon 107 für Patrick und 96 für Jussi.
+
+**Paar-Bonus** (nur wenn beide im selben Marsch sind)
+- Paar-Sterne = `min(Sterne Patrick, Sterne Jussi)`
+- Paar-Stufe = `min(Stufe Patrick, Stufe Jussi)`
+- Synergie-Wert = `base + perStar · Paar-Sterne`
+- Duo-Fähigkeiten werden frei, wenn die Paar-Stufe 20 (Eiserner Himmel) bzw. 40 (Unzertrennlich) erreicht. Ihr Wert ist `base + perStar · Paar-Sterne`.
+- Der schwächere Partner bremst also das Paar. Das ist ein Anreiz, beide zu leveln.
+- Beispiel: Patrick hat Stufe 20 mit 2 Sternen, Jussi Stufe 12 mit 1 Stern.
+  - Patrick allein: Panzer-Angriff +10,21 %
+  - Beide zusammen: Panzer-Angriff +15,21 % (+3 + 2·1)
+  - Eiserner Himmel ist noch gesperrt, weil die Paar-Stufe erst 12 ist.
+
+**Migration v7 → v8**
+- Alter Duo-Datensatz: Beide übernehmen Stufe, XP und Sterne.
+- Duo-Fragmente werden geteilt, Patrick bekommt aufgerundet die Hälfte, Jussi den Rest.
+- Ein Posten `'duo'` geht an Patrick.
+- Ein laufender Marsch mit `'duo'` wird zu Patrick + Jussi.
+
+**Porträts**
+- Alle 12 Offiziere haben ein Porträt, ausgeschnitten aus der Kader-Übersicht.
+- Spielgrafiken: `game/sprites/off_<id>.webp` mit 384 px.
+- Originale: `assets/commanders/officer_<id>.png` sowie `legendary_patrick_v2.png` und `legendary_jussi_v2.png`.
+- Jussi hat jetzt grüne Augen.
+- Das Spiel verwendet zuerst `off_<id>`. Die alten Bilder bleiben als Reserve.
+- Die Ausschnitte stammen aus einem Übersichtsbild und sind deshalb klein. Die Karten sind scharf, in der großen Detailansicht wirken die Bilder weicher.
+
+**Bildschirme**
+- Kader: 12 einzelne Karten.
+- Detailansicht von Patrick oder Jussi: eigene Beförderung, eigene Handbücher und eigene Fähigkeiten. Dazu eine Paar-Box mit Stufe und Sternen des Partners und dem Hinweis, dass sich die Paar-Stärke nach dem schwächeren Partner richtet.
+- Duo-Bereich: Bei jedem Mitglied stehen eigene Stufe und Sterne, in der Mitte die Paar-Stärke. Unten ist die Box „Einzeln verbessern“ mit einem Sprung zur jeweiligen Detailansicht.
