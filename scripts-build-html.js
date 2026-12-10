@@ -7,7 +7,10 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.webp')).sort()) {
   data[f.replace('.webp', '')] = 'data:image/webp;base64,' + fs.readFileSync(dir + '/' + f).toString('base64');
 }
 let html = fs.readFileSync(__dirname + '/game/prototype.html', 'utf8');
-const inject = '<script>window.SPR_DATA=' + JSON.stringify(data) + ';</script>\n';
+// Zentrale Asset-Registry (aus art/v3/manifest.json + art/game-mapping.json, erzeugt von scripts/build_v3_assets.py)
+const regPath = __dirname + '/game/assets-registry.json';
+const reg = fs.existsSync(regPath) ? fs.readFileSync(regPath, 'utf8') : 'null';
+const inject = '<script>window.SPR_DATA=' + JSON.stringify(data) + ';window.SOG_ASSETS=' + reg + ';</script>\n';
 const i = html.indexOf('<script>');
 html = html.slice(0, i) + inject + html.slice(i);
 fs.writeFileSync(__dirname + '/game/prototypeHtml.ts',

@@ -1,11 +1,14 @@
 // AUTOMATISCH ERZEUGT von scripts-build-server.js aus game/prototype.html – nicht von Hand ändern.
-// 91 Top-Level-Definitionen. Gleiche Formeln wie in der App.
+// 92 Top-Level-Definitionen. Gleiche Formeln wie in der App.
 /* eslint-disable */
 export function makeModel(S){
 const SOG={
- version:8,
- maxBuildLv:30,                 // Gebäude-Stufen 1–30
- maxTier:10,                    // Truppen-Stufen T1–T10
+ version:9,
+ maxBuildLv:30,                 // Design-Obergrenze Gebäude (Formeln, Zeppelin-Verhältnis) – aktiv spielbar ist caps.build
+ maxTier:10,                    // Design-Obergrenze Truppen (Formeln, NPC-Rebellen) – aktiv spielbar ist caps.tier
+ // V3: aktueller Inhaltsstand. Gebäude 27–30 und Truppen ab T10 sind gesperrte Update-Reserven
+ // (Formeln bleiben gültig; ein späteres Update hebt nur diese zwei Zahlen an).
+ caps:{build:26,tier:9},
  // 4 Kernressourcen (Reihenfolge = Anzeige oben)
  res:{food:{n:'Rationen'},steel:{n:'Stahl'},fuel:{n:'Treibstoff'},ammo:{n:'Munition'}},
  // Truppen: Werte gelten für T1. row = Reihe im Kampf (1 = vorne). Schritt 1: Artillerie 30/8/25 → 40/8/30, damit sie Infanterie kontert (siehe Konter-Matrix)
@@ -126,7 +129,7 @@ const UK=Object.keys(SOG.troops),BEATS=SOG.beats;
 const usum=o=>UK.reduce((s,u)=>s+((o&&o[u])||0),0);
 const PWU={};
 UK.forEach(u=>PWU[u]=SOG.troops[u].pow);
-const TREQ=SOG.tierReqBarracks,TMAXT=SOG.maxTier,EV_DUR=30*60*1000;
+const TREQ=SOG.tierReqBarracks,TMAXT=SOG.caps.tier,TDES=SOG.maxTier,EV_DUR=30*60*1000;
 const TECH={
  agri:{c:'eco',r:1,n:'Landwirtschaft',e:.05,u:'%',d:'Nahrungsproduktion',max:10},
  metal:{c:'eco',r:1,n:'Metallurgie',e:.05,u:'%',d:'Stahlproduktion',max:10},
@@ -171,6 +174,13 @@ const TECH={
  aeroS:{c:'air',r:4,n:'Strahltriebwerke',e:.03,u:'%',d:'Marschtempo mit Zeppelin',max:10,air:5,req:{bombT:5}},
  counter:{c:'def',r:4,n:'Gegenschlag',e:.03,u:'%',d:'Angriff der Verteidiger',max:15,req:{bunker:3}}};
 const TK=Object.keys(TECH),TL=k=>(S.tech&&S.tech[k])||0,TMAX=TK.reduce((s,k)=>s+TECH[k].max,0);
+SOG.shop={
+ currency:'EUR',
+ products:[
+  {id:'starter',productId:'sog.pack.starter',n:'Startpaket',price:1.99,once:1,rewards:{gold:300,food:3000,steel:3000,fuel:1500,ammo:1500},asset:'icon.pack_premium',d:'Einmal pro Konto'},
+  {id:'builder',productId:'sog.unlock.builder2',n:'Zweiter Bautrupp',price:2.99,once:1,rewards:{builder:1},asset:'icon.sp_build',d:'Dauerhaft zwei Gebäude gleichzeitig bauen'},
+  {id:'g1',productId:'sog.gold.s',n:'Gold S',price:0.99,rewards:{gold:100},asset:'icon.pack_basic'},
+  {id:'g2',productId:'sog.gold.l',n:'Gold L',price:4.99,rewards:{gold:620},asset:'icon.gold',d:'Rund 23 % mehr Gold pro Euro als Gold S'}]};
 const NAMES=['Stahlwolf','Nordwacht','Eisenherz','RoterFalke','Kaiserjäger','Sturmgrau','Donnerberg','Wüstenfuchs','Blaue Lanze','Feldmarschall','Ostfront','Grenzposten'];
 const $=s=>document.querySelector(s),now=()=>Date.now(),pad=n=>String(n).padStart(2,'0');
 function fmtT(s){s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`}
@@ -212,7 +222,7 @@ const cTier=(s,u)=>typeof s.tier==='number'?s.tier:((s.tier&&s.tier[u])||1);
 const cPow=(s,n)=>UK.reduce((a,u)=>a+(n[u]||0)*PWU[u]*Math.pow(SOG.tierGrowth,cTier(s,u)-1),0);
 function marchCap(hq,offList,flat){const M=CB.march,f=flat||{},base=M.base+M.perHQ*(hq-1)+(f.research??M.researchFlat)+(f.vip??(M.vipFlat+vipB('marchFlat'))),pct=(marchOffBonus(offList||[]).marchSize||0);
  return{base,pct,cap:Math.floor(base*(1+pct))}}
-function npcRebel(L){const R=CB.npcRebel,tot=Math.round(R.perL*L),tr={};UK.forEach(u=>tr[u]=Math.round(tot*R.mix[u]));return{troops:tr,tier:Math.min(TMAXT,Math.ceil(L/3))}}
+function npcRebel(L){const R=CB.npcRebel,tot=Math.round(R.perL*L),tr={};UK.forEach(u=>tr[u]=Math.round(tot*R.mix[u]));return{troops:tr,tier:Math.min(TDES,Math.ceil(L/3))}}
 function cSide(o){const parts=[],flags=[],off=normOff(o.off||[]).slice(0,OFF.marchSlots);
  if(o.research)parts.push({n:'Forschung',v:o.research});(o.extra||[]).forEach(p=>parts.push(p));
  if(off.length){const ob=marchOffBonus(off);parts.push({n:'Offiziere: '+off.map(id=>OFF.list[id].n).join(', ')+(duoTogether(off)?' (inkl. Paar-Bonus)':''),v:ob})}
