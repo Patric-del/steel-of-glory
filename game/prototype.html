@@ -20,6 +20,7 @@ button{font:inherit;color:inherit}
 .ic{width:1em;height:1em;vertical-align:-.15em;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .tbadge{display:inline-block;font:700 11px/1 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#d4a73a;color:#111;padding:3px 6px;border-radius:4px;vertical-align:middle}
+img.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));transform:scale(1.25)}
 </style>
 </head>
 <body>
@@ -338,11 +339,12 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 </style>
 <script>
 {
-const MAXL=26,CG=24,WG=32,BX=16,BY=16,TW=64,TH=32,KEY='eisenfront_proto_v2';
+const MAXL=26,CG=24,WG=32,BX=10,BY=18,TW=64,TH=32,KEY='eisenfront_proto_v2';
 const LOGIN=[{gold:20},{food:1000,steel:1000},{gold:40},{fuel:1000,money:1000},{gold:60},{inf:30},{gold:150,tank:10}];
 const RES=['food','steel','fuel','money'];
 const RN={food:'Nahrung',steel:'Stahl',fuel:'Treibstoff',money:'Geld'};
-const ic=(n,c='ic')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
+const ic=(n,c='ic')=>{const d=window.SPR_DATA;if(c==='ic'&&d&&d['i_'+n])return `<img class="${c} pic" src="${d['i_'+n]}" alt="">`;return `<svg class="${c}"><use href="#i-${n}"/></svg>`};
+setTimeout(()=>{document.querySelectorAll('.pw svg.ic use,.goldb svg.ic use').forEach(u=>{const n=(u.getAttribute('href')||'').slice(3);const d=window.SPR_DATA;if(d&&d['i_'+n]){const sv=u.parentNode;const im=document.createElement('img');im.className=sv.getAttribute('class')+' pic';im.src=d['i_'+n];sv.replaceWith(im)}})},0);
 const TYPES={
  hq:{n:'Hauptquartier',cost:{food:120,steel:120,fuel:40,money:60},t:15,d:'Herz deiner Stadt. Seine Stufe begrenzt alle anderen Gebäude und ist deine Kommandantenstufe.'},
  farm:{n:'Farm',cost:{food:30,steel:40,money:10},t:6,prod:'food',rate:1.2,d:'Produziert Nahrung für deine Truppen.'},
@@ -464,7 +466,15 @@ function noise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,f=
 let S,TER=[];
 function buildTerrain(){TER=[];for(let y=0;y<WG;y++)for(let x=0;x<WG;x++){const d=Math.hypot(x-BX,y-BY),n=noise(x/5,y/5,S.seed)*.65+noise(x/2.3,y/2.3,S.seed+7)*.35;
  TER.push(d<2.6?'g':n<.27?'w':n>.75?'m':n>.6?'f':'g')}}
-const ter=(x,y)=>x<0||y<0||x>=WG||y>=WG?'w':TER[y*WG+x];
+const ter=(x,y)=>x<0||y<0||x>=WG||y>=WG?'w':(WTER?WTER[y*WG+x]:TER[y*WG+x]);
+/* ---------- Gemalte Weltkarte: Bild + daraus gelesenes Gelände ---------- */
+const WA=[1.5327988,0.0226016,-0.0082188,1.3725330,-1066.9266,0.7397];let WTER=null,WIMG=null;
+function worldImg(){if(WIMG)return WIMG;const d=window.SPR_DATA;if(!d||!d.worldmap)return null;const im=SPR.worldmap||(SPR.worldmap=Object.assign(new Image(),{src:d.worldmap}));if(!(im.complete&&im.naturalWidth))return null;WIMG=im;buildWTer(im);return im}
+function buildWTer(im){try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const D=x.getImageData(0,0,c.width,c.height).data;
+ const det=WA[0]*WA[3]-WA[2]*WA[1],t=[];for(let gy=0;gy<WG;gy++)for(let gx=0;gx<WG;gx++){const w=P(gx+.5,gy+.5),X=w.x-WA[4],Y=w.y-WA[5],ix=Math.round((WA[3]*X-WA[2]*Y)/det),iy=Math.round((-WA[1]*X+WA[0]*Y)/det);
+  let k='w';if(ix>=0&&iy>=0&&ix<c.width&&iy<c.height){const i=(iy*c.width+ix)*4,r=D[i],g=D[i+1],b=D[i+2];k=b>r+15&&b>g?'w':(g>r&&r+g+b<240)?'f':(r>g+4&&r>95)?'m':'g'}t.push(k)}
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const i=(BY+dy)*WG+BX+dx;if(t[i]!=='g')t[i]='g'}
+ WTER=t;if(S&&S.ents)S.ents.forEach(e=>{if(ter(e.x,e.y)!=='g'||Math.hypot(e.x-BX,e.y-BY)<2.5){const f=freeTile(15);if(f){e.x=f.x;e.y=f.y}}})}catch(e){WTER=null}}
 function freeTile(maxD){for(let k=0;k<400;k++){const x=Math.floor(Math.random()*WG),y=Math.floor(Math.random()*WG),d=Math.hypot(x-BX,y-BY);
  if(d<2.5||d>maxD||ter(x,y)!=='g'||S.ents.some(e=>Math.abs(e.x-x)<1&&Math.abs(e.y-y)<1))continue;return{x,y,d}}return null}
 function spawn(kind){const f=freeTile(15);if(!f)return;const L=Math.min(6,Math.max(1,Math.round(f.d/2.6)+(Math.random()<.3?1:0)-(Math.random()<.2?1:0)));
@@ -860,8 +870,10 @@ function drawCity(n){const bg=cityImg();if(!bg)return drawCityGrid(n);
  items.sort((a,b)=>a.z-b.z).forEach(i=>i.f());
  if(S.air&&S.air.busy){const f=(n/9000)%1,a=f*Math.PI*2,c=P(12+Math.cos(a)*9,12+Math.sin(a)*9,140);bomber(c.x,c.y,.9,a+Math.PI)}}
 
-function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=[],push=(z,f)=>items.push({z,f});
- for(let y=0;y<WG;y++)for(let x=0;x<WG;x++){const p=P(x+.5,y+.5);if(p.x<tl.x-TW||p.x>br.x+TW||p.y<tl.y-TH*2||p.y>br.y+TH*2)continue;
+function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=[],push=(z,f)=>items.push({z,f});const wi=worldImg();
+ if(wi){ctx.save();ctx.beginPath();const q=[P(0,0),P(WG,0),P(WG,WG),P(0,WG)];ctx.moveTo(q[0].x,q[0].y);q.slice(1).forEach(v=>ctx.lineTo(v.x,v.y));ctx.closePath();ctx.clip();ctx.transform(...WA);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(wi,0,0);ctx.restore();
+  ctx.strokeStyle='rgba(255,230,160,.35)';ctx.lineWidth=3;poly([P(0,0),P(WG,0),P(WG,WG),P(0,WG)],null,'rgba(255,230,160,.35)')}
+ if(!wi)for(let y=0;y<WG;y++)for(let x=0;x<WG;x++){const p=P(x+.5,y+.5);if(p.x<tl.x-TW||p.x>br.x+TW||p.y<tl.y-TH*2||p.y>br.y+TH*2)continue;
   const t=ter(x,y),h=hash(x,y,5);
   if(t==='w'){tile(x,y,'#2f6383');if(h<.3){const a=P(x+.3+((n/4000+h)%1)*.4,y+.5);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(a.x-4,a.y,8,1)}}
   else{tile(x,y,t==='f'?(h<.5?'#3d5f31':'#416534'):h<.5?'#56793f':h<.8?'#5a7e43':'#5f8447');
@@ -870,13 +882,13 @@ function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=
    if(t==='m')push(x+y+1,()=>{const b=P(x+.5,y+.5),hh=26+h*14;ctx.fillStyle='#6d6e68';ctx.beginPath();ctx.moveTo(b.x-30,b.y+8);ctx.lineTo(b.x,b.y-hh);ctx.lineTo(b.x+30,b.y+8);ctx.fill();ctx.fillStyle='#8c8d86';ctx.beginPath();ctx.moveTo(b.x,b.y-hh);ctx.lineTo(b.x+30,b.y+8);ctx.lineTo(b.x+4,b.y+12);ctx.fill();
     ctx.fillStyle='#eef';ctx.beginPath();ctx.moveTo(b.x,b.y-hh);ctx.lineTo(b.x+8,b.y-hh+10);ctx.lineTo(b.x-7,b.y-hh+10);ctx.fill()})}}
  // own base
- push(BX+BY+1.2,()=>{const x=BX,y=BY;const hl=S.lv.hq;if(sprDraw(hl>=14?'wcity_3':hl>=6?'wcity_2':'wcity_1',x+.5,y+.5,1.9,12)){const l=P(x+.5,y+.5,-24);label(l.x,l.y+4,'Deine Stadt',`Stufe ${hl}`);return}poly([P(x-.4,y-.4),P(x+1.4,y-.4),P(x+1.4,y+1.4),P(x-.4,y+1.4)],'#6f8a52');
+ push(BX+BY+1.2,()=>{const x=BX,y=BY;const hl=S.lv.hq;if(sprDraw(hl>=14?'wb_3':hl>=6?'wb_2':'wb_1',x+.5,y+.5,1.9,12)){const l=P(x+.5,y+.5,-24);label(l.x,l.y+4,'Deine Stadt',`Stufe ${hl}`);return}poly([P(x-.4,y-.4),P(x+1.4,y-.4),P(x+1.4,y+1.4),P(x-.4,y+1.4)],'#6f8a52');
   [[x-.4,y-.4,x+1.4,y-.25],[x-.4,y-.4,x-.25,y+1.4]].forEach(a=>gbox(...a,0,9,'#9a8f7a'));gbox(x+.1,x===x?y+.1:0,x+.9,y+.9,0,16,'#b9ab8c');roofX(x+.05,y+.05,x+.95,y+.95,16,10,'#4c5a66','#b9ab8c');
   gbox(x-.4,y+1.25,x+1.4,y+1.4,0,9,'#9a8f7a');gbox(x+1.25,y-.4,x+1.4,y+1.4,0,9,'#9a8f7a');flag(x+.5,y+.5,26,22,'#e0a83e',n);const l=P(x+.5,y+.5,-24);label(l.x,l.y+4,'Deine Stadt',`Stufe ${S.lv.hq}`)});
  S.ents.forEach(e=>{const x=e.x,y=e.y,p=P(x+.5,y+.5);if(p.x<tl.x-TW*2||p.x>br.x+TW*2||p.y<tl.y-TH*4||p.y>br.y+TH*3)return;
   push(x+y+1,()=>{
    if(e.id===sel.ent){ctx.lineWidth=2.5;poly([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],null,'#ffd36a')}
-   {const sk=e.k==='rebel'?(e.L>=5?'rebel_3':e.L>=3?'rebel_2':'rebel_1'):e.k==='field'?'field_'+e.r:e.k==='city'?(e.L>=14?'wcity_3':e.L>=6?'wcity_2':'wcity_1'):null;
+   {const sk=e.k==='rebel'?(e.L>=5?'wr_3':e.L>=3?'wr_2':'wr_1'):e.k==='field'?'wn_'+e.r:e.k==='city'?(e.L>=14?'wb_3':e.L>=6?'wb_2':'wb_1'):null;
     if(sk&&sprDraw(sk,x+.5,y+.5,e.k==='city'?1.55:1.1,e.k==='city'?10:8)){
      if(e.k==='rebel'){flag(x+.2,y+.6,0,26,'#b02a2a',n);const b=P(x+.5,y+.5,36);badge(b.x,b.y,'Lv '+e.L,'#e5735f')}
      else if(e.k==='field'){const b=P(x+.5,y+.5,36);badge(b.x,b.y,'Lv '+e.L,'#8bc873')}
