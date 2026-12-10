@@ -134,3 +134,62 @@ Gesamtdauer 1 h 10 min 41 s.
 1. Supabase-Schema anlegen.
 2. Server-Funktion für Abmarsch und Ankunft (der Server entscheidet über Kampf und Beute).
 3. Die Karte in der App auf das Königreich umstellen, mit Sektoren laden, Spielerstädte platzieren und alte lokale Spielstände übernehmen.
+
+---
+## 7. Schritt 4b – Server und App umgestellt (Stand 10.12.2026)
+Abgenommen und unverändert übernommen: 512 × 512 mit 5 Zonen, Dichte je Sektor, 12 s/Feld mit gemeinsamer 50-%-Tempo-Grenze, Sammeln 2/s und 6.000 · Stufe, Respawn 30 / 60 Min., Rückweg im Tempo der Überlebenden.
+
+**1. Supabase-Schema (angewendet)**
+- Tabellen `kingdoms` (Königreich 1, Seed 424242), `world_cities`, `world_state` und `marches`. Details stehen in `docs/sql/schritt-4-weltkarte.sql`.
+- Zugriff: Lesen dürfen angemeldete Spieler, bei Märschen nur die eigenen. Geschrieben wird nur über die Server-Funktion.
+- Realtime für `world_state` und `world_cities`.
+
+**2. Server-Funktion `sog-world`** (Supabase Edge Function, `supabase/functions/sog-world/index.ts`)
+- **Gleiche Formeln wie die App:** `scripts-build-server.js` zieht die Rechenteile automatisch aus `game/prototype.html` und erzeugt daraus `model.js` (91 Definitionen, Abhängigkeiten werden selbst erkannt). Dazu gehören Kampf, Offiziere, Duo, VIP, Zeppelin, Weltkarte und Marschformeln.
+- **Deployment:** Die Funktion lädt `model.js` fest aus dem Commit (über jsDelivr). Nach Formel-Änderungen werden `node scripts-build-server.js`, Commit und ein neues Deployment nötig.
+- **Aktionen:**
+
+  | Aktion | Was der Server tut |
+  |---|---|
+  | `join` | vergibt einmalig den Stadtplatz (`spawnCityPos`, Grenz- oder Hinterland, Abstand zu allen Städten) |
+  | `area` | liefert den Kartenzustand für einen Ausschnitt, die Spielerstädte und die eigenen Märsche |
+  | `march` | prüft alles und legt den Marsch mit Ankunftszeit an (siehe unten) |
+  | `tick` | löst alle fälligen Märsche verbindlich auf |
+  | `claim` | gibt das Ergebnis eines heimgekehrten Marsches genau einmal heraus |
+
+- **Was `march` prüft:**
+  - ob es das Ziel gibt und es verfügbar bzw. nicht besetzt ist
+  - freie Marsch-Plätze und dass man nicht schon zu diesem Ziel marschiert
+  - Truppen ≤ Bestand im gespeicherten Spielstand und Marschgröße
+  - Offiziere: im Besitz, nicht im Stab, nicht unterwegs
+  - Zeppelin: frei
+- **Was `tick` bei Ankunft macht:**
+  - **Rebellenlager:** Kampf mit `simBattle`. Bei einem Sieg ist das Lager 30 Min. weg, es gibt Beute, Funde und XP.
+  - **Sammelpunkt:** Sammeln mit der Traglast. Der Punkt ist so lange besetzt. Ist er leer, ist er 60 Min. weg.
+  - **NPC-Stadt:** Kampf mit Mauer, Plündern, die Armee erholt sich danach.
+  - **Ausspähen:** Spähbericht.
+  - **Ziel weg:** sofort zurück.
+  - Danach rechnet der Server den Rückweg und schließlich die Rückkehr.
+- **Einschränkungen:**
+  - Die Grundlage ist der zuletzt gespeicherte Spielstand. Vor jedem Marsch speichert die App ihn automatisch.
+  - Der Sofort-Modus gilt nur für Team-Konten.
+
+**3. App: Königreich-Modus** (sobald man online angemeldet ist)
+- Die App tritt beim Start dem Königreich bei. Beim ersten Mal erscheint „Willkommen im Königreich“, ein Bericht hält den Umzug fest.
+- **Alte lokale Spielstände:** Laufende lokale Märsche kehren sofort mit allen Truppen zurück. Die lokalen Ziele werden durch die Königreich-Ziele ersetzt. Gebäude, Truppen, Offiziere und alles andere bleiben.
+- **Ansicht:** Die bekannte Karte zeigt den 96 × 96 Felder großen Ausschnitt um die eigene Stadt.
+  - Rebellenlager, Sammelpunkte und NPC-Städte kommen aus dem Königreich-Seed, mit dem Zustand vom Server: besiegt bzw. leer, Restmenge, besetzt.
+  - Andere Spielerstädte werden angezeigt.
+  - Koordinaten und Zone stehen im Ziel-Fenster, die Marschzeit nach der neuen Formel.
+  - Ziele auf Wasser oder Bergen der lokalen Darstellung werden ausgeblendet.
+- **Märsche:** Sie gehen an den Server.
+  - Die App zeigt einen Spiegel des Marsches mit Animation und Timern.
+  - Bei Ankunft gibt es Kampfeffekt und Sieg-Fenster.
+  - Bei Rückkehr übernimmt die App das Ergebnis genau einmal: Truppen, Verwundete ins Lazarett, Beute, Funde, XP für Kommandant und Offiziere, Zeppelin-Teile und den Kampfbericht.
+- **Live:** Realtime blendet besiegte Lager und geleerte Felder sofort aus und neue Spielerstädte ein. Zusätzlich lädt die App den Ausschnitt jede Minute neu.
+- **Ohne Anmeldung:** Es bleibt die bisherige lokale Karte.
+
+**Noch nicht enthalten:**
+- Angriffe und Ausspähen gegen Spielerstädte kommen mit dem Allianz-Modul.
+- Kein Verschieben der Ansicht über den 96er-Ausschnitt hinaus und keine Stadt-Umsiedlung.
+- Märsche lösen sich auf, sobald irgendein Spieler online ist (Tick bei fälligen Märschen). Ein Server-Zeitplan (pg_cron) folgt.

@@ -60,3 +60,12 @@ alter table marches      enable row level security;
 create policy "Karte lesen"  on world_cities for select to authenticated using (true);
 create policy "Zustand lesen" on world_state for select to authenticated using (true);
 create policy "eigene Märsche lesen" on marches for select to authenticated using (auth.uid() = user_id);
+
+-- =====================================================================
+-- ANGEWENDET am 10.12.2026 als Migration „schritt4_weltkarte“ (Projekt fpewxnxrnbyiqhhfugsz). Abweichungen zum Vorschlag oben:
+--  * kingdoms: Königreich 1, Seed 424242, 512 × 512
+--  * world_state: zusätzlich x, y (Index für Ausschnitt-Abfragen), Zustand auch 'changed' (z. B. Restmenge, NPC-Stadt-Armee)
+--  * marches: zusätzlich gather_end, claimed (Ergebnis wird genau einmal von der App übernommen), Phase 'gather'
+--  * RPC sog_world_cities(p_kingdom): Spielerstädte mit Namen/Macht (für authenticated + service_role)
+--  * Realtime: world_state und world_cities in der Publikation supabase_realtime
+-- Schreiben passiert ausschließlich über die Edge Function „sog-world“ (Service-Rolle).
