@@ -256,3 +256,15 @@ Fehlende 2D-Bilder: `building_mortar_position_t1–t4`, `building_workshop_t1–
 - **HUD:** Obere Schnellknöpfe mit kurzen Beschriftungen auf eigenen kleinen Schildern und mehr Abstand; die Event-Restzeit sitzt als Abzeichen am Knopf. Unten liegt eine durchgehende Metallleiste mit Welt-Knopf, Berichte-Zeile und Menü statt einzelner Kästen. Der Auftrag liegt darüber, der Hinweis „Ziehen zum Bewegen“ blendet nach 7 s aus.
 - **Einstellungen:** goldener Zahnrad-Knopf neben dem Ton. Der blaue Zahnrad-Knopf gehört zu Expo Go (Entwicklerwerkzeug) und ist in einer echten App nicht vorhanden. Ausblenden in Expo Go: Gerät schütteln → „Tools button“ aus.
 - **Forschung:** Im Querformat stehen die Bereiche links als Spalte, der Baum hat rechts einen eigenen Scrollbereich mit weichen Rändern. Unter der Kopfleiste läuft nichts mehr durch. Jede Technik hat ein eigenes Motiv aus der Registry (`TICO`, klassischer Ersatz, sonst Bereichs-Medaillon). Truppen-Forschung zeigt die Einheit mit Abzeichen für Angriff, Verteidigung oder Leben. Zustände: gesperrt (Schloss), offen, läuft, Maximum. Dazu kommt ein Fortschrittsbalken.
+
+## 12. Spielschleife wie GoG: Kapitel, Tagesaufgaben, Werkstatt-Wartezeit, Armee, Märsche (13.12.2026)
+
+- **Werkstatt mit Wartezeit:** Schmieden läuft als Auftrag (`S.gq`) mit GoG-Wartezeit: Stufe 1 = 2 Min., Stufe 26 ≈ 17 Std. Bauwesen und Bautempo-Boni kürzen die Zeit. Es kann immer nur ein Teil gleichzeitig geschmiedet werden. Beschleuniger (Bau und Universal) und Gold wirken wie bei Bau und Forschung. Fortschritt erscheint in der Werkstatt, als Chip oben links und als Balken im Stadtbild; dazu kommt ein Ring-Knopf „Tempo“.
+- **Kapitel-Aufgaben:** 6 Kapitel (Brückenkopf → Großmacht) mit insgesamt 36 Aufgaben, Fortschrittsanzeige je Aufgabe und Kapitel-Truhe. Die Auftragszeile zeigt immer die nächste Kapitel-Aufgabe, zuerst eine abholbare.
+- **Tägliche Aufgaben:** 9 Tätigkeiten mit Aktivitätspunkten und 4 Truhen (20/50/80/110). Sie zählen automatisch mit: Bau, Ausbildung, Forschung, Rebellen, Sammeln, Einsammeln, Heilen, Schmieden und Geschenk. Rücksetzung täglich.
+- **Armee im Vollbild:** Einheitenkarten mit Bild, Stufe, Zahlen (Stadt, Marsch, verwundet), Werten mit allen Boni, Tempo und Konter. Rechts stehen die Märsche mit Ziel, Restzeit und Fortschritt.
+- **Märsche auf einen Blick:** Jeder Marsch hat oben links einen eigenen Chip (Art, Ziel, Restzeit, Balken). Antippen springt auf der Karte zum Ziel.
+- **Kampfbericht:** Ein eigener Abschnitt „Deine Boni im Kampf“ (Gebäude, Ausrüstung, Forschung, VIP, Offiziere) zeigt die Werte je Truppenart. Der Mauerbonus nennt den Abzug durch die Mörserstellung.
+- **Einheiten-Abzeichen:** runde Porträts aus der Registry statt Buchstaben-Kästchen.
+- **Testwerkzeuge:** „Max“ ist aus der Schnellleiste entfernt; der Testmodus liegt jetzt unter Einstellungen → Team-Werkzeuge.
+- **Feedback:** Fertige Gebäude melden „+120 Macht“ im Stadtbild und als Meldung.

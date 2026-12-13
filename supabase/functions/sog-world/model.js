@@ -1,5 +1,5 @@
 // AUTOMATISCH ERZEUGT von scripts-build-server.js aus game/prototype.html – nicht von Hand ändern.
-// 102 Top-Level-Definitionen. Gleiche Formeln wie in der App.
+// 104 Top-Level-Definitionen. Gleiche Formeln wie in der App.
 /* eslint-disable */
 export function makeModel(S){
 const SOG={
@@ -120,6 +120,11 @@ const duoSkillVal=sk=>sk.base+sk.perStar*pairStar();
 function marchOffBonus(list){const out={},l=normOff(list).slice(0,OFF.marchSlots),add=st=>Object.entries(st).forEach(([k,v])=>out[k]=(out[k]||0)+v);
  l.forEach(id=>add(isMem(id)?memStats(id):offStats(id)));if(duoTogether(l))add(pairStats());
  Object.keys(out).forEach(k=>{out[k]=out[k]/100;if(OFF.caps[k]!=null)out[k]=Math.min(out[k],OFF.caps[k])});return out}
+function baseOffBonus(){const out={};if(!S.off)return out;Object.entries(S.off.posts).forEach(([p,id])=>{if(!id)return;
+  if(isMem(id)){const d=S.off.owned[id];if(!d)return;const b=OFF.duo.basePost;out[b.s]=(out[b.s]||0)+offSkVal(b,d.lv,d.stars);return}
+  const st=offStats(id),cat={build:['buildTime','buildCost'],res:['resProd','resCost'],research:['researchTime','researchCost']}[p];
+  cat.forEach(k=>{if(st[k])out[k]=(out[k]||0)+st[k]})});
+ Object.keys(out).forEach(k=>{out[k]=out[k]/100;if(OFF.caps[k]!=null)out[k]=Math.min(out[k],OFF.caps[k])});return out}
 const RES=Object.keys(SOG.res);
 const RN={};
 RES.forEach(r=>RN[r]=SOG.res[r].n);
@@ -135,7 +140,9 @@ const siegeWall=A=>wallFactor(A)*(1-mortarWall());
 const hangarMarch=tr=>{const n=UK.reduce((a,u)=>a+((tr&&tr[u])||0),0);return n?BLD.hangar.march*bLv('hangar')*(((tr.tank)||0)/n):0};
 const GEAR={slots:{helm:{n:'Kommandohelm',k:'resProd',per:.008,lab:'Rohstoffproduktion',ico:'gold'},boots:{n:'Marschstiefel',k:'marchSpeed',per:.006,lab:'Marschtempo',ico:'power'},
  weapon:{n:'Dienstwaffe',k:'all_atk',per:.005,lab:'Angriff aller Truppen',ico:'power'},vest:{n:'Schutzweste',k:'all_def',per:.005,lab:'Verteidigung aller Truppen',ico:'fort'}},
- cost:L=>{const f=Math.pow(1.3,L-1);return{steel:Math.round(300*f),ammo:Math.round(200*f),fuel:Math.round(120*f)}}};
+ cost:L=>{const f=Math.pow(1.3,L-1);return{steel:Math.round(300*f),ammo:Math.round(200*f),fuel:Math.round(120*f)}},
+ /* Schmiedezeit in Sekunden: St. 1 = 2 Min., St. 26 ≈ 17 Std. (Bauwesen und Bautempo-Boni kürzen mit) */
+ time:L=>Math.max(1,Math.round(120*Math.pow(1.28,L-1)*(1-.03*TL('constr'))*(1-speedShare('buildTime').total)*tf()))};
 const gearLv=g=>(S&&S.gear&&S.gear[g])||0;
 const gearB=k=>Object.entries(GEAR.slots).reduce((a,[g,d])=>a+(d.k===k?d.per*gearLv(g):0),0);
 const gearCombat=()=>{const a=gearB('all_atk'),d=gearB('all_def');return a||d?[{n:'Ausrüstung (Werkstatt)',v:{all_atk:a,all_def:d}}]:[]};
@@ -392,12 +399,13 @@ SOG.limits={buildTime:.50,researchTime:.50,trainTime:.50,healTime:.50,resProd:.6
 SOG.speedups={
  dur:{'1m':60,'5m':300,'15m':900,'60m':3600,'3h':10800,'8h':28800},
  types:{univ:'Universal',build:'Bau',research:'Forschung',train:'Ausbildung',heal:'Lazarett'},
- fit:{z:['build','univ'],b:['build','univ'],r:['research','univ'],t:['train','univ'],p:['train','univ'],h:['heal','univ']},  // zweckgebunden zuerst, dann universal
+ fit:{g:['build','univ'],z:['build','univ'],b:['build','univ'],r:['research','univ'],t:['train','univ'],p:['train','univ'],h:['heal','univ']},  // zweckgebunden zuerst, dann universal
  start:{univ_5m:5,univ_60m:1,build_15m:3,research_15m:2,train_15m:2,heal_5m:3}
 };
 const VIP=SOG.vip,SPD=SOG.speedups;
 function vipLv(p){p=p??((S&&S.vip)?S.vip.pts:0);let L=1;for(let i=2;i<=VIP.maxLv;i++)if(p>=VIP.need[i])L=i;return L}
 const vipB=(k,L)=>{const a=VIP.bon[k];return a?(a[L??vipLv()]||0):0};
+function speedShare(k,off){const o=off??((S&&S.off)?(baseOffBonus()[k]||0):0),v=vipB(k),g=k==='resProd'?gearB('resProd'):0,lim=SOG.limits[k]??1;return{off:o,vip:v,gear:g,sum:o+v+g,total:Math.min(lim,o+v+g),capped:o+v+g>lim}}
 const vipXP=x=>Math.round(x*(1+vipB('xp')));
 const vipCombat=()=>{const a=vipB('all_atk'),d=vipB('all_def');return a||d?[{n:`VIP ${vipLv()}`,v:{all_atk:a,all_def:d}}]:[]};
 function rebelDrop(L){const d={},r=Math.random;if(r()<.6)d.univ_1m=1+Math.floor(L/2);if(r()<.3)d[['build','research','train','heal'][Math.floor(r()*4)]+'_5m']=1;if(r()<.15+.03*L)d.vp100=1;return d}
