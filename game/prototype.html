@@ -1008,6 +1008,18 @@ input[type=range]{accent-color:#e8b84f}
 .toast.fb-ok{border-left-color:#ffd970!important}
 .toast.fb-info{border-left-color:#7fb0e0!important;border-color:#4a6a8a!important}
 #toasts{top:calc(env(safe-area-inset-top) + 112px)!important}
+
+/* Ausbildung: Regler mit −/+, Schnellwahl, Live-Werte */
+.tsl{display:flex;align-items:center;gap:8px}.tsl input{flex:1}.tsl .pm{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #c9a24a;background:linear-gradient(#5a4a2e,#2a1f12);color:#ffd36a;font:700 18px/1 Oswald,sans-serif;cursor:pointer}
+.tsl b{min-width:48px;text-align:right;font:700 16px Oswald,sans-serif}
+.tlq{display:flex;gap:6px;margin:4px 0}.tlq button{flex:1;padding:5px 6px;border-radius:6px;border:1px solid #6a5226;background:rgba(0,0,0,.35);color:#f3dca0;font:600 11px Oswald,sans-serif;letter-spacing:.04em;cursor:pointer}
+.tli{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c9b98e;margin:4px 0}.tli b{color:#fff;font:700 13px Oswald,sans-serif}.tli b.ok{color:#9fe07a}
+.gico{width:26px;height:26px;object-fit:contain;vertical-align:middle}.tchest{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:4px}.achi{width:30px;height:30px;object-fit:contain}
+.tcrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.tcrow .gcost{margin:0}.tli{margin:0!important}.tsl .tmax{flex:none;padding:6px 8px;border-radius:6px;border:1px solid #c9a24a;background:linear-gradient(#ffe7a0,#c48a26);color:#2a1a04;font:700 11px Oswald,sans-serif;letter-spacing:.06em;cursor:pointer}
+.tsl input{min-width:90px}
+@media (max-width:720px){.tsl{gap:5px}.tsl .pm{width:30px;height:30px;font-size:16px}.tsl b{min-width:30px;font-size:14px}.tsl .tmax{padding:5px 6px}}
+.tsl input{min-width:60px;flex:1 1 60px}.tsl b{min-width:34px!important}.tli{align-items:center}
+.tmax{min-height:32px;min-width:46px}
 </style>
 <script>
 {
@@ -1189,6 +1201,10 @@ function arEntry(slot,L){const s=AR&&AR.slots[slot];if(!s)return null;const t=s.
 const arOk=e=>!!(e&&e.k&&!e.lk&&window.SPR_DATA&&window.SPR_DATA[e.k]);
 function arKey(slot,L){if(!artOn())return null;const r=arEntry(slot,L||1);return r&&arOk(r.e)?r.e.k:null}
 function arOne(name){if(!artOn())return null;const id=AR.single[name],e=id&&AR.assets[id];return arOk(e)?e.k:null}
+/* Einzelmotiv unabhängig vom Grafik-Schalter (z. B. Klassik-Grafiken, Ausrüstungs- und Truhen-Symbole) */
+function arAny(name){if(!AR)return null;const id=AR.single[name],e=id&&AR.assets[id];return arOk(e)?e.k:null}
+/* Bild-HTML für ein Einzelmotiv, sonst der Ersatz */
+const arImgOr=(name,fb,cls='')=>{const k=arAny(name),src=k&&window.SPR_DATA&&SPR_DATA[k];return src?`<img class="${cls}" src="${src}" alt="">`:fb};
 const arSrc=k=>k?(window.SPR_DATA[k]||''):'';
 const arBall=(n,fb)=>{const k=arOne(n);return k?`<img class="bimg2" src="${arSrc(k)}" alt="">`:fb};
 const arBig=(k,fb)=>k?`<div class="big bimg"><img src="${arSrc(k)}" alt=""></div>`:`<div class="big">${fb}</div>`;
@@ -1545,6 +1561,10 @@ function evTick(n){if(n<S.ev.start+EV_DUR)return false;const r=evRank(),pos=r.fi
  addReport({kind:'ev',win:pos<=10,title:`Rebellenjagd beendet: Platz ${pos}`});if(rw){addGive(rw[1]);setTimeout(()=>showReward(`Event-Platz ${pos}!`,rw[1],'Die Rebellenjagd ist vorbei. Eine neue Runde hat begonnen.'),400)}else toast(`Rebellenjagd beendet – Platz ${pos}`);
  S.ev={start:n,pts:0,ms:[],seed:Math.floor(Math.random()*1e6)};return true}
 const maxTrain=()=>20+20*S.lv.barracks;
+/* eine Formel für Anzeige UND Auftrag (vorher zeigte die Anzeige die Dauer ohne Tempo-Bonus) */
+const trainSec=(u,n)=>n*U[u].t*tf()*(1-speedShare('trainTime',0).total)/((1+.05*TL('drill'))*(1+.05*S.lv.barracks));
+const trainAff=u=>{const c=ucost(u);return Math.max(0,Math.floor(Math.min(...RES.filter(r=>c[r]).map(r=>S.res[r]/c[r]))))};
+const trainPow=(u,n)=>Math.round(n*PWU[u]*tmul(u));
 const spCost=(k,rem)=>k==='b'&&rem<=Math.max(10,vipB('freeSec'))?0:Math.max(1,Math.ceil(rem/15));
 const ent=id=>S.ents.find(e=>e.id===id);
 const travel=e=>Math.max(1,Math.round(Math.hypot(e.x-BX,e.y-BY)*2.6/((1+.05*TL('logist'))*(1+.04*hl('vogel'))*(1+speedShare('marchSpeed',0).total))*tf()));
@@ -1917,21 +1937,44 @@ const pbar=q=>`<div class="pb"><div class="pbf" data-start="${q.start}" data-end
 const spd=(k,key,q)=>{const n=spFitCount(k);return`<div class="spdrow"><button class="btn sm sec spopen" onclick="spOpen('${k}','${key}')"><span class="spi mini" style="--c:#c9a24a"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.6M9.5 3.5h5"/></svg></span>Beschleuniger${n?` (${n})`:''}</button><button class="btn sm gold spd" data-kind="${k}" data-end="${q.end}" onclick="act.speed('${k}','${key}')">…</button></div>`};
 
 /* ---------- Ticks ---------- */
+/* ===== Zentrale Timer =====
+   Jeder Auftrag hat absolute Zeitpunkte (start/end in ms) und ist dadurch neustartsicher.
+   timerAudit repariert beim Laden und bei Rückkehr in die App: fehlende oder ungültige Zahlen,
+   Ende vor Start, und Startzeiten in der Zukunft (Uhr zurückgestellt; die Restdauer bleibt erhalten). Nichts wird gelöscht.
+   qOnce führt ein Abschluss-Register: derselbe Auftrag (Art + Schlüssel + Ende) wird nie zweimal gutgeschrieben. */
+const QK=[{k:'b',n:'Bau',all:()=>S.bq||[]},{k:'t',n:'Ausbildung',all:()=>S.tq?[S.tq]:[]},{k:'r',n:'Forschung',all:()=>S.rq?[S.rq]:[]},{k:'h',n:'Heilung',all:()=>S.healq?[S.healq]:[]},
+ {k:'p',n:'Beförderung',all:()=>S.pq?[S.pq]:[]},{k:'z',n:'Zeppelin',all:()=>S.zq?[S.zq]:[]},{k:'g',n:'Werkstatt',all:()=>S.gq?[S.gq]:[]}];
+function timerAudit(src){const n=now(),log=[];QK.forEach(q=>q.all().forEach(t=>{
+  if(!isFinite(t.start)){t.start=isFinite(t.end)?Math.min(n,t.end):n;log.push(`${q.n}: Startzeit ergänzt`)}
+  if(!isFinite(t.end)){t.end=n+60000;log.push(`${q.n}: Endzeit fehlte → 1 Min.`)}
+  if(t.end<t.start){t.end=t.start;log.push(`${q.n}: Ende vor Start korrigiert`)}
+  if(t.start>n+60000){const d=t.start-n;t.start-=d;t.end-=d;log.push(`${q.n}: Uhr zurückgestellt – Auftrag verschoben, Restdauer erhalten`)}}));
+ if(log.length){S.tlog=[...(S.tlog||[]),{t:n,src,notes:log}].slice(-20)}return log}
+const qKey=(k,q)=>`${k}:${q.pid||q.u||q.t||q.g||q.mod||q.kind||''}:${q.L||q.to||q.n&&typeof q.n==='number'&&q.n||''}:${Math.round(q.end)}`;
+function qOnce(k,q){S.qled=S.qled||[];const id=qKey(k,q);if(S.qled.includes(id))return false;S.qled.push(id);if(S.qled.length>80)S.qled.splice(0,S.qled.length-80);return true}
+/* alle laufenden Aufträge als eine Liste (für Anzeigen und Prüfungen) */
+const timers=()=>QK.flatMap(q=>q.all().map(t=>({k:q.k,n:q.n,start:t.start,end:t.end,left:Math.max(0,t.end-now())})));
 function tick(){const n=now();let dt=(n-S.last)/1000;S.last=n;dt=Math.min(Math.max(dt,0),8*3600);
  PLOTS.forEach(p=>{if(!TYPES[p.t].prod||!S.lv[p.id])return;const r=rateP(p);S.stash[p.id]=Math.min(r*600*(1+.1*TL('automat')),(S.stash[p.id]||0)+r*dt)});
  let ch=false;
- S.bq=S.bq.filter(b=>{if(n>=b.end){S.lv[b.pid]=b.L;dCount('build');const p=PLOT[b.pid];celebrate(TYPES[p.t].n,b.L);ch=true;evPts(40*b.L);
+ S.bq=S.bq.filter(b=>{if(n>=b.end){if(!qOnce('b',b))return false;S.lv[b.pid]=Math.max(S.lv[b.pid],Math.min(MAXL,b.L));dCount('build');const p=PLOT[b.pid];celebrate(TYPES[p.t].n,b.L);ch=true;evPts(40*b.L);
   const c=p.nodraw?P(p.x+p.s/2,p.y+p.s/2,40):P(p.x+1,p.y+1,40);fx.push({k:'burst',scene:'city',x:c.x,y:c.y,t0:n,dur:1100},{k:'text',scene:'city',x:c.x,y:c.y-20,t0:n,dur:1400,txt:'Stufe '+b.L+'!',col:'#ffd36a'});fx.push({k:'text',scene:'city',x:c.x,y:c.y-44,t0:n+350,dur:1500,txt:'+120 Macht',col:'#9fe07a'});toast(`${TYPES[p.t].n} Stufe ${b.L} fertig · Macht +120`);SFX.build();
   if(b.pid==='airfield'&&!S.air){S.air=newZep();setTimeout(()=>showReward('Kriegs-Zeppelin freigeschaltet!',null,'Dein Zeppelin liegt im Hangar am Flugplatz. Schicke ihn bei Angriffen mit: Er bombardiert jede Runde und eröffnet ab Stufe 5 mit einem Bombenteppich.'),600)}
   if(b.pid==='hq'){const g={gold:b.L*5};addGive(g);setTimeout(()=>showReward(`Hauptquartier Stufe ${b.L}`,g,'Neue Gebäudestufen sind freigeschaltet.'),500)}return false}return true});
+ if(S.healq&&n>=S.healq.end&&!qOnce('h',S.healq))S.healq=null;
  if(S.healq&&n>=S.healq.end){dCount('heal');UK.forEach(u=>S.troops[u]+=S.healq.n[u]||0);toast('Verwundete sind geheilt');if(typeof ciMarkDone==='function')ciMarkDone('hosp','Verwundete sind geheilt – zurück in der Armee');S.healq=null;ch=true}
  if(raidTick(n))ch=true;
- if(S.pq&&n>=S.pq.end){S.tier[S.pq.u]=S.pq.to;const u=S.pq.u,to=S.pq.to;S.pq=null;ch=true;SFX.build();setTimeout(()=>showReward(`${U[u].n} jetzt T${to}!`,null,`Alle deine ${U[u].n}-Einheiten kämpfen jetzt mit +${Math.round((Math.pow(1.35,to-1)-1)*100)} % Angriff und Leben.`),300)}
+ if(S.pq&&n>=S.pq.end&&!qOnce('p',S.pq))S.pq=null;
+ if(S.pq&&n>=S.pq.end){S.tier[S.pq.u]=Math.max(S.tier[S.pq.u],Math.min(TMAXT,S.pq.to));const u=S.pq.u,to=S.pq.to;S.pq=null;ch=true;SFX.build();setTimeout(()=>showReward(`${U[u].n} jetzt T${to}!`,null,`Alle deine ${U[u].n}-Einheiten kämpfen jetzt mit +${Math.round((Math.pow(1.35,to-1)-1)*100)} % Angriff und Leben.`),300)}
  if(evTick(n))ch=true;
+ if(S.tq&&n>=S.tq.end&&!qOnce('t',S.tq))S.tq=null;
  if(S.tq&&n>=S.tq.end){dCount('train');S.troops[S.tq.u]+=S.tq.n;S.stat.trained+=S.tq.n;evPts(S.tq.n*2*S.tier[S.tq.u]);toast(`${S.tq.n} ${U[S.tq.u].n} ausgebildet`);if(typeof ciMarkDone==='function')ciMarkDone('barracks',`${S.tq.n} ${U[S.tq.u].n} stehen bereit`);S.tq=null;ch=true}
+ if(S.zq&&n>=S.zq.end&&!qOnce('z',S.zq))S.zq=null;
  if(S.zq&&n>=S.zq.end){const q=S.zq;S.zq=null;ch=true;if(S.air){if(q.kind==='lv'){S.air.lv=q.to;SFX.build();setTimeout(()=>showReward(`Kriegs-Zeppelin Stufe ${q.to}!`,null,`Grundschaden ${fmtN(zepBase(q.to))} je Runde${q.to===ZEP.salvo.unlockLv?' · Bombenteppich freigeschaltet':''}.`),300)}else{S.air.mods[q.mod]=q.to;toast(`${ZEP.mods[q.mod].n} Stufe ${q.to}`)}}}
- if(S.gq&&n>=S.gq.end){const q=S.gq,d=GEAR.slots[q.g];S.gear=S.gear||{};S.gear[q.g]=q.L;S.gq=null;ch=true;dCount('forge');SFX.build();if(typeof ciMarkDone==='function')ciMarkDone('workshop',`${d.n} Stufe ${q.L} fertig`);setTimeout(()=>showReward(`${d.n} Stufe ${q.L}`,null,`${d.lab} jetzt +${(d.per*q.L*100).toFixed(1).replace('.0','').replace('.',',')} %.`),300)}
- if(S.rq&&n>=S.rq.end){dCount('research');S.tech[S.rq.t]=S.rq.L;toast(`${TECH[S.rq.t].n} Stufe ${S.rq.L} erforscht · +${fmtN(TECH[S.rq.t].r*40)} Macht`);evPts(30*TECH[S.rq.t].r*S.rq.L);S.rq=null;ch=true}
+ if(S.gq&&n>=S.gq.end&&!qOnce('g',S.gq))S.gq=null;
+ if(S.gq&&n>=S.gq.end){const q=S.gq,d=GEAR.slots[q.g];S.gear=S.gear||{};S.gear[q.g]=Math.max(gearLv(q.g),Math.min(MAXL,q.L));S.gq=null;ch=true;dCount('forge');SFX.build();if(typeof ciMarkDone==='function')ciMarkDone('workshop',`${d.n} Stufe ${q.L} fertig`);setTimeout(()=>showReward(`${d.n} Stufe ${q.L}`,null,`${d.lab} jetzt +${(d.per*q.L*100).toFixed(1).replace('.0','').replace('.',',')} %.`),300)}
+ if(S.rq&&n>=S.rq.end&&!qOnce('r',S.rq))S.rq=null;
+ if(S.rq&&n>=S.rq.end){dCount('research');S.tech[S.rq.t]=Math.max(TL(S.rq.t),Math.min(TECH[S.rq.t].max,S.rq.L));toast(`${TECH[S.rq.t].n} Stufe ${S.rq.L} erforscht · +${fmtN(TECH[S.rq.t].r*40)} Macht`);evPts(30*TECH[S.rq.t].r*S.rq.L);S.rq=null;ch=true}
  if(procMarches(n))ch=true;
  const gr=n>=S.gift;if(gr!==tick.gr){tick.gr=gr;ch=true}
  if(ch){refresh();save()}
@@ -2327,7 +2370,7 @@ function drawQ(t,q,n){const w=48,f=Math.min(1,(n-q.start)/(q.end-q.start));ctx.f
 const SPR={};
 function sprStage(L){return L>=18?3:L>=9?2:1}
 function sprKey(t,L){return t+'_'+sprStage(L)}
-function sprImg(t,L){const d=window.SPR_DATA;if(!d)return null;const v=arKey('city.'+t,L);if(v){const im=sprImgK(v);if(im)return im}const k=sprKey(t,L);if(!d[k])return null;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
+function sprImg(t,L){const d=window.SPR_DATA;if(!d)return null;const v=arKey('city.'+t,L);if(v){const im=sprImgK(v);if(im)return im}const k=sprKey(t,L);if(!d[k]){const c=!artOn()&&arAny('classic.'+t);return c?sprImgK(c):null}let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
 function drawSpr(p,L){if(LOT[p.id]&&cityImg()){return drawLotSpr(p,sprImg(p.t,L))}if(p.t==='hq'&&sprDraw('terrace',p.x+p.s/2+1.75,p.y+p.s/2+1.75,4.3,6)){const im=sprImg(p.t,L),c=P(p.x+p.s/2,p.y+p.s/2),w=TW*2.75,h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,c.y+TH*.55-h-30,w,h);ctx.restore();return}
  const im=sprImg(p.t,L),s=p.s,c=P(p.x+s/2,p.y+s/2),bt=P(p.x+s,p.y+s),w=s*TW*.98,h=w*im.naturalHeight/im.naturalWidth;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,bt.y+3*s-h,w,h);ctx.restore()}
@@ -2666,7 +2709,7 @@ function gearHTML(){const W=S.lv.workshop,P=x=>`+${(x*100).toFixed(1).replace('.
  if(S.gq)h+=`<div class="box"><div class="lbl">Schmiedet: ${GEAR.slots[S.gq.g].n} Stufe ${S.gq.L} · <span class="cd" data-end="${S.gq.end}"></span></div>${pbar(S.gq)}<div style="margin-top:10px">${spd('g','g',S.gq)}</div></div>`;
  h+=`<div class="gear">`;
  Object.entries(GEAR.slots).forEach(([g,d])=>{const L=gearLv(g),nl=L+1,c=GEAR.cost(nl),cap=nl>W||nl>MAXL;
-  h+=`<div class="box gearc"><div class="kv"><b>${ic(d.ico)} ${d.n}</b><span class="muted">${L?'Stufe '+L:'nicht geschmiedet'}</span></div>
+  h+=`<div class="box gearc"><div class="kv"><b>${arImgOr('icon.gear_'+g,ic(d.ico),'gico')} ${d.n}</b><span class="muted">${L?'Stufe '+L:'nicht geschmiedet'}</span></div>
    <div class="kv"><span>${d.lab}</span><b>${L?P(d.per*L):'–'}${cap?'':` <span class="ok">→ ${P(d.per*nl)}</span>`}</b></div>
    ${cap?`<div class="small muted">${L>=MAXL?'Höchste Stufe des aktuellen Stands.':`Werkstatt Stufe ${nl} nötig.`}</div>`:S.gq?(S.gq.g===g?`<div class="small ok">Wird gerade geschmiedet …</div>`:`<div class="small muted">Werkstatt ist belegt.</div>`):`${costHTML(c)}<div class="small muted">Dauer ${fmtT(GEAR.time(nl))}</div><button class="btn" ${afford(c)?'':'disabled'} onclick="act.gear('${g}')">${L?'Aufwerten':'Schmieden'}</button>${afford(c)?'':`<button class="btn gold" onclick="act.gear('${g}',1)">Fehlendes für ${missGold(c)} Gold</button>`}`}</div>`});
  const r=speedShare('resProd'),m=marchSpeedInfo({troops:{inf:1},off:[]});
@@ -2938,8 +2981,14 @@ window.act={
  ts(u){trainSel=u;renderSheet()},
  tn(v){trainN=+v;$('#tnv').textContent=v;const T=U[trainSel],c=mul(ucost(trainSel),trainN),tt=trainN*T.t*tf()/((1+.05*TL('drill'))*(1+.05*S.lv.barracks));
   $('#tsum').innerHTML=`${costHTML(c)}<div class="small muted" style="margin-top:6px">Dauer ${fmtT(tt)}</div>`;const b=$('#tsum').nextElementSibling;b.disabled=!afford(c);b.textContent=`${trainN} ${T.n} ausbilden`},
- train(){const T=U[trainSel];if(S.tq||S.lv.barracks<T.un)return;const n=Math.min(trainN,maxTrain()),c=mul(ucost(trainSel),n);if(!afford(c))return toast('Nicht genug Rohstoffe');
-  pay(c);S.tq={u:trainSel,n,start:now(),end:now()+n*T.t*tf()*(1-speedShare('trainTime',0).total)/((1+.05*TL('drill'))*(1+.05*S.lv.barracks))*1000};refresh();save()},
+ /* Live-Anpassung beim Schieben: nur Zahlen ersetzen, der Regler bleibt unter dem Finger (kein Neuaufbau) */
+ tlive(v,setR){const mx=maxTrain(),u=trainSel;trainN=Math.max(1,Math.min(mx,Math.round(+v)||1));if(setR){const r=$('#tlr');if(r)r.value=trainN}
+  const c=mul(ucost(u),trainN),ok=afford(c),set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};set('tln',fmtN(trainN));set('tlc',costHTML(c));set('tlt',fmtT(trainSec(u,trainN)));set('tlp','+'+fmtN(trainPow(u,trainN)));set('tlgv',missGold(c));
+  const b=$('#tlb');if(b)b.disabled=!ok;const g=$('#tlg');if(g)g.style.display=ok?'none':''},
+ tstep(d){act.tlive(trainN+d*Math.max(1,Math.round(maxTrain()/20)),1)},
+ train(gold){const T=U[trainSel];if(S.tq||S.lv.barracks<T.un)return;const n=Math.min(trainN,maxTrain()),c=mul(ucost(trainSel),n);
+  if(!afford(c)){if(!gold)return toast('Nicht genug Rohstoffe');const mg=missGold(c);if(S.gold<mg)return toast('Nicht genug Gold');S.gold-=mg;RES.forEach(r=>{if(c[r]&&S.res[r]<c[r])S.res[r]=c[r]})}
+  pay(c);const sec=trainSec(trainSel,n);S.tq={u:trainSel,n,start:now(),end:now()+sec*1000};toast(`${n} ${T.n} in Ausbildung · ${fmtT(sec)}`,'info');refresh();save()},
  research(k){if(S.rq)return;const L=TL(k)+1,c=rcost(k,L);if(L>TECH[k].max||treq(k).length||!afford(c))return;pay(c);S.rq={t:k,L,start:now(),end:now()+rtime(k,L)*1000};refresh();save()},
  sl(u,v,id){const c=mCap().cap,oth=usum(pick)-pick[u];pick[u]=Math.max(0,Math.min(+v,c-oth,S.troops[u]));const el=document.querySelector(`input[oninput*="'${u}'"]`);if(el&&+el.value!==pick[u])el.value=pick[u];$('#sv-'+u).textContent=pick[u];$('#sum').innerHTML=sumHTML(id)},
  all(id,on){UK.forEach(u=>pick[u]=on?S.troops[u]:0);clampPick();renderSheet()},
@@ -3188,12 +3237,12 @@ let ttab='chap';
 const rwHTML=r=>`<ul class="trw">${giveHTML(r)}</ul>`;
 function gogTasks(){const tabs=`<div class="ttabs"><button class="${ttab==='chap'?'on':''}" onclick="ttab='chap';gogRender()">Kapitel</button><button class="${ttab==='day'?'on':''}" onclick="ttab='day';gogRender()">Täglich${dOpen()?`<i class="dotn">${dOpen()}</i>`:''}</button></div>`;
  if(ttab==='day'){const d=dState(),pts=dPts(),max=DCHEST[DCHEST.length-1].p;
-  const bar=`<div class="actv"><div class="actl"><b>${pts}</b><span>Aktivität</span></div><div class="actb"><div class="actf" style="width:${Math.min(100,pts/max*100)}%"></div>${DCHEST.map((c,i)=>{const ok=pts>=c.p,got=d.chest.includes(i);return`<button class="achest ${got?'got':ok?'ok':''}" style="left:${c.p/max*100}%" onclick="act.dchest(${i})" title="${c.p}"><span>${got?'✓':'▣'}</span><em>${c.p}</em></button>`}).join('')}</div></div>`;
+  const bar=`<div class="actv"><div class="actl"><b>${pts}</b><span>Aktivität</span></div><div class="actb"><div class="actf" style="width:${Math.min(100,pts/max*100)}%"></div>${DCHEST.map((c,i)=>{const ok=pts>=c.p,got=d.chest.includes(i);return`<button class="achest ${got?'got':ok?'ok':''}" style="left:${c.p/max*100}%" onclick="act.dchest(${i})" title="${c.p}">${arImgOr(got?'icon.chest_empty':ok?'icon.chest_open':'icon.chest_closed',`<span>${got?'✓':'▣'}</span>`,'achi')}<em>${c.p}</em></button>`}).join('')}</div></div>`;
   const list=DAILY.map(x=>{const c=Math.min(x.g,d.c[x.k]||0),ok=c>=x.g,got=d.got.includes(x.k);return`<div class="trow ${got?'done':''}"><div class="tt"><b>${x.n}</b><div class="tpb"><div style="width:${c/x.g*100}%"></div></div><small>${c}/${x.g} · +${x.p} Aktivität</small></div>${got?'<span class="ok small">✓</span>':ok?`<button class="tbtn claim" onclick="act.dclaim('${x.k}')">Abholen</button>`:`<button class="tbtn" onclick="act.qgoD('${x.k}')">Los</button>`}</div>`}).join('');
   return`<div class="twrap">${tabs}<div class="tmain">${bar}<div class="tlist">${list}</div><p class="small muted" style="margin:8px 4px">Setzt sich jeden Tag um Mitternacht zurück.</p></div></div>`}
  const ci=chapIdx();if(ci>=CHAPTERS.length)return`<div class="twrap">${tabs}<div class="tmain"><div class="tchap"><h3>Alle Kapitel abgeschlossen</h3><p class="muted">Neue Kapitel kommen mit dem nächsten Update. Tägliche Aufgaben laufen weiter.</p></div></div></div>`;
  const C=CHAPTERS[ci],qs=C.qs.map(id=>QBY[id]).filter(Boolean),done=qs.filter(q=>S.qdone.includes(q.id)).length,all=done===qs.length;
- const head=`<div class="tchap"><div class="tci">${ci+1}</div><div class="tcm"><small>Kapitel ${ci+1} von ${CHAPTERS.length}</small><h3>${C.n}</h3><p>${C.d}</p><div class="tpb big"><div style="width:${done/qs.length*100}%"></div></div><small>${done}/${qs.length} Aufgaben</small></div><div class="tcr"><span class="tcrl">Kapitel-Truhe</span>${rwHTML(C.r)}<button class="tbtn ${all?'claim':''}" ${all?'':'disabled'} onclick="act.chap(${ci})">${all?'Truhe öffnen':'Gesperrt'}</button></div></div>`;
+ const head=`<div class="tchap"><div class="tci">${ci+1}</div><div class="tcm"><small>Kapitel ${ci+1} von ${CHAPTERS.length}</small><h3>${C.n}</h3><p>${C.d}</p><div class="tpb big"><div style="width:${done/qs.length*100}%"></div></div><small>${done}/${qs.length} Aufgaben</small></div><div class="tcr"><span class="tcrl">${arImgOr(all?'icon.chest_open':'icon.chest_closed','','tchest')}Kapitel-Truhe</span>${rwHTML(C.r)}<button class="tbtn ${all?'claim':''}" ${all?'':'disabled'} onclick="act.chap(${ci})">${all?'Truhe öffnen':'Gesperrt'}</button></div></div>`;
  const list=qs.sort((a,b)=>(S.qdone.includes(a.id)-S.qdone.includes(b.id))||(b.c()-a.c())).map(q=>{const d=S.qdone.includes(q.id),ok=q.c(),p=q.p?q.p():null;
   return`<div class="trow ${d?'done':''}"><div class="tt"><b>${q.t}</b>${p&&!d?`<div class="tpb"><div style="width:${Math.min(100,p[0]/p[1]*100)}%"></div></div><small>${Math.min(p[0],p[1])}/${p[1]}</small>`:''}${rwHTML(q.r)}</div>${d?'<span class="ok small">✓</span>':ok?`<button class="tbtn claim" onclick="act.claim('${q.id}')">Abholen</button>`:`<button class="tbtn" onclick="act.qgo('${q.id}')">Los</button>`}</div>`}).join('');
  return`<div class="twrap">${tabs}<div class="tmain">${head}<div class="tlist">${list}</div></div></div>`}
@@ -3220,15 +3269,16 @@ const GOGV={
  army:['Armee',gogArmy,()=>`<span class="gbtn">Macht ${fmtN(power())}</span>`]};
 const beatenBy=u=>UK.find(x=>BEATS[x]===u);
 function gogTrain(){const u=trainSel,T=U[u],t=S.tier[u],lock=S.lv.barracks<T.un,mx=maxTrain();trainN=Math.min(Math.max(1,trainN),Math.max(1,mx));
- const c=mul(ucost(u),trainN),tt=trainN*T.t*tf()/((1+.05*TL('drill'))*(1+.05*S.lv.barracks)),own=allTroops()[u]||0;
+ const c=mul(ucost(u),trainN),tt=trainSec(u,trainN),own=allTroops()[u]||0;
  const list=UK.map(k=>{const L=S.lv.barracks<U[k].un;return`<button class="gl-it ${k===u?'on':''} ${L?'lock':''}" onclick="act.ts('${k}');gogRender()"><span class="rn">${ROM[S.tier[k]]}</span><b>${U[k].n}</b><img src="${unitImg(k,S.tier[k])}" alt=""></button>`}).join('');
  const stat=(l,v)=>`<div class="gs"><span>${l}</span><b>${fmtN(v)}</b></div>`;
  let right=`<h3 class="gname">${T.n} · T${t}</h3><div class="gdesc">${u==='siege'?`Belagerung: senkt den Mauerbonus der Verteidiger, im Feld aber schwach (${Math.round(SOG.siege.fieldAtk*100)} % Schaden).`:`Stark gegen <b>${U[BEATS[u]].n}</b>, schwach gegen <b>${U[beatenBy(u)].n}</b>.`}</div>
   ${stat('Angriff',Math.round(T.atk*uMul(u,'A')))}${stat('Verteidigung',Math.round(T.def*uMul(u,'D')))}${stat('Gesundheit',Math.round(T.hp*uMul(u,'H')))}`;
  if(lock)right+=`<p class="warn">Wird ab Kaserne Stufe ${T.un} freigeschaltet.</p>`;
  else if(S.tq)right+=`<div class="gq"><div class="lbl">${S.tq.n} ${U[S.tq.u].n} · <span class="cd" data-end="${S.tq.end}"></span></div>${pbar(S.tq)}<div style="margin-top:8px">${spd('t','t',S.tq)}</div></div>`;
- else right+=`<div class="gcost">${costHTML(c)}</div><div class="sl"><input type="range" min="1" max="${Math.max(1,mx)}" value="${trainN}" oninput="act.tn(this.value);gogRender()"><b>${fmtN(trainN)}</b></div>
-  <div class="small muted">Dauer ${fmtT(tt)}</div><div class="gbtns"><button class="gb blue" ${afford(c)&&mx>0?'':'disabled'} onclick="act.train();gogRender()">AUSBILDEN</button></div>`;
+ else{const af=trainAff(u);right+=`<div class="tcrow"><div class="gcost" id="tlc">${costHTML(c)}</div><div class="tli"><span>⏱ <b id="tlt">${fmtT(tt)}</b></span><span>Macht <b id="tlp" class="ok">+${fmtN(trainPow(u,trainN))}</b></span><button class="tmax" title="Höchstmenge, die du bezahlen kannst (max. ${fmtN(mx)} je Auftrag, Kaserne ${S.lv.barracks})" onclick="act.tlive(${Math.max(1,Math.min(mx,af||mx))},1)">MAX</button></div></div>
+  <div class="sl tsl"><button class="pm" onclick="act.tstep(-1)">−</button><input id="tlr" type="range" min="1" max="${Math.max(1,mx)}" value="${trainN}" oninput="act.tlive(this.value)"><button class="pm" onclick="act.tstep(1)">+</button><b id="tln">${fmtN(trainN)}</b></div>
+  <div class="gbtns"><button class="gb blue" id="tlb" ${afford(c)&&mx>0?'':'disabled'} onclick="act.train();gogRender()">AUSBILDEN</button><button class="gb gold" id="tlg" style="${afford(c)?'display:none':''}" onclick="act.train(1);gogRender()">Fehlendes: <span id="tlgv">${missGold(c)}</span> Gold</button></div>`}
  if(t<TMAXT&&!lock){const req=TREQ[t+1],pc=pcost(u),pl=S.lv.barracks<req;right+=S.pq&&S.pq.u===u?`<div class="gq"><div class="lbl">Beförderung → T${S.pq.to} · <span class="cd" data-end="${S.pq.end}"></span></div>${pbar(S.pq)}</div>`:
   `<button class="gb gold" ${pl||S.pq||!afford(pc)?'disabled':''} onclick="act.promo('${u}');gogRender()">${pl?`T${t+1} ab Kaserne ${req}`:`Auf T${t+1} befördern`}</button>`}
  else if(!lock)right+=`<p class="small muted">T${TMAXT} ist der aktuelle Höchstrang. T${TMAXT+1} und höher sind gesperrte Update-Reserven.</p>`;
@@ -3372,6 +3422,7 @@ tick();refresh();requestAnimationFrame(frame);
 (function(){const sp=document.getElementById('splash');if(!sp)return;const d=window.SPR_DATA;if(d&&d.citymap)sp.querySelector('.bg').style.backgroundImage=`url(${d.citymap})`;const b=sp.querySelector('.load b');let p=0;
  const iv=setInterval(()=>{p=Math.min(100,p+7+Math.random()*13);b.style.width=p+'%';if(p>=100){clearInterval(iv);sp.classList.add('ready');sp.querySelector('.tap').textContent='Tippen zum Starten'}},110);
  sp.addEventListener('click',()=>{if(!sp.classList.contains('ready'))return;sp.classList.add('out');try{SFX.build()}catch(e){}setTimeout(()=>sp.remove(),800)})})();
+timerAudit('start');document.addEventListener('visibilitychange',()=>{if(!document.hidden){timerAudit('rückkehr');tick()}});
 setInterval(tick,250);setInterval(save,3000);sogApplyName();sogPost({t:'ready'});{const gx=document.getElementById('gogx');if(gx)gx.onclick=gogBack}{const tk=document.getElementById('ticker');if(tk)tk.onclick=()=>openPanel('mail')}
 welcome();
 }

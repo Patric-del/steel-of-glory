@@ -362,7 +362,18 @@
     "world.icon.npc": "building_npc_city",
     "world.icon.field": "building_gather_point",
     "world.icon.command": "building_high_command",
-    "city.base": "city_interior_base"
+    "city.base": "city_interior_base",
+    "icon.gear_helm": "icon_gear_helm",
+    "icon.gear_boots": "icon_gear_boots",
+    "icon.gear_weapon": "icon_gear_weapon",
+    "icon.gear_vest": "icon_gear_vest",
+    "icon.chest_closed": "icon_chest_closed",
+    "icon.chest_open": "icon_chest_open",
+    "icon.chest_empty": "icon_chest_empty",
+    "classic.hangar": "classic_hangar",
+    "classic.artpos": "classic_artpos",
+    "classic.mortar": "classic_mortar",
+    "classic.workshop": "classic_workshop"
   },
   "unassigned": [
     "building_rations_factory",
@@ -371,7 +382,8 @@
   ],
   "unassigned_note": "Ältere Familien aus V3-Truppenpaket, laut README nicht automatisch gleichsetzen (rations_factory ≠ ration_factory, fuel_refinery ≠ refinery, zeppelin_hangar ≠ zeppelin_dock). Ebenso alle *_t6-Pfade (legacy_unmapped).",
   "extra_manifests": [
-    "art/city-hd/manifest.json"
+    "art/city-hd/manifest.json",
+    "art/phase3/manifest.json"
   ],
   "superseded": {
     "city_interior": "city_interior_hd (bespielbare Innenansicht, 16:9)"

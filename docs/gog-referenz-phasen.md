@@ -65,8 +65,46 @@ Grundlage ist Patrics Referenzanalyse aus zwei GoG-Bildschirmaufnahmen (7:38 Min
 - iOS-Wischgeste „zurück“: Die WebView kennt keinen Verlauf, also nicht nötig.
 - Eine einheitliche Animations-Warteschlange für große Belohnungsfenster folgt in Phase 3/4.
 
+## Phase 3 – Timer, Beschleuniger, Ausbildung, Werkstatt, fehlende Motive
+
+**Vorgefunden**
+- Es gibt 7 Auftragsarten mit absoluten Zeitpunkten (`start`/`end` in ms): Bau `S.bq[]`, Ausbildung `S.tq`, Forschung `S.rq`, Heilung `S.healq`, Beförderung `S.pq`, Zeppelin `S.zq` und Werkstatt `S.gq`. Damit sind sie im Grundsatz neustartsicher.
+- Abschluss in `tick()`: Der Auftrag wird gutgeschrieben und dann geleert.
+- Es fehlte:
+  - eine Prüfung ungültiger Zeiten (fehlend, Ende vor Start, Uhr zurückgestellt)
+  - ein Schutz gegen erneute Gutschrift desselben Auftrags, falls ein alter Stand wieder geladen wird
+- Bei der Ausbildung zeigte die Anzeige die Dauer **ohne** Ausbildungstempo-Bonus, der Auftrag rechnete mit Bonus: Anzeige und Wirklichkeit wichen ab.
+- Der Mengen-Regler baute bei jeder Bewegung die ganze Ansicht neu. Auf dem Handy springt der Regler dabei unter dem Finger weg.
+- Die Machtanzeige fehlte.
+- Beschleuniger (`useSpeed`, `spQueue`, `SPD.fit`) sind zentral und decken alle 7 Arten ab, die Werkstatt eingeschlossen.
+
+**Umgesetzt (getestet)**
+- **`timerAudit`** läuft beim Start und bei jeder Rückkehr in die App. Es repariert:
+  - fehlende oder ungültige Zeiten
+  - Ende vor Start
+  - Startzeiten in der Zukunft (Uhr zurückgestellt): Der Auftrag wird verschoben, die Restdauer bleibt erhalten.
+
+  Es wird nichts gelöscht, alles landet im Protokoll `S.tlog`. Getestet mit 4 Fehlerfällen.
+- **`qOnce`-Abschlussregister:** Derselbe Auftrag (Art + Schlüssel + Endzeit) wird nie zweimal gutgeschrieben. Getestet: erster Abschluss +7, derselbe Auftrag erneut +0.
+- Abschlüsse sind zusätzlich gedeckelt: Gebäude ≤ 26, Truppen-Stufe ≤ T9, Forschung ≤ Maximum, Ausrüstung ≤ 26. Werte sinken nie.
+- **`timers()`** liefert alle laufenden Aufträge als eine Liste, als Grundlage für Anzeigen in Phase 4/5.
+- **Ausbildung:**
+  - Eine Formel `trainSec` gilt für Anzeige und Auftrag (getestet: Anzeige = Auftrag).
+  - Der Regler aktualisiert Kosten, Dauer und Machtzuwachs live, ohne Neuaufbau (getestet: dasselbe Regler-Element bleibt erhalten).
+  - −/+ Knöpfe, MAX (bezahlbare Höchstmenge je Auftrag), Bestand.
+  - Fehlende Rohstoffe lassen sich mit Gold zahlen (getestet).
+- **Werkstatt:** Die Wartezeit läuft (Stufe 1 = 2 Min. bei echtem Tempo), Beschleuniger und Gold wirken. Die Wirkung im Spiel ist getestet, z. B. Marschstiefel St. 1 → Marschtempo +0,6 %.
+- **Fehlende Motive (22):** Für jedes gibt es einen Slot mit Pfad, Bild-Prompt und Ersatzbild:
+  - Schon vorhanden aus V3: `city.mortar` und `city.workshop` je T1–T4 (8), `zep.bomb`, `zep.hull`, `zep.eng` (3).
+  - Neu im Paket `art/phase3/manifest.json` (11): `icon_gear_helm/boots/weapon/vest`, `icon_chest_closed/open/empty`, `classic_hangar/artpos/mortar/workshop`.
+  - Der Build erkennt neu abgelegte Dateien selbst, auch wenn das Manifest noch „fehlt“ sagt. Getestet: Testbild abgelegt → nach dem Build sofort im Spiel, ohne Bild der Ersatz.
+  - Ausrüstungs- und Truhen-Symbole sowie Klassik-Bilder werden über `arAny`/`arImgOr` unabhängig vom Grafik-Schalter genutzt.
+
+**Offen**
+- Im Abschlussregister werden die letzten 80 Abschlüsse gespeichert. Wird ein deutlich älterer Cloud-Stand geladen, greift die Sperre nicht für Aufträge, die vor diesen 80 lagen.
+- Eine eigene Warteschlange für mehrere Ausbildungen gleichzeitig (GoG-Premium) gibt es nicht. Es bleibt bei einem Auftrag je Kaserne.
+
 ## Nächste Phasen (noch nicht begonnen)
-- **Phase 3:** Timer, Ressourcen, Ausbildung mit Live-Kosten/Zeit/Macht und Werkstatt zentralisieren. Werkstatt-Wartezeit und Beschleuniger sind bereits vorhanden.
 - **Phase 4:** Forschungswirkung prüfen, Offiziere Patric/Jussi, Zeppelin-Komponenten, Kampfberechnung, Post-Kategorien.
 - **Phase 5:** Umgebungsanimationen mit Culling, Performance.
 - **Phase 6:** Regressionstests und mobile Abnahme-Checkliste (0/23).

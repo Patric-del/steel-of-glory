@@ -109,6 +109,10 @@ def main():
         if unit: locked = t > caps['unit']
         elif fam.startswith('zeppelin_'): locked = t is not None and t > caps['zeppelin_visual']
         else: locked = bool(a.get('reserve'))
+        # Bild liegt schon im Ordner, obwohl das Manifest „fehlt“ sagt → automatisch nutzen (Patric legt nur die Datei ab)
+        src0 = os.path.join(a.get('_base', V3), a['path'])
+        if not a['exists'] and os.path.isfile(src0):
+            a = dict(a, exists=True, status=a['status'] + '+datei')
         e = {'f': fam, 't': t, 'st': a['status'], 'ex': bool(a['exists']), 'lk': locked, 'k': None}
         if a.get('legacy_unmapped'): e['legacy'] = True
         if a.get('quality_note'): e['q'] = a['quality_note']

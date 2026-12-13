@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "package": "phase3-fehlende-motive",
+  "assets": [
+    {
+      "id": "icon_gear_helm",
+      "path": "assets/icons/icon_gear_helm.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Ausrüstungs-Symbol Kommandohelm (Werkstatt)",
+      "prompt": "Dateiname: assets/icons/icon_gear_helm.png (Ordner art/phase3/). Motiv: Kommandohelm: Kommandantenhelm mit Visier und Funkbügel, als Spielsymbol, frontal leicht von oben. quadratisch 512 × 512. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "icon_gear_boots",
+      "path": "assets/icons/icon_gear_boots.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Ausrüstungs-Symbol Marschstiefel (Werkstatt)",
+      "prompt": "Dateiname: assets/icons/icon_gear_boots.png (Ordner art/phase3/). Motiv: Marschstiefel: Paar robuster Marschstiefel mit Panzerkappen, als Spielsymbol, frontal leicht von oben. quadratisch 512 × 512. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "icon_gear_weapon",
+      "path": "assets/icons/icon_gear_weapon.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Ausrüstungs-Symbol Dienstwaffe (Werkstatt)",
+      "prompt": "Dateiname: assets/icons/icon_gear_weapon.png (Ordner art/phase3/). Motiv: Dienstwaffe: kompakte Dienstwaffe/Offizierspistole im Holster, als Spielsymbol, frontal leicht von oben. quadratisch 512 × 512. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "icon_gear_vest",
+      "path": "assets/icons/icon_gear_vest.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Ausrüstungs-Symbol Schutzweste (Werkstatt)",
+      "prompt": "Dateiname: assets/icons/icon_gear_vest.png (Ordner art/phase3/). Motiv: Schutzweste: ballistische Schutzweste mit Platten, als Spielsymbol, frontal leicht von oben. quadratisch 512 × 512. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "icon_chest_closed",
+      "path": "assets/icons/icon_chest_closed.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Aufgaben-/Aktivitätstruhe: Truhe zu",
+      "prompt": "Dateiname: assets/icons/icon_chest_closed.png (Ordner art/phase3/). Motiv: geschlossene Militär-Nachschubkiste mit Goldbeschlägen. quadratisch 512 × 512. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "icon_chest_open",
+      "path": "assets/icons/icon_chest_open.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Aufgaben-/Aktivitätstruhe: Truhe offen",
+      "prompt": "Dateiname: assets/icons/icon_chest_open.png (Ordner art/phase3/). Motiv: geöffnete Nachschubkiste, Lichtschein und Belohnungen sichtbar. quadratisch 512 × 512. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "icon_chest_empty",
+      "path": "assets/icons/icon_chest_empty.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Aufgaben-/Aktivitätstruhe: Truhe leer",
+      "prompt": "Dateiname: assets/icons/icon_chest_empty.png (Ordner art/phase3/). Motiv: geöffnete, leere Nachschubkiste, gedämpft. quadratisch 512 × 512. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "classic_hangar",
+      "path": "assets/classic/classic_hangar.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Klassik-Grafik Panzerhangar (Schalter „Klassisch“)",
+      "prompt": "Dateiname: assets/classic/classic_hangar.png (Ordner art/phase3/). Motiv: Panzerhangar: Panzerhalle mit Rolltor, Panzer davor, isometrisch 3/4 von links oben, im Stil der klassischen Stadt (wärmer, weniger Hightech). quadratisch 1024 × 1024. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "classic_artpos",
+      "path": "assets/classic/classic_artpos.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Klassik-Grafik Artilleriestellung (Schalter „Klassisch“)",
+      "prompt": "Dateiname: assets/classic/classic_artpos.png (Ordner art/phase3/). Motiv: Artilleriestellung: befestigte Geschützstellung mit langem Rohr, isometrisch 3/4 von links oben, im Stil der klassischen Stadt (wärmer, weniger Hightech). quadratisch 1024 × 1024. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "classic_mortar",
+      "path": "assets/classic/classic_mortar.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Klassik-Grafik Mörserstellung (Schalter „Klassisch“)",
+      "prompt": "Dateiname: assets/classic/classic_mortar.png (Ordner art/phase3/). Motiv: Mörserstellung: Sandsack-Stellung mit drei Mörsern, isometrisch 3/4 von links oben, im Stil der klassischen Stadt (wärmer, weniger Hightech). quadratisch 1024 × 1024. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    },
+    {
+      "id": "classic_workshop",
+      "path": "assets/classic/classic_workshop.png",
+      "status": "missing",
+      "exists": false,
+      "reserve": false,
+      "description": "Klassik-Grafik Werkstatt (Schalter „Klassisch“)",
+      "prompt": "Dateiname: assets/classic/classic_workshop.png (Ordner art/phase3/). Motiv: Werkstatt: Werkstatt mit Schmiedeesse, Kran und Werkbank, isometrisch 3/4 von links oben, im Stil der klassischen Stadt (wärmer, weniger Hightech). quadratisch 1024 × 1024. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronze- und Goldakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen."
+    }
+  ]
+}
