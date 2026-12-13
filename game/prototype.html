@@ -943,6 +943,13 @@ input[type=range]{accent-color:#e8b84f}
 .rn2 b{font-size:10.5px;padding:0 3px;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
 #ticker b{flex:none}
 @media (orientation:landscape){#quest{max-width:min(440px,calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 120px))!important}}
+
+#hint{left:auto!important;right:calc(env(safe-area-inset-right) + 12px);transform:none!important;bottom:calc(env(safe-area-inset-bottom) + 62px)!important;background:linear-gradient(rgba(20,16,8,.82),rgba(10,10,8,.82))!important;color:#f3e3bd!important;
+ font:500 11px/1 Oswald,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;padding:6px 11px!important;border-radius:12px!important;border:1px solid rgba(201,162,74,.55);box-shadow:0 2px 6px rgba(0,0,0,.5);
+ animation:hintin .4s ease-out,hintout .6s 7s forwards!important}
+@keyframes hintin{from{opacity:0;transform:translateY(4px)}}
+@media (orientation:portrait){#hint{right:50%!important;transform:translateX(50%)!important;animation:hintout .6s 7s forwards!important}}
+@media (orientation:landscape){#hint{bottom:calc(env(safe-area-inset-bottom) + 108px)!important}}
 </style>
 <script>
 {
@@ -1990,21 +1997,31 @@ function ciState(g){const ps=CI_GROUPS[g],T=TYPES[PLOT[ps[0]].t],lv=ps.map(id=>S
 /* Landschaft hinter der Festung: stark verkleinert (wirkt beim Hochskalieren weich, ohne Canvas-Filter – läuft auch in iOS-WebViews) und abgedunkelt */
 /* Nahtlose Stadt: die Festung geht weich in ihre eigene, gespiegelte und weichgezeichnete Umgebung über (kein Bild im Bild).
    Einmal je Ausbaustufe gebaut: 3×3 gespiegelt, zweimal verkleinert/vergrößert (weich ohne Canvas-Filter, läuft in iOS-WebViews), nach außen Dunst. */
-let ciFeat=null,ciFeatKey=null;
+let ciFeat=null,ciFeatKey=null,ciNear=null,ciNearKey=null;
+/* mittlere Schärfe direkt an der Festung: gespiegelte Fortsetzung, nur leicht weich, die nach außen ausblendet → Schärfe nimmt stufenlos ab */
+function ciNearLayer(im){const k=ciKey();if(ciNearKey===k&&ciNear)return ciNear;ciNearKey=k;const w=440,h=Math.round(440*CIH/CIW),c=document.createElement('canvas');c.width=w*3;c.height=h*3;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){g.setTransform(i?-1:1,0,0,j?-1:1,i<0?w:i>0?3*w:w,j<0?h:j>0?3*h:h);g.drawImage(im,0,0,w,h)}g.setTransform(1,0,0,1,0,0);
+ const t=document.createElement('canvas');t.width=w*3*.45|0;t.height=h*3*.45|0;const gt=t.getContext('2d');gt.imageSmoothingEnabled=true;gt.drawImage(c,0,0,t.width,t.height);g.clearRect(0,0,c.width,c.height);g.drawImage(t,0,0,c.width,c.height);
+ g.globalCompositeOperation='destination-in';const d=.42,ss=t2=>(t2*t2*(3-2*t2)).toFixed(3),lin=(x0,y0,x1,y1)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);[0,.2,.4,.6,.8,1].forEach(q=>gr.addColorStop(q,`rgba(0,0,0,${ss(q)})`));return gr};
+ [[w*(1-d),0,w,0],[w*(2+d),0,2*w,0],[0,h*(1-d),0,h],[0,h*(2+d),0,2*h]].forEach(([a,b,c2,e])=>{g.fillStyle=lin(a,b,c2,e);g.fillRect(0,0,c.width,c.height)});g.globalCompositeOperation='source-over';ciNear=c;return c}
 function ciBackdrop(im){const k=ciKey();if(ciBlurKey!==k){ciBlurKey=k;const w=170,h=Math.round(170*CIH/CIW),t=document.createElement('canvas');t.width=w*3;t.height=h*3;const g0=t.getContext('2d');g0.imageSmoothingEnabled=true;
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){g0.setTransform(i?-1:1,0,0,j?-1:1,i<0?w:i>0?3*w:w,j<0?h:j>0?3*h:h);g0.drawImage(im,0,0,w,h)}g0.setTransform(1,0,0,1,0,0);
-  const m=document.createElement('canvas');m.width=w*3*.55|0;m.height=h*3*.55|0;const g1=m.getContext('2d');g1.imageSmoothingEnabled=true;g1.drawImage(t,0,0,m.width,m.height);
+  const m=document.createElement('canvas');m.width=w*3*.75|0;m.height=h*3*.75|0;const g1=m.getContext('2d');g1.imageSmoothingEnabled=true;g1.drawImage(t,0,0,m.width,m.height);
   const o=document.createElement('canvas');o.width=1500;o.height=Math.round(1500*CIH/CIW);const g=o.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(m,0,0,o.width,o.height);
-  const v=g.createRadialGradient(o.width/2,o.height/2,o.height*.18,o.width/2,o.height/2,o.width*.62);v.addColorStop(0,'rgba(10,14,18,0)');v.addColorStop(.42,'rgba(14,20,26,.12)');v.addColorStop(.6,'rgba(14,20,26,.36)');v.addColorStop(1,'rgba(8,11,14,.78)');g.fillStyle=v;g.fillRect(0,0,o.width,o.height);
+  const v=g.createRadialGradient(o.width/2,o.height/2,o.height*.18,o.width/2,o.height/2,o.width*.62);v.addColorStop(0,'rgba(10,14,18,0)');v.addColorStop(.45,'rgba(14,20,26,.05)');v.addColorStop(.62,'rgba(14,20,26,.3)');v.addColorStop(1,'rgba(8,11,14,.78)');g.fillStyle=v;g.fillRect(0,0,o.width,o.height);
   // Dunst (Luftperspektive): außen etwas heller/bläulich
   const f=g.createRadialGradient(o.width/2,o.height/2,o.height*.4,o.width/2,o.height/2,o.width*.7);f.addColorStop(0,'rgba(170,190,205,0)');f.addColorStop(1,'rgba(150,170,190,.16)');g.fillStyle=f;g.fillRect(0,0,o.width,o.height);ciBlur=o}return ciBlur}
 /* Festung mit weicher Kante (ca. 4 %): blendet in die Umgebung, statt hart abzuschneiden */
 function ciFeather(im){const k=ciKey();if(ciFeatKey===k&&ciFeat)return ciFeat;ciFeatKey=k;const c=document.createElement('canvas');c.width=CIW;c.height=CIH;const g=c.getContext('2d');g.drawImage(im,0,0,CIW,CIH);
- g.globalCompositeOperation='destination-in';const f=Math.round(Math.min(CIW,CIH)*.075),lin=(x0,y0,x1,y1)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');return gr};
+ g.globalCompositeOperation='destination-in';const f=Math.round(Math.min(CIW,CIH)*.13),lin=(x0,y0,x1,y1)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);[0,.15,.3,.45,.6,.75,.9,1].forEach(t=>gr.addColorStop(t,`rgba(0,0,0,${(t*t*(3-2*t)).toFixed(3)})`));return gr};
  [[0,0,f,0],[CIW,0,CIW-f,0],[0,0,0,f],[0,CIH,0,CIH-f]].forEach(([a,b,c2,d])=>{const gr=lin(a,b,c2,d);g.fillStyle=gr;g.fillRect(0,0,CIW,CIH)});
  // Gradient gilt nur zwischen den Stopps; außerhalb voll deckend → je Kante ein Durchgang reicht
  g.globalCompositeOperation='source-over';ciFeat=c;return c}
 /* treibende Wolkenfetzen am Rand: bewegen sich schneller als der Boden (Parallax) → Raumgefühl beim Ziehen und Zoomen */
+/* leichter Dunst genau über der Nahtstelle: verwischt den Wechsel scharf → weich */
+function ciSeamHaze(){const w=Math.min(CIW,CIH)*.16,x0=CIX,y0=CIY,x1=CIX+CIW,y1=CIY+CIH,col=a=>`rgba(196,206,214,${a})`;ctx.save();
+ [[x0-w*.5,0,x0+w,0,x0-w*.5,y0-w,w*1.5,CIH+2*w],[x1+w*.5,0,x1-w,0,x1-w,y0-w,w*1.5,CIH+2*w],[0,y0-w*.5,0,y0+w,x0-w,y0-w*.5,CIW+2*w,w*1.5],[0,y1+w*.5,0,y1-w,x0-w,y1-w,CIW+2*w,w*1.5]].forEach(([a,b,c,d,rx,ry,rw,rh])=>{
+  const gr=ctx.createLinearGradient(a,b,c,d);gr.addColorStop(0,col(0));gr.addColorStop(.35,col(.16));gr.addColorStop(.55,col(.1));gr.addColorStop(1,col(0));ctx.fillStyle=gr;ctx.fillRect(rx,ry,rw,rh)});ctx.restore()}
 const CI_CLOUDS=Array.from({length:9},(_,i)=>({a:i/9*Math.PI*2+.3,r:.5+.08*Math.sin(i*2.3),s:.7+.5*((i*37)%10)/10,sp:.004+.003*((i*13)%5)/5}));
 function ciClouds(n){const c=cam.city,cx=CIX+CIW/2,cy=CIY+CIH/2;ctx.save();ctx.globalCompositeOperation='screen';
  CI_CLOUDS.forEach(q=>{const a=q.a+n*q.sp/1000,x0=cx+Math.cos(a)*CIW*q.r,y0=cy+Math.sin(a)*CIH*q.r*1.02,px=x0+(x0-c.x)*.14,py=y0+(y0-c.y)*.14,R=CIW*.13*q.s;
@@ -2032,8 +2049,8 @@ function drawInterior(n){const im=ciImg(),key=ciKey(),c=cam.city,k=1/c.z;
  // Landschaft hinter der Festung (weichgezeichnet, abgedunkelt) – damit die Stadt beim Rauszoomen „atmet“
  // Umgebung: gespiegelte Fortsetzung (3× so groß), leicht langsamer als die Stadt (Parallax)
  {const b=ciBackdrop(im),cx=CIX+CIW/2,cy=CIY+CIH/2,px=(c.x-cx)*.06,py=(c.y-cy)*.06;ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(b,CIX-CIW+px,CIY-CIH+py,CIW*3,CIH*3);ctx.restore()}
- ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(ciFeather(im),CIX,CIY,CIW,CIH);ctx.restore();
- ciClouds(n);
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';{const nl=ciNearLayer(im),cx=CIX+CIW/2,cy=CIY+CIH/2,px=(c.x-cx)*.025,py=(c.y-cy)*.025;ctx.drawImage(nl,CIX-CIW+px,CIY-CIH+py,CIW*3,CIH*3)}ctx.drawImage(ciFeather(im),CIX,CIY,CIW,CIH);ctx.restore();
+ ciSeamHaze();ciClouds(n);
  bubbles=[];ciHits=[];
  // Auswahl-Schein: weiches Licht + pulsierender Ring am Gebäude
  if(ciSel){const s=ciSpot(ciSel);if(s){ctx.save();ctx.translate(s.x,s.y);ctx.scale(1,s.ry/s.rx);const gr=ctx.createRadialGradient(0,0,s.rx*.2,0,0,s.rx*1.05);gr.addColorStop(0,'rgba(255,226,140,.20)');gr.addColorStop(1,'rgba(255,226,140,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,s.rx*1.05,0,7);ctx.fill();ctx.restore();
