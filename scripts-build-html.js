@@ -7,6 +7,9 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.webp')).sort()) {
   data[f.replace('.webp', '')] = 'data:image/webp;base64,' + fs.readFileSync(dir + '/' + f).toString('base64');
 }
 let html = fs.readFileSync(__dirname + '/game/prototype.html', 'utf8');
+// Ränder: die App setzt --sa-left/right/top/bottom aus den nativen Safe-Area-Werten (iOS + Android gleich);
+// ohne App (Browser) gilt weiter env(safe-area-inset-*).
+html = html.replace(/env\(safe-area-inset-(left|right|top|bottom)\)/g, 'var(--sa-$1,env(safe-area-inset-$1))');
 // Zentrale Asset-Registry (aus art/v3/manifest.json + art/game-mapping.json, erzeugt von scripts/build_v3_assets.py)
 const regPath = __dirname + '/game/assets-registry.json';
 const reg = fs.existsSync(regPath) ? fs.readFileSync(regPath, 'utf8') : 'null';

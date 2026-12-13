@@ -59,7 +59,7 @@ img.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));transfor
 .r.full b{color:var(--bad)}
 </style>
 <div id="app">
-<canvas id="cv"></canvas><div id="vign"></div><div id="ciRing"></div>
+<canvas id="cv"></canvas><div id="vign"></div><div id="ciRing"></div><div id="saProbe" aria-hidden="true"></div><div id="rotHint">Steel of Glory ist fürs Querformat gemacht – bitte Gerät drehen</div>
 <div id="hud">
  <div class="top">
   <button id="avatar" aria-label="Kommandant"><svg><use href="#i-cmd"/></svg><span class="lv" id="hlv">1</span></button>
@@ -790,6 +790,9 @@ input[type=range]{accent-color:#e8b84f}
 .spi{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 50%,#000));border:1px solid rgba(0,0,0,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);vertical-align:middle;flex:none}
 .ball .bimg2{width:78%;height:78%;object-fit:cover;border-radius:50%}
  /* Ring-Menü der Stadt-Innenansicht: runde Schnellaktionen am Gebäude, kein Fenster */
+#saProbe{position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#rotHint{display:none;position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:40;background:rgba(14,18,20,.92);border:1px solid #c9a24a;border-radius:8px;padding:6px 12px;font:600 12px Inter,sans-serif;color:#f1e6c8;pointer-events:none;white-space:nowrap}
+@media (orientation:portrait) and (max-width:700px){#rotHint{display:block;animation:rotOut 0s 6s forwards}}@keyframes rotOut{to{opacity:0;visibility:hidden}}
 #ciRing{position:absolute;left:0;top:0;width:0;height:0;z-index:4;display:none;pointer-events:none;will-change:transform}
 #ciRing.on{display:block}
 #ciRing .cip{position:absolute;left:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;pointer-events:none;animation:ciPop .2s ease-out both}
@@ -853,6 +856,17 @@ input[type=range]{accent-color:#e8b84f}
 @media (orientation:portrait){.zgrid,.zmods{grid-template-columns:1fr}.zvals{grid-template-columns:repeat(3,1fr)}}
 #vign{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.42) 100%)}
 
+/* ===== Querformat + Ränder (Notch links/rechts, Home-Indikator unten) ===== */
+#pb{padding-left:calc(env(safe-area-inset-left) + 12px);padding-right:calc(env(safe-area-inset-right) + 12px);padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}
+#panel header{padding-left:calc(env(safe-area-inset-left) + 12px);padding-right:calc(env(safe-area-inset-right) + 12px)}
+#gogb{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}
+#sx{right:calc(env(safe-area-inset-right) + 10px)}
+#sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
+@media (orientation:landscape){
+ #ticker,#quest{max-width:calc(100vw - var(--navw,430px) - env(safe-area-inset-left) - 104px)}
+ #ticker.off{display:none!important}
+ #quest .qx{min-width:36px;min-height:36px}
+}
 </style>
 <script>
 {
@@ -1834,14 +1848,18 @@ function ciSpot(g){const sp=ciSpots(),v=sp&&sp[g];if(!v)return null;const sz=AR.
 const ciGroupOf=pid=>Object.keys(CI_GROUPS).find(g=>CI_GROUPS[g].includes(pid));
 const ciCanUp=pid=>{const p=PLOT[pid],L=S.lv[pid],nl=L+1;if(L>=MAXL||S.bq.find(b=>b.pid===pid))return false;if(pid!=='hq'&&nl>S.lv.hq)return false;if(p.t==='airfield'&&S.lv.barracks<10)return false;return true};
 /* ---- freie Bühne: Bildschirmbereich zwischen oberer Leiste, unterer Leiste und Seitenknöpfen ---- */
-function ciSafe(){const q=sel=>{const el=document.querySelector(sel);return el&&el.offsetParent!==null?el.getBoundingClientRect():null};const ar=cv.getBoundingClientRect();
- const res=q('#res'),bar=q('#bar'),wb=q('#worldBtn'),side=q('#side');let t=res?res.bottom-ar.top+6:70,b=VH-8,l=6,r=VW-6;
- if(bar&&bar.width>VW*.6)b=Math.min(b,bar.top-ar.top-6);else b=Math.min(b,(wb?wb.top-ar.top:VH-70)+10);
+function layoutVars(){const bar=document.getElementById('bar'),tk=document.getElementById('ticker');if(!bar)return;const land=innerWidth>innerHeight,w=land?bar.offsetWidth:0;
+ document.documentElement.style.setProperty('--navw',w+'px');if(tk){const free=innerWidth-w-saInsets().l-104;tk.classList.toggle('off',land&&free<200)}}
+addEventListener('resize',()=>setTimeout(layoutVars,30));setTimeout(layoutVars,60);setInterval(layoutVars,2000);
+function saInsets(){const p=document.getElementById('saProbe');if(!p)return{l:0,r:0,t:0,b:0};const cs=getComputedStyle(p);return{l:parseFloat(cs.paddingLeft)||0,r:parseFloat(cs.paddingRight)||0,t:parseFloat(cs.paddingTop)||0,b:parseFloat(cs.paddingBottom)||0}}
+function ciSafe(){const q=sel=>{const el=document.querySelector(sel);return el&&el.offsetParent!==null?el.getBoundingClientRect():null};const ar=cv.getBoundingClientRect(),ins=saInsets();
+ const res=q('#res'),bar=q('#bar'),wb=q('#worldBtn'),side=q('#side');let t=res?res.bottom-ar.top+6:70,b=VH-8-ins.b,l=6+ins.l,r=VW-6-ins.r;
+ if(bar&&bar.width>VW*.6)b=Math.min(b,bar.top-ar.top-6);else{b=Math.min(b,(wb?wb.top-ar.top:VH-70)+10);const qq=q('#quest');if(qq)b=Math.min(b,qq.top-ar.top-4)}
  if(side&&side.height>side.width)r=Math.min(r,side.left-ar.left-2);else if(side&&side.height>0)t=Math.max(t,side.bottom-ar.top+4);
  return{t,b,l,r,w:r-l,h:b-t,cx:(l+r)/2,cy:(t+b)/2}}
 function ciZoom(){const sf=ciSafe(),zmin=Math.min(sf.w/CIW,sf.h/CIH)*.94,zcov=Math.max(VW/CIW,VH/CIH);
- /* Grundansicht: Festung füllt die Höhe der freien Bühne (Hochformat) bzw. ~85 % der Breite (Querformat) */
- const zdef=Math.max(zmin,Math.min(zcov,Math.max(sf.h/CIH,VW/CIW*.85)));return{sf,zmin,zcov,zdef,zmax:Math.max(zcov*2.4,zmin*3)}}
+ /* Grundansicht: im Querformat füllt die Festung die ganze Breite (auch hinter der Notch), im Hochformat die Höhe der freien Bühne */
+ const zdef=Math.max(zmin,Math.min(zcov,Math.max(sf.h/CIH,VW/CIW)));return{sf,zmin,zcov,zdef,zmax:Math.max(zcov*2.4,zmin*3)}}
 /* Kamera begrenzen: Bild füllt die freie Bühne oder steht – wenn kleiner – mittig darin. elastisch=true erlaubt beim Ziehen etwas Überstand */
 function ciClamp(el){const c=cam.city,Z=ciZoom(),sf=Z.sf;c.z=Math.max(Z.zmin*(el?.92:1),Math.min(Z.zmax*(el?1.08:1),c.z));
  const ox=(sf.cx-VW/2)/c.z,oy=(sf.cy-VH/2)/c.z,hw=sf.w/2/c.z,hh=sf.h/2/c.z;
@@ -1939,7 +1957,7 @@ function ciPos(){const r=$('#ciRing');if(!ciSel||!r||!r.classList.contains('on')
  // Platz unter dem Gebäude? sonst Bogen über dem Dach, Namensschild darunter
  const below=(s.y+s.ry*.35-c.y)*c.z+VH/2,above=(s.y-s.ry*.55-c.y)*c.z+VH/2,need=+r.dataset.h||160,flip=below+need>sf.b&&above-need>sf.t-30;
  const sy=flip?above:below,x=Math.max(sf.l+34,Math.min(sf.r-34,sx));r.style.setProperty('--d',flip?-1:1);
- r.style.transform=`translate(${x.toFixed(1)}px,${sy.toFixed(1)}px)`;const p=r.querySelector('.cip');if(p)p.style.top=(flip?(s.ry*1.0)*c.z+8:-(s.ry*1.3)*c.z-22)+'px'}
+ r.style.transform=`translate(${x.toFixed(1)}px,${sy.toFixed(1)}px)`;const p=r.querySelector('.cip');if(p){let pt=flip?(s.ry*1.0)*c.z+8:-(s.ry*1.3)*c.z-22;pt=Math.max(pt,sf.t+2-sy);p.style.top=pt+'px'}}
 window.ciAct=a=>{const g=ciSel;if(!g)return;const st=ciState(g),ps=st.ps,low=[...ps].sort((x,y)=>S.lv[x]-S.lv[y]);
  const sheet=pid=>{ciClose();window.gogSkip=1;act.plot(pid)};
  if(a==='info')return ps.length>1?(ciClose(),openSheet(()=>ciListHTML(g))):sheet(ps[0]);

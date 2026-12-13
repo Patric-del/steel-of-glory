@@ -206,3 +206,23 @@ Neue Gebäude (Panzerhangar, Artillerie-, Mörserstellung) wären neue Spielinha
 - **Untermenüs:**
   - Kaserne: Der Ausbilden-Knopf bleibt unten sichtbar. Einheitennamen werden nicht mehr vom Bild überdeckt.
   - Offiziere: Köpfe werden nicht mehr angeschnitten, die Rangsteine haben mehr Abstand, Kopfzeile und Reiter passen aufs Handy.
+
+## 9. Festes Querformat und Ränder (13.12.2026)
+
+- **`app.json`:**
+  - `orientation: landscape`
+  - iOS: nur `LandscapeLeft` und `LandscapeRight`, `requireFullScreen`
+  - Plugin `expo-screen-orientation` mit `initialOrientation: LANDSCAPE`
+  - Die nativen Einträge wirken erst ab dem nächsten App-Build. Die Sperre im Code wirkt sofort, auch per Update.
+- **`App.tsx`:**
+  - Die Ausrichtung wird beim Start und nach jeder Rückkehr aus dem Hintergrund auf Querformat gesperrt.
+  - Die WebView läuft randlos, die Stadt liegt also auch hinter der Notch.
+  - Die nativen Ränder gehen als `--sa-left/right/top/bottom` ins Spiel. Der Build ersetzt `env(safe-area-inset-*)` durch `var(--sa-*, env(…))`, damit iOS und Android gleich rechnen.
+- **Spiel:**
+  - Die Bühne der Stadt, Vollbild-Menüs, Panels, Blätter und Schließen-Knöpfe halten die Ränder ein.
+  - Auftragszeile und Berichte-Ticker enden vor der Navigationsleiste. Ist zu wenig Platz, wird der Ticker ausgeblendet.
+  - Im Querformat füllt die Grundansicht die ganze Breite.
+- **Prüfung** (`/tmp/lscheck.py`, automatisiert):
+  - 13 Ansichten × 4 Geräte: iPhone 14 mit Notch, iPhone Pro Max, iPhone SE, Android
+  - Geprüft wird auf Knöpfe außerhalb der Ränder, angeschnittene Knöpfe, zu kleine Tippflächen und Überlappungen im HUD.
+  - Ergebnis: 0 Befunde außer Listeninhalten, die beim Scrollen unter den Home-Indikator laufen. Das ist erlaubt; der untere Abstand ist eingebaut.

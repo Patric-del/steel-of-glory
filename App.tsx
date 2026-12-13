@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppState, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import type { Session } from '@supabase/supabase-js';
 import { PROTOTYPE_HTML } from './game/prototypeHtml';
@@ -12,15 +12,38 @@ import { supabase } from './lib/supabase';
 // "Spiel": das komplette Spiel in einer WebView (fester baseUrl = Spielstand bleibt erhalten).
 // "Online": Konto, Rangliste, Team-Funktionen.
 // Brücke: Spielstand wird mit dem Konto auf dem Server gespeichert, echte Spieler kommen auf die Weltkarte.
+// Ränder (Notch, Home-Indikator) als CSS-Variablen ins Spiel geben: --sa-left/right/top/bottom.
+// Das Spiel nutzt var(--sa-*, env(safe-area-inset-*)) – so stimmt es auf iOS und Android gleich.
+const insetJS = (i: { left: number; right: number; top: number; bottom: number }) =>
+  `(function(){var d=document.documentElement.style;d.setProperty('--sa-left','${Math.round(i.left)}px');d.setProperty('--sa-right','${Math.round(i.right)}px');d.setProperty('--sa-top','${Math.round(i.top)}px');d.setProperty('--sa-bottom','${Math.round(i.bottom)}px');window.dispatchEvent(new Event('resize'));})();true;`;
+
+const lockLandscape = () => ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => {});
+
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Game />
+    </SafeAreaProvider>
+  );
+}
+
+function Game() {
+  const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<'game' | 'online'>('game');
   const [session, setSession] = useState<Session | null>(null);
   const web = useRef<any>(null);
   const ready = useRef(false);
   const lastSave = useRef(0);
+  const firstInsets = useRef(insetJS(insets)).current; // nur beim ersten Laden; spätere Änderungen gehen per injectJavaScript
 
-  // Querformat wie bei GoG
-  useEffect(() => { ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => {}); }, []);
+  // Festes Querformat wie bei GoG: beim Start und nach jeder Rückkehr aus dem Hintergrund erneut sperren
+  useEffect(() => {
+    lockLandscape();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') lockLandscape(); });
+    return () => sub.remove();
+  }, []);
+  // Ränder an das Spiel geben (auch wenn sie sich ändern, z. B. beim Drehen von links nach rechts)
+  useEffect(() => { web.current?.injectJavaScript(insetJS(insets)); }, [insets.left, insets.right, insets.top, insets.bottom]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -93,9 +116,8 @@ export default function App() {
   }, [session, linkAccount, send]);
 
   return (
-    <SafeAreaProvider>
+    <View style={styles.root}>
       <StatusBar hidden />
-      <SafeAreaView style={styles.root} edges={['left', 'right']}>
         <View style={styles.root}>
           {/* WebView bleibt geladen, damit das Spiel beim Wechseln nicht neu startet */}
           <View style={[styles.root, mode !== 'game' && styles.hidden]}>
@@ -108,6 +130,10 @@ export default function App() {
               domStorageEnabled
               onMessage={onMessage}
               onLoadStart={() => { ready.current = false; }}
+              onLoadEnd={() => web.current?.injectJavaScript(insetJS(insets))}
+              injectedJavaScriptBeforeContentLoaded={firstInsets}
+              contentInsetAdjustmentBehavior="never"
+              automaticallyAdjustContentInsets={false}
               scrollEnabled={false}
               bounces={false}
               overScrollMode="never"
@@ -117,16 +143,15 @@ export default function App() {
             />
           </View>
           {mode === 'online' && (
-            <View style={styles.root}>
+            <SafeAreaView style={styles.root} mode="margin" edges={['left', 'right', 'bottom']}>
               <OnlineApp />
               <TouchableOpacity style={styles.back} onPress={() => setMode('game')}>
                 <Text style={styles.backTxt}>⚔️ Zurück zum Spiel</Text>
               </TouchableOpacity>
-            </View>
+            </SafeAreaView>
           )}
         </View>
-      </SafeAreaView>
-    </SafeAreaProvider>
+    </View>
   );
 }
 
