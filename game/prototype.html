@@ -1862,11 +1862,11 @@ function ciZoom(){const sf=ciSafe(),zmin=Math.min(sf.w/CIW,sf.h/CIH)*.94,zcov=Ma
  const zdef=Math.max(zmin,Math.min(zcov,Math.max(sf.h/CIH,VW/CIW)));return{sf,zmin,zcov,zdef,zmax:Math.max(zcov*2.4,zmin*3)}}
 /* Kamera begrenzen: Bild füllt die freie Bühne oder steht – wenn kleiner – mittig darin. elastisch=true erlaubt beim Ziehen etwas Überstand */
 function ciClamp(el){const c=cam.city,Z=ciZoom(),sf=Z.sf;c.z=Math.max(Z.zmin*(el?.92:1),Math.min(Z.zmax*(el?1.08:1),c.z));
- const ox=(sf.cx-VW/2)/c.z,oy=(sf.cy-VH/2)/c.z,hw=sf.w/2/c.z,hh=sf.h/2/c.z;
- /* Überstand: beim Ziehen elastisch 40 px; bei ausgewähltem Gebäude leicht (8 %), damit Randgebäude besser ins Bild rücken */
- const mx=el?40/c.z:ciSel?sf.w*.08/c.z:0,my=el?40/c.z:ciSel?sf.h*.08/c.z:0;
- let sx=c.x+ox,sy=c.y+oy;const fit=(v,lo,len,half,m)=>2*half>=len?lo+len/2:Math.max(lo+half-m,Math.min(lo+len-half+m,v));
- sx=fit(sx,CIX,CIW,hw,mx);sy=fit(sy,CIY,CIH,hh,my);c.x=sx-ox;c.y=sy-oy}
+ /* je Achse: deckt das Bild den ganzen Bildschirm ab, bleibt er vollständig gefüllt (auch hinter Leisten/Notch – keine Bildkante sichtbar);
+    ist es kleiner (rausgezoomt), steht es mittig in der freien Bühne. Beim Ziehen 40 px elastischer Überstand. */
+ /* bei ausgewähltem Gebäude darf die Bildkante bis an die Leisten rücken (nicht weiter) – so kommen auch Randgebäude aus dem HUD heraus */
+ const m=el?40/c.z:0,ax=(v,lo,len,scr,mid,a0,a1)=>{const half=scr/2/c.z,e0=ciSel?a0/c.z:0,e1=ciSel?a1/c.z:0;return len>=2*half?Math.max(lo+half-m-e0,Math.min(lo+len-half+m+e1,v)):lo+len/2-(mid-scr/2)/c.z};
+ c.x=ax(c.x,CIX,CIW,VW,sf.cx,sf.l,VW-sf.r);c.y=ax(c.y,CIY,CIH,VH,sf.cy,sf.t,VH-sf.b)}
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 /* weiche Kamerafahrt: Weltpunkt (x,y) in die Mitte der freien Bühne, Zoom z */
 function ciGo(x,y,z,ms){const c=cam.city,Z=ciZoom(),sf=Z.sf,tz=Math.max(Z.zmin,Math.min(Z.zmax,z||c.z));
@@ -1952,11 +1952,13 @@ function ciRender(){const r=$('#ciRing');if(!r)return;if(!ciSel||mode!=='city'||
  const N=B.length,R=Math.max(84,28+N*17),span=Math.min(Math.PI*1.1,.66*N+.15),a0=Math.PI/2+span/2,a1=Math.PI/2-span/2;
  r.innerHTML=`<div class="cip"><b>${ciName(g)}</b><span>${sub}</span></div>`+B.map((b,i)=>{const a=N===1?Math.PI/2:a0+(a1-a0)*i/(N-1),x=Math.cos(a)*R,y=Math.sin(a)*R*(VH<500?.42:.72)+R*(VH<500?.1:.18);
   return`<button class="cib ${b.cls}" style="left:${x.toFixed(1)}px;--y:${y.toFixed(1)};animation-delay:${i*35}ms" ${b.dis?'disabled':''} onclick="event.stopPropagation();ciAct('${b.id}')"><i><svg viewBox="0 0 24 24">${SVGI[b.id==='speedt'?'speed':b.id]||''}</svg></i><span>${b.lab}</span>${b.sub?`<em class="${b.sub==='Rohstoffe fehlen'||b.sub==='Bautrupp belegt'||b.sub==='HQ zuerst'||b.sub==='gesperrt'?'bad':''}">${b.sub}</em>`:''}</button>`}).join('');
- r.dataset.h=String(Math.max(...B.map((b,i)=>{const a=N===1?Math.PI/2:a0+(a1-a0)*i/(N-1);return Math.sin(a)*R*(VH<500?.42:.72)+R*(VH<500?.1:.18)}))+70);r.classList.add('on');ciPos()}
+ r.dataset.w=String(Math.max(...B.map((b,i)=>{const a=N===1?Math.PI/2:a0+(a1-a0)*i/(N-1);return Math.abs(Math.cos(a)*R)}))+34);r.dataset.h=String(Math.max(...B.map((b,i)=>{const a=N===1?Math.PI/2:a0+(a1-a0)*i/(N-1);return Math.sin(a)*R*(VH<500?.42:.72)+R*(VH<500?.1:.18)}))+70);r.classList.add('on');ciPos()}
 function ciPos(){const r=$('#ciRing');if(!ciSel||!r||!r.classList.contains('on'))return;const s=ciSpot(ciSel);if(!s)return;const c=cam.city,sf=ciSafe(),sx=(s.x-c.x)*c.z+VW/2;
  // Platz unter dem Gebäude? sonst Bogen über dem Dach, Namensschild darunter
- const below=(s.y+s.ry*.35-c.y)*c.z+VH/2,above=(s.y-s.ry*.55-c.y)*c.z+VH/2,need=+r.dataset.h||160,flip=below+need>sf.b&&above-need>sf.t-30;
- const sy=flip?above:below,x=Math.max(sf.l+34,Math.min(sf.r-34,sx));r.style.setProperty('--d',flip?-1:1);
+ const below=(s.y+s.ry*.35-c.y)*c.z+VH/2,above=(s.y-s.ry*.55-c.y)*c.z+VH/2,need=+r.dataset.h||160,hw=+r.dataset.w||120;
+ const roomB=sf.b-below,roomA=above-sf.t,flip=roomB<need&&roomA>roomB;
+ // Ring bleibt immer vollständig in der freien Bühne (nie unter Leisten, Knopfreihe oder Notch)
+ const sy=flip?Math.max(sf.t+need,Math.min(sf.b,above)):Math.max(sf.t,Math.min(sf.b-need,below)),x=Math.max(sf.l+hw,Math.min(sf.r-hw,sx));r.style.setProperty('--d',flip?-1:1);
  r.style.transform=`translate(${x.toFixed(1)}px,${sy.toFixed(1)}px)`;const p=r.querySelector('.cip');if(p){let pt=flip?(s.ry*1.0)*c.z+8:-(s.ry*1.3)*c.z-22;pt=Math.max(pt,sf.t+2-sy);p.style.top=pt+'px'}}
 window.ciAct=a=>{const g=ciSel;if(!g)return;const st=ciState(g),ps=st.ps,low=[...ps].sort((x,y)=>S.lv[x]-S.lv[y]);
  const sheet=pid=>{ciClose();window.gogSkip=1;act.plot(pid)};
