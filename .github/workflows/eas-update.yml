@@ -1,0 +1,57 @@
+# Kostenloser Weg für OTA-Updates (Expo Go), solange die EAS-Workflow-Minuten des Gratis-Plans aufgebraucht sind:
+# Ein GitHub-Rechner bündelt das Spiel und lädt es per `eas update` auf denselben EAS-Branch „main“ hoch
+# wie der bisherige EAS-Workflow (.eas/workflows/publish-update.yml).
+# Voraussetzung: Repository-Secret EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+# Ohne Secret wird der Lauf nur übersprungen. Im Code stehen keine Zugangsdaten.
+name: EAS Update (GitHub Actions)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-update-main
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: Update veröffentlichen
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.EXPO_TOKEN != '' }}
+    steps:
+      - name: Ohne EXPO_TOKEN überspringen
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::Kein EXPO_TOKEN-Secret hinterlegt – Update übersprungen."
+
+      - name: Code holen
+        if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@v5
+
+      - name: Node einrichten
+        if: env.HAS_TOKEN == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: EAS CLI einrichten
+        if: env.HAS_TOKEN == 'true'
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Abhängigkeiten installieren
+        if: env.HAS_TOKEN == 'true'
+        run: npm ci
+
+      - name: Update hochladen (Branch main)
+        if: env.HAS_TOKEN == 'true'
+        env:
+          MSG: ${{ github.event.head_commit.message || 'Manuell gestartetes Update' }}
+        run: eas update --branch main --environment production --message "$(printf '%s' "$MSG" | head -n 1)" --non-interactive
