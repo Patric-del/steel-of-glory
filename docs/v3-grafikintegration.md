@@ -177,3 +177,32 @@ Neue Gebäude (Panzerhangar, Artillerie-, Mörserstellung) wären neue Spielinha
   - Direktsprung: **Truppen** (Kaserne T1–T9), **Forschung**, **Zeppelin** (Module), **Heilen**
 - **Grenzen:** Ausbau läuft über das bestehende `act.up`. Gebäude enden bei 26; dann zeigt das Menü „Maximum – Update-Reserve“. Truppen-Ränge, Shop und Weltkarte bleiben unverändert.
 - **Schärfe:** Die Vorlage ist 1670 px breit. Auf Handys mit 3-facher Pixeldichte wird das Bild beim Füllen der Höhe etwa 2,5-fach vergrößert und wirkt etwas weich. Für gestochen scharfe Darstellung bräuchte es dieselben Bilder in rund 4000 px Breite.
+
+## 8. GoG-Blick und -Spielfluss (13.12.2026)
+
+- **Freie Bühne:** Die Kamera rechnet mit dem Bereich zwischen Rohstoffleiste, unterer Leiste und Seitenknöpfen (`ciSafe`). Im Querformat zählt die Knopfreihe oben mit.
+- **Zoom:**
+  - Ganz herausgezoomt steht die ganze Festung frei in diesem Bereich. Dahinter liegt die abgedunkelte, weichgezeichnete Landschaft. Sie wird ohne Canvas-Filter erzeugt und läuft daher auch in iOS-WebViews.
+  - In der Grundansicht füllt die Festung im Hochformat die Höhe, im Querformat etwa 85 % der Breite.
+  - Hineinzoomen geht bis etwa 2,4-fach.
+- **Kamera:**
+  - Ziehen ist am Rand leicht elastisch und federt zurück.
+  - Nach schnellem Wischen gleitet die Ansicht mit Nachlauf weiter.
+  - Weiche Kamerafahrten beim Antippen eines Gebäudes, beim HQ-Ausbau und beim Wechsel der Ausbaustufe (Fahrt zum Hauptquartier).
+- **Antippen:**
+  - Das Gebäude bekommt einen Lichtschein und einen umlaufenden, gestrichelten Ring. Die Kamera holt es leicht vergrößert in die Bildmitte.
+  - Darunter erscheinen runde Schnellaktionen im Bogen, kein Fenster: Details/Übersicht, Ausbauen (mit Dauer oder Grund: Rohstoffe fehlen, Bautrupp belegt, HQ zuerst), Beschleunigen, Einsammeln und je nach Gebäude Ausbilden, Forschung, Zeppelin oder Heilen.
+  - Fehlt unten der Platz, klappt der Bogen über das Dach.
+  - Ziehen schließt die Auswahl.
+- **Anker am Gebäude:**
+  - Eine Schild-Plakette am Gebäudefuß zeigt die Stufe, bei Gruppen mit „×Anzahl“. Daneben erscheint ein grüner Pfeil, wenn ein Ausbau sofort möglich ist.
+  - Ein Fortschrittsbalken zeigt laufenden Bau, Ausbildung und Heilung.
+  - Über dem Dach schweben Blasen:
+    - Rohstoffe: Tippen sammelt ein.
+    - Fertige Truppen und Geheilte: Tippen bestätigt. Die Einheiten sind wie bisher bereits gutgeschrieben, die Spiellogik bleibt unverändert.
+  - Weit herausgezoomt blenden die Plaketten aus.
+- **Hotspots:** Lazarett und Farmen sind auf T3/T4 getrennt. Die automatische Prüfung bestätigt, dass kein Hotspot-Mittelpunkt in einem anderen liegt.
+- **HUD:** „Empfohlene Aufgabe“ ist jetzt eine einzeilige Auftragszeile über der Leiste. Mit „‹“ lässt sie sich zu einem Abzeichen einklappen. Die Seitenknöpfe sind im Hochformat kleiner.
+- **Untermenüs:**
+  - Kaserne: Der Ausbilden-Knopf bleibt unten sichtbar. Einheitennamen werden nicht mehr vom Bild überdeckt.
+  - Offiziere: Köpfe werden nicht mehr angeschnitten, die Rangsteine haben mehr Abstand, Kopfzeile und Reiter passen aufs Handy.
