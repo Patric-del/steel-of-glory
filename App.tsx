@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppState, BackHandler, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
@@ -42,6 +42,15 @@ function Game() {
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') lockLandscape(); });
     return () => sub.remove();
   }, []);
+  // Android-Zurück: schließt im Spiel immer nur die oberste Ebene (Dialog → Menü → Auswahl), statt die App zu verlassen
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (mode !== 'game') { setMode('game'); return true; }
+      web.current?.injectJavaScript('window.sogBack && window.sogBack(); true;');
+      return true;
+    });
+    return () => sub.remove();
+  }, [mode]);
   // Ränder an das Spiel geben (auch wenn sie sich ändern, z. B. beim Drehen von links nach rechts)
   useEffect(() => { web.current?.injectJavaScript(insetJS(insets)); }, [insets.left, insets.right, insets.top, insets.bottom]);
 

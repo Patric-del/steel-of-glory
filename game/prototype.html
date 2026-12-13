@@ -1001,6 +1001,13 @@ input[type=range]{accent-color:#e8b84f}
 .chip.mch{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;column-gap:6px;white-space:nowrap}.chip.mch>.pb,.chip.mch>div:last-child{grid-column:1/-1}
 .chip.mch{font-size:11.5px}.chip.mch .cd{font:700 11.5px Oswald,sans-serif}
 .chip.mch .ml{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+
+/* Feedback-Arten */
+.toast.fb-err{border-left-color:#e0573a!important;border-color:#a04030!important}
+.toast.fb-power{border-left-color:#7fe05a!important;border-color:#4f8a2a!important}
+.toast.fb-ok{border-left-color:#ffd970!important}
+.toast.fb-info{border-left-color:#7fb0e0!important;border-color:#4a6a8a!important}
+#toasts{top:calc(env(safe-area-inset-top) + 112px)!important}
 </style>
 <script>
 {
@@ -1461,7 +1468,9 @@ function newState(){const lv={};PLOTS.forEach(p=>lv[p.id]=0);Object.assign(lv,{h
  buildTerrain();setBase(WSTART.x,WSTART.y);S.wv=3;genWorldEnts();return S}
 function genWorldEnts(){S.ents=S.ents.filter(e=>e.real);for(let i=0;i<6;i++)spawn('rebel',10);for(let i=0;i<6;i++)spawn('field',10);for(let i=0;i<55;i++)spawn('city');for(let i=0;i<150;i++)spawn('rebel');for(let i=0;i<170;i++)spawn('field')}
 function save(){S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sogPush()}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2){s.lv.hosp=0;s.lv.wall=1;s.stash={};s.wounded={inf:0,tank:0,art:0};s.healq=null;s.raid=null;s.nextRaid=0;s.login={day:0,last:''};s.sound=true;s.music=false;s.stat.defWins=0;s.v=3}
+function load(){try{const raw=localStorage.getItem(KEY),s=JSON.parse(raw);
+ /* Sicherung: vor jeder Versions-Migration wird der alte Stand unverändert unter eigenem Schlüssel abgelegt (nie überschrieben) */
+ if(s&&s.v<SOG.version){try{const bk=KEY+'_backup_v'+s.v;if(!localStorage.getItem(bk))localStorage.setItem(bk,raw)}catch(e){}}if(s&&s.v===2){s.lv.hosp=0;s.lv.wall=1;s.stash={};s.wounded={inf:0,tank:0,art:0};s.healq=null;s.raid=null;s.nextRaid=0;s.login={day:0,last:''};s.sound=true;s.music=false;s.stat.defWins=0;s.v=3}
  if(s&&s.v===3){s.tier={inf:1,tank:1,art:1};s.pq=null;s.heroes={brandt:s.cmd};s.ev={start:now(),pts:0,ms:[],seed:Math.floor(Math.random()*1e6)};s.v=4}
  if(s&&s.v===4){s.troops.siege=s.troops.siege||0;s.tier.siege=s.tier.siege||1;s.wounded.siege=s.wounded.siege||0;s.v=5}
  if(s&&s.v===5){migrate5to6(s)}
@@ -1472,7 +1481,9 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)
 /* Migration v7 → v8: gemeinsames Duo (S.off.duo) → Patrick und Jussi einzeln. Beide übernehmen Stufe, XP und Sterne; Duo-Fragmente werden halbiert (Patrick bekommt den Rest). */
 /* Migration v8 → v9 (V3-Inhaltsstand): Gebäude über Stufe 26 und Truppen über T9 auf die aktiven Grenzen setzen.
    Betrifft nur Test-/Team-Konten (Alles-Max). Laufende Aufträge über der Grenze werden verworfen. */
-function migrate8to9(s){Object.keys(s.lv||{}).forEach(k=>{if(s.lv[k]>MAXL)s.lv[k]=MAXL});s.bq=(s.bq||[]).filter(b=>b.L<=MAXL);
+function migrate8to9(s){const log=[];Object.keys(s.lv||{}).forEach(k=>{if(s.lv[k]>MAXL){log.push(`Gebäude ${k}: Stufe ${s.lv[k]} → ${MAXL}`);s.lv[k]=MAXL}});const nbq=(s.bq||[]).filter(b=>b.L<=MAXL);if(nbq.length<(s.bq||[]).length)log.push(`${(s.bq||[]).length-nbq.length} Bauauftrag/-aufträge über Stufe ${MAXL} verworfen`);s.bq=nbq;
+ Object.keys(s.tier||{}).forEach(u=>{if(s.tier[u]>TMAXT)log.push(`Truppe ${u}: T${s.tier[u]} → T${TMAXT}`)});if(s.pq&&s.pq.to>TMAXT)log.push('Beförderung über T'+TMAXT+' verworfen');
+ s.migLog=[...(s.migLog||[]),{from:8,to:9,t:Date.now(),notes:log.length?log:['ohne Konflikte']}];
  Object.keys(s.tier||{}).forEach(u=>{if(s.tier[u]>TMAXT)s.tier[u]=TMAXT});if(s.pq&&s.pq.to>TMAXT)s.pq=null;
  const a=s.air;if(a&&a.zep&&a.lv>MAXL)a.lv=MAXL;if(s.zq&&s.zq.kind==='lv'&&s.zq.to>MAXL)s.zq=null;s.v=9}
 function migrate7to8(s){const o=s.off;if(o){const d=o.duo||{lv:1,xp:0,stars:0,frags:0},f=d.frags||0;
@@ -2221,25 +2232,39 @@ function initCams(){cam.city={x:64,y:332,z:Math.min(VW/1536,VH/857)*1.15};const 
 function clampCam(){const c=cam[mode],G=mode==='city'?CG:WG;if(mode==='city'&&typeof CIX!=='undefined'&&ciActive()){ciClamp(!!(drag||pinch));return}c.z=Math.min(2.6,Math.max(mode==='city'?.45:.22,c.z));
  if(mode==='city'&&typeof CIX!=='undefined'&&ciActive()){ciClamp(!!(drag||pinch));return}
  if(mode==='city'&&typeof IMW!=='undefined'&&cityImg()){const zmin=Math.min(VW/IMW,VH/IMH)*.92;c.z=Math.max(zmin,Math.min(2.2,c.z));const hw=VW/2/c.z,hh=VH/2/c.z,mx=90,my=110;const cl=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));c.x=cl(c.x,IMX+hw-mx,IMX+IMW-hw+mx);c.y=cl(c.y,IMY+hh-my,IMY+IMH-hh+my);return}
- const half=G*TW/2;c.x=Math.max(-half,Math.min(half,c.x));c.y=Math.max(0,Math.min(G*TH,c.y))}
+ const half=G*TW/2,m=(drag||pinch)?70/c.z:0;c.x=Math.max(-half-m,Math.min(half+m,c.x));c.y=Math.max(-m,Math.min(G*TH+m,c.y))}
 const toWorld=(sx,sy)=>{const c=cam[mode];return{x:(sx-VW/2)/c.z+c.x,y:(sy-VH/2)/c.z+c.y}};
 const toGrid=(wx,wy)=>({gx:(wx/(TW/2)+wy/(TH/2))/2,gy:(wy/(TH/2)-wx/(TW/2))/2});
-const ptrs=new Map();let drag=null,pinch=null;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+const ptrs=new Map();let drag=null,pinch=null,camVel=null;
+/* Trägheit + Zurückfedern für Weltkarte und klassische Stadt (die Stadt-Innenansicht hat ihr eigenes ciStep) – zeitbasiert, gleich schnell bei 30 oder 60 FPS */
+function camStep(){const c=cam[mode];if(drag||pinch)return;
+ if(camVel){const t=performance.now(),dt=Math.min(40,t-camVel.t);camVel.t=t;c.x-=camVel.vx*dt/c.z;c.y-=camVel.vy*dt/c.z;const d=Math.pow(.9935,dt);camVel.vx*=d;camVel.vy*=d;if(Math.hypot(camVel.vx,camVel.vy)<.012)camVel=null}
+ const x=c.x,y=c.y;clampCam();const tx=c.x,ty=c.y;c.x=x+(tx-x)*.22;c.y=y+(ty-y)*.22}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);camVel=null;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===1)drag={sx:e.clientX,sy:e.clientY,cx:cam[mode].x,cy:cam[mode].y,moved:0,lx:e.clientX,ly:e.clientY,lt:performance.now(),vx:0,vy:0};ciTw=null;ciVel=null;
- if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam[mode].z};drag=null}});
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()],r=cv.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam[mode].z,w:toWorld(mx,my)};drag=null;camVel=null}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=cam[mode];
- if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];c.z=pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d;clampCam()}
+ if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],r=cv.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;c.z=pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d;clampCam();
+  /* der Weltpunkt unter dem Fingermittelpunkt bleibt unter den Fingern */c.x=pinch.w.x-(mx-VW/2)/c.z;c.y=pinch.w.y-(my-VH/2)/c.z;clampCam()}
  else if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));const tn=performance.now(),dt=Math.max(1,tn-drag.lt);drag.vx=drag.vx*.6+(e.clientX-drag.lx)/dt*.4;drag.vy=drag.vy*.6+(e.clientY-drag.ly)/dt*.4;drag.lx=e.clientX;drag.ly=e.clientY;drag.lt=tn;
   c.x=drag.cx-dx/c.z;c.y=drag.cy-dy/c.z;clampCam();if(drag.moved>8){hideHint();if(ciSel&&drag.moved>14)ciClose()}}});
 setInterval(()=>{if(ciSel&&!document.querySelector('#sheetWrap.on,#panel.on,#gog.on'))ciRender()},1000);
-function up(e){const was=drag,r=cv.getBoundingClientRect();ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+function up(e){const was=drag,r=cv.getBoundingClientRect(),wasPinch=!!pinch;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+ /* nach dem Zoomen zieht der verbleibende Finger weiter – ohne Tipp auszulösen */
+ if(wasPinch&&ptrs.size===1){const[p]=[...ptrs.values()];drag={sx:p.x,sy:p.y,cx:cam[mode].x,cy:cam[mode].y,moved:99,lx:p.x,ly:p.y,lt:performance.now(),vx:0,vy:0};return}
  if(was&&ptrs.size===0&&was.moved<8)tap(e.clientX-r.left,e.clientY-r.top);
- else if(was&&ptrs.size===0&&mode==='city'&&ciActive()&&performance.now()-was.lt<90&&Math.hypot(was.vx,was.vy)>.15)ciVel={vx:was.vx,vy:was.vy,t:performance.now()};
+ else if(was&&ptrs.size===0&&performance.now()-was.lt<90&&Math.hypot(was.vx,was.vy)>.15){if(mode==='city'&&ciActive())ciVel={vx:was.vx,vy:was.vy,t:performance.now()};else camVel={vx:was.vx,vy:was.vy,t:performance.now()}}
  if(ptrs.size===0)drag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();ciTw=null;ciVel=null;const c=cam[mode],r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,w=toWorld(sx,sy);
  c.z*=Math.exp(-e.deltaY*.0015);clampCam();const w2=toWorld(sx,sy);c.x+=w.x-w2.x;c.y+=w.y-w2.y;clampCam()},{passive:false});
+/* Zurück (Android-Taste / Wischgeste): schließt immer nur die oberste Ebene – Ebene 3 (Dialog) → Ebene 2 (Menü) → Auswahl in der Stadt */
+window.sogBack=function(){const sp=document.getElementById('spov');if(sp){spClose();return true}
+ if($('#sheetWrap').classList.contains('on')){closeSheet();return true}
+ if($('#panel').classList.contains('on')){closePanel();return true}
+ if(gogView){gogBack();return true}
+ if(ciSel){ciClose();return true}
+ if(mode==='world'){setMode('city');return true}return false};
 function hideHint(){S.hint=0;const h=$('#hint');if(h)h.remove()}
 
 /* ---------- Drawing primitives ---------- */
@@ -2568,7 +2593,7 @@ function celebrate(name,L){const a=$('#app');let e=$('#cele');if(e)e.remove();e=
 function roll(el,v,fmt){if(!el)return;if(el._t===v)return;const from=el._v==null?v:el._v;el._t=v;const t0=performance.now(),d=Math.abs(v-from)>0?600:0;cancelAnimationFrame(el._r);
  const st=()=>{const k=d?Math.min(1,(performance.now()-t0)/d):1,e=1-Math.pow(1-k,3),cur=from+(v-from)*e;el._v=cur;el.textContent=fmt(Math.round(cur));if(k<1)el._r=requestAnimationFrame(st);else el._v=v};st()}
 
-function frame(){requestAnimationFrame(frame);const c=cam[mode],n=now();ctx.setTransform(1,0,0,1,0,0);
+function frame(){requestAnimationFrame(frame);if(!(mode==='city'&&typeof ciActive==='function'&&ciActive()))camStep();const c=cam[mode],n=now();ctx.setTransform(1,0,0,1,0,0);
  const g=ctx.createLinearGradient(0,0,0,cv.height);if(mode==='city'){g.addColorStop(0,'#24361f');g.addColorStop(1,'#1a2a17')}else{g.addColorStop(0,'#1f4a63');g.addColorStop(1,'#173a50')}ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(DPR*c.z,0,0,DPR*c.z,DPR*(VW/2-c.x*c.z),DPR*(VH/2-c.y*c.z));
  if(mode==='city'){drawCity(n);if(!ciActive())lifeCityTop(n);ciPos()}else{drawWorld(n);lifeWorldTop(n)}drawFx(n)}
@@ -2880,7 +2905,11 @@ function renderRaid(){const el=$('#raid');$('#app').classList.toggle('raiding',!
 function showReward(t,g,sub,bad,silent){$('#rwT').textContent=t;$('#rwS').textContent=sub||'';$('#rwG').innerHTML=g?giveHTML(g):'';$('#rw').classList.toggle('bad',!!bad);$('#rwB').textContent=bad?'Verstanden':'Einsammeln';$('#reward').classList.add('on');if(!bad&&!silent)SFX.win()}
 $('#rwB').onclick=()=>{$('#reward').classList.remove('on');SFX.coin()};
 function refresh(){if(gogView)gogRender();{const r=S.reports&&S.reports[0],t=document.getElementById('tickt');if(t)t.textContent=r?r.title:'Willkommen, Kommandant!'}renderChips();renderSide();renderRaid();renderQuest();renderPanel();renderSheet();badges();top();live()}
-function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),2600)}
+/* Zentrales Feedback: eine Stelle für alle Meldungen. Art wird erkannt (Fehler/Voraussetzung, Macht, Erfolg, Info) oder mitgegeben.
+   Gleiche Meldung innerhalb von 1,5 s wird nicht doppelt gezeigt, höchstens 3 gleichzeitig (älteste geht zuerst). */
+const FB={last:{},kind:t=>/nicht genug|zuerst|erst ab|belegt|gesperrt|voll|fehlt|nicht verfügbar|kein /i.test(t)?'err':/macht \+|\+\d.* macht/i.test(t)?'power':/fertig|erledigt|erfüllt|ausgebildet|geheilt|erforscht|stufe \d+/i.test(t)?'ok':'info'};
+function toast(t,kind){const n=Date.now();if(FB.last[t]&&n-FB.last[t]<1500)return;FB.last[t]=n;const box=$('#toasts');if(!box)return;while(box.children.length>=3)box.firstChild.remove();
+ const e=document.createElement('div');e.className='toast fb-'+(kind||FB.kind(t));e.textContent=t;box.appendChild(e);if((kind||FB.kind(t))==='err'&&typeof SFX!=='undefined'&&SFX.err)SFX.err();setTimeout(()=>e.remove(),2600)}
 function addGive(g){for(const k in g){if(isSp(k)||isVp(k)){const inv=spItems();inv[k]=(inv[k]||0)+g[k]}else if(k==='vp')vipAdd(g[k]);else if(k==='gold')S.gold+=g[k];else if(k==='builder')S.builders=2;else if(k==='hero'){if(!S.heroes[g[k]])S.heroes[g[k]]={lv:1,xp:0}}else if(U[k])S.troops[k]+=g[k];else S.res[k]+=g[k]}}
 function setMode(m){mode=m;ciClose();$('#wbl').textContent=m==='city'?'WELT':'STADT';closeSheet();closePanel();clampCam()}
 $('#worldBtn').onclick=()=>setMode(mode==='city'?'world':'city');
@@ -2988,6 +3017,8 @@ const SFX={click:()=>tone(620,.05,'triangle',.06),coin:()=>{tone(988,.08,'square
  win:()=>[392,523,659,784].forEach((f,i)=>tone(f,.28,'triangle',.12,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.32,'triangle',.11,i*.16))};
 let musT=null;function music(on){clearInterval(musT);musT=null;if(!on)return;const seq=[110,110,131,98];let i=0;const bar=()=>{if(!S.music)return;const f=seq[i++%4];tone(f,2.3,'triangle',.05);tone(f*1.5,2.3,'sine',.02);tone(f*2,.5,'triangle',.02,1.2);[0,.6,1.2,1.5,1.8].forEach(t=>hiss(.06,.07,t,180))};bar();musT=setInterval(bar,2400)}
 document.addEventListener('pointerdown',()=>{ac();if(S.music&&!musT)music(true)},true);
+/* Doppeltipp-Schutz: derselbe Aktions-Knopf löst innerhalb von 350 ms nur einmal aus (verhindert doppelte Käufe, Ausbauten, Abholungen) */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.btn,.gb,.tbtn,.cib,.claim,.achest,#quest button');if(!b)return;const n=performance.now();if(b._lt&&n-b._lt<350){e.stopImmediatePropagation();e.preventDefault();return}b._lt=n},true);
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#rwB'))SFX.click()},true);
 $('#sndb').onclick=e=>{e.stopPropagation();act.snd()};
 function flyRes(r,w){const c=cam.city,sx=(w.x-c.x)*c.z+VW/2,sy=(w.y-c.y)*c.z+VH/2,t=$('#r-'+r).getBoundingClientRect(),a=$('#app').getBoundingClientRect(),tx=t.left-a.left+16,ty=t.top-a.top+14;
@@ -3004,8 +3035,12 @@ let gogView=null,gogArg=null;window.gogSkip=0;window.rcat='eco';
 const SIMG=k=>(window.SPR_DATA&&window.SPR_DATA[k])||'';
 const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX'];
 const ustage=t=>t>=7?3:t>=4?2:1;
-function gogOpen(v,arg){gogView=v;gogArg=arg;document.getElementById('gog').classList.add('on');gogRender()}
-function gogClose(){gogView=null;document.getElementById('gog').classList.remove('on')}
+let gogHist=[];
+function gogOpen(v,arg){const g=document.getElementById('gog');if(gogView&&g.classList.contains('on')&&(gogView!==v||gogArg!==arg)){gogHist.push({v:gogView,a:gogArg,st:document.getElementById('gogb').scrollTop});if(gogHist.length>8)gogHist.shift()}else if(!gogView)gogHist=[];
+ gogView=v;gogArg=arg;g.classList.add('on');document.getElementById('gogx').textContent=gogHist.length?'‹':'✕';gogRender()}
+/* eine Ebene zurück: vorheriges Vollbild-Menü mit seiner Scroll-Position, sonst schließen */
+function gogBack(){const p=gogHist.pop();if(!p)return gogClose();gogView=p.v;gogArg=p.a;document.getElementById('gogx').textContent=gogHist.length?'‹':'✕';gogRender();document.getElementById('gogb').scrollTop=p.st||0}
+function gogClose(){gogView=null;gogHist=[];document.getElementById('gog').classList.remove('on')}
 function gogRender(){if(!gogView)return;const b=document.getElementById('gogb'),st=b.scrollTop,f=GOGV[gogView];document.getElementById('gogt').textContent=f[0];document.getElementById('gogh').innerHTML=f[2]?f[2]():'';b.innerHTML=f[1]();b.scrollTop=st;live()}
 /* =====================================================================
    OFFIZIERS-BILDSCHIRME (Schritt 6b): Kader · Detail · Duo · Posten · Rekrutierung · Marsch-Auswahl
@@ -3337,7 +3372,7 @@ tick();refresh();requestAnimationFrame(frame);
 (function(){const sp=document.getElementById('splash');if(!sp)return;const d=window.SPR_DATA;if(d&&d.citymap)sp.querySelector('.bg').style.backgroundImage=`url(${d.citymap})`;const b=sp.querySelector('.load b');let p=0;
  const iv=setInterval(()=>{p=Math.min(100,p+7+Math.random()*13);b.style.width=p+'%';if(p>=100){clearInterval(iv);sp.classList.add('ready');sp.querySelector('.tap').textContent='Tippen zum Starten'}},110);
  sp.addEventListener('click',()=>{if(!sp.classList.contains('ready'))return;sp.classList.add('out');try{SFX.build()}catch(e){}setTimeout(()=>sp.remove(),800)})})();
-setInterval(tick,250);setInterval(save,3000);sogApplyName();sogPost({t:'ready'});{const gx=document.getElementById('gogx');if(gx)gx.onclick=gogClose}{const tk=document.getElementById('ticker');if(tk)tk.onclick=()=>openPanel('mail')}
+setInterval(tick,250);setInterval(save,3000);sogApplyName();sogPost({t:'ready'});{const gx=document.getElementById('gogx');if(gx)gx.onclick=gogBack}{const tk=document.getElementById('ticker');if(tk)tk.onclick=()=>openPanel('mail')}
 welcome();
 }
 </script>
