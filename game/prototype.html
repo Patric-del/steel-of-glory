@@ -867,6 +867,9 @@ input[type=range]{accent-color:#e8b84f}
  #ticker.off{display:none!important}
  #quest .qx{min-width:36px;min-height:36px}
 }
+
+/* Werkstatt-Ausrüstung */
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}.gearc{margin:0}.gearc .kv b{display:flex;align-items:center;gap:6px;min-width:0}.gearc .btn{width:100%;margin-top:6px}
 </style>
 <script>
 {
@@ -1075,15 +1078,43 @@ const TYPES={
  barracks:{n:'Kaserne',cost:{food:80,steel:80,fuel:20,ammo:30},t:10,d:'Bildet Truppen aus. Höhere Stufen schalten Panzer und Artillerie frei.'},
  lab:{n:'Forschungszentrum',cost:{food:80,steel:100,fuel:40,ammo:60},t:12,d:'Erforscht Technologien, die Wirtschaft und Armee stärken.'},
  hosp:{n:'Lazarett',cost:{food:60,steel:80,ammo:40},t:10,d:'Verwundete kommen hierher, statt zu fallen. Heilen kostet nur 30 % der Ausbildungskosten.'},
- airfield:{n:'Flugplatz',cost:{food:2000,steel:3000,fuel:2500,ammo:1500},t:60,d:'Hangar deines Kriegs-Zeppelins. Wird ab Kaserne Stufe 10 freigeschaltet. Jede Flugplatz-Stufe schaltet eine weitere Zeppelin-Stufe frei.'},
- wall:{n:'Stadtmauer',cost:{food:50,steel:150,ammo:50},t:12,d:'Schützt deine Stadt: +10 % Angriff und Leben deiner Verteidiger je Stufe. Wichtig, sobald echte Spieler dich angreifen können.'}};
+ airfield:{n:'Flugplatz',cost:{food:2000,steel:3000,fuel:2500,ammo:1500},t:60,req:{barracks:10},d:'Hangar deines Kriegs-Zeppelins. Wird ab Kaserne Stufe 10 freigeschaltet. Jede Flugplatz-Stufe schaltet eine weitere Zeppelin-Stufe frei.'},
+ wall:{n:'Stadtmauer',cost:{food:50,steel:150,ammo:50},t:12,d:'Schützt deine Stadt: +10 % Angriff und Leben deiner Verteidiger je Stufe. Wichtig, sobald echte Spieler dich angreifen können.'},
+ hangar:{n:'Panzerhangar',cost:{food:60,steel:120,fuel:60,ammo:30},t:11,req:{barracks:5},d:'Wartet und betankt deine Panzerverbände. Mehr Panzer-Angriff und schnellere Märsche, je mehr Panzer mitfahren – ideal für Vorstöße und Flankenangriffe.'},
+ artpos:{n:'Artilleriestellung',cost:{food:60,steel:110,fuel:40,ammo:70},t:11,req:{barracks:8},d:'Feuerleitstand für die zweite Reihe. Deutlich mehr Artillerie-Angriff, dazu etwas mehr Artillerie-Verteidigung.'},
+ mortar:{n:'Mörserstellung',cost:{food:60,steel:130,fuel:30,ammo:80},t:12,req:{barracks:12},d:'Belagerungsgeschütze gegen Befestigungen. Schwächt gegnerische Stadtmauern und stärkt Angriffe auf Städte und Rebellenlager.'},
+ workshop:{n:'Werkstatt',cost:{food:80,steel:100,fuel:40,ammo:40},t:10,req:{hq:6},d:'Schmiedet und verbessert Kommandanten-Ausrüstung. Jedes Teil gibt einen klaren Prozent-Bonus auf Wirtschaft, Marsch oder Kampf. Ausrüstungsstufe höchstens Werkstatt-Stufe.'}};
+/* Neue Militärgebäude: Werte je Gebäudestufe (1–26). Kampfboni laufen als eigener Posten „Gebäude“ durch cSide, Tempo bleibt unter dem 50-%-Deckel. */
+const BLD={hangar:{tank_atk:.01,tank_hp:.005,march:.01},artpos:{art_atk:.015,art_def:.005},mortar:{siege_atk:.01,fort:.005,wallBreak:.02,wallMax:.52}};
+const bLv=id=>(S&&S.lv&&S.lv[id])||0;
+/* Freischaltung: fehlende Voraussetzung {id,lv} oder null */
+function reqMiss(t){const r=TYPES[t]&&TYPES[t].req;if(!r)return null;for(const [id,lv] of Object.entries(r))if(bLv(id)<lv)return{id,lv};return null}
+/* tgt: 'camp' (Rebellenlager), 'city' (Stadt), 'def' (eigene Verteidigung) */
+function bldCombat(tgt){const h=bLv('hangar'),a=bLv('artpos'),m=bLv('mortar'),B=BLD,v={};
+ if(h){v.tank_atk=B.hangar.tank_atk*h;v.tank_hp=B.hangar.tank_hp*h}
+ if(a){v.art_atk=B.artpos.art_atk*a;v.art_def=B.artpos.art_def*a}
+ if(m){v.siege_atk=B.mortar.siege_atk*m;if(tgt==='camp'||tgt==='city')v.all_atk=B.mortar.fort*m}
+ if(!Object.keys(v).length)return[];const n=[h&&'Panzerhangar '+h,a&&'Artilleriestellung '+a,m&&'Mörserstellung '+m].filter(Boolean).join(', ');return[{n:'Gebäude: '+n,v}]}
+/* Mörser: Abzug auf die gegnerische Mauer beim Angriff auf Städte */
+const mortarWall=()=>Math.min(BLD.mortar.wallMax,BLD.mortar.wallBreak*bLv('mortar'));
+const siegeWall=A=>wallFactor(A)*(1-mortarWall());
+/* Panzerhangar-Tempo: anteilig nach Panzeranteil im Marsch */
+const hangarMarch=tr=>{const n=UK.reduce((a,u)=>a+((tr&&tr[u])||0),0);return n?BLD.hangar.march*bLv('hangar')*(((tr.tank)||0)/n):0};
+/* Werkstatt: Kommandanten-Ausrüstung, 4 Teile, Stufe ≤ Werkstatt-Stufe (≤ 26) */
+const GEAR={slots:{helm:{n:'Kommandohelm',k:'resProd',per:.008,lab:'Rohstoffproduktion',ico:'gold'},boots:{n:'Marschstiefel',k:'marchSpeed',per:.006,lab:'Marschtempo',ico:'power'},
+ weapon:{n:'Dienstwaffe',k:'all_atk',per:.005,lab:'Angriff aller Truppen',ico:'power'},vest:{n:'Schutzweste',k:'all_def',per:.005,lab:'Verteidigung aller Truppen',ico:'fort'}},
+ cost:L=>{const f=Math.pow(1.3,L-1);return{steel:Math.round(300*f),ammo:Math.round(200*f),fuel:Math.round(120*f)}}};
+const gearLv=g=>(S&&S.gear&&S.gear[g])||0;
+const gearB=k=>Object.entries(GEAR.slots).reduce((a,[g,d])=>a+(d.k===k?d.per*gearLv(g):0),0);
+const gearCombat=()=>{const a=gearB('all_atk'),d=gearB('all_def');return a||d?[{n:'Ausrüstung (Werkstatt)',v:{all_atk:a,all_def:d}}]:[]};
 const PLOTS=[{id:'hq',t:'hq',x:10,y:10,s:3},
  {id:'barracks',t:'barracks',x:7,y:7},{id:'lab',t:'lab',x:15,y:7},{id:'depot',t:'depot',x:15,y:15},{id:'hosp',t:'hosp',x:7,y:15},
  {id:'farm1',t:'farm',x:1,y:7},{id:'farm2',t:'farm',x:1,y:10},{id:'farm3',t:'farm',x:1,y:13},{id:'farm4',t:'farm',x:1,y:16},
  {id:'steel1',t:'steel',x:7,y:2},{id:'steel2',t:'steel',x:10,y:2},{id:'steel3',t:'steel',x:13,y:2},
  {id:'fuel1',t:'fuel',x:1,y:3},{id:'fuel2',t:'fuel',x:4,y:2},
  {id:'bank1',t:'bank',x:20,y:7},{id:'bank2',t:'bank',x:20,y:14},
- {id:'airfield',t:'airfield',x:18,y:1,s:3},{id:'wall',t:'wall',x:12,y:18,nodraw:1}];
+ {id:'airfield',t:'airfield',x:18,y:1,s:3},{id:'wall',t:'wall',x:12,y:18,nodraw:1},
+ {id:'hangar',t:'hangar',x:2,y:19},{id:'artpos',t:'artpos',x:5,y:19},{id:'mortar',t:'mortar',x:14,y:19},{id:'workshop',t:'workshop',x:17,y:19}];
 PLOTS.forEach(p=>p.s=p.s||2);
 const PLOT={};PLOTS.forEach(p=>PLOT[p.id]=p);
 const U={};Object.entries(SOG.troops).forEach(([k,v])=>U[k]={...v,un:v.unlockBarracks});
@@ -1143,7 +1174,7 @@ const TECH={
  aeroS:{c:'air',r:4,n:'Strahltriebwerke',e:.03,u:'%',d:'Marschtempo mit Zeppelin',max:10,air:5,req:{bombT:5}},
  counter:{c:'def',r:4,n:'Gegenschlag',e:.03,u:'%',d:'Angriff der Verteidiger',max:15,req:{bunker:3}}};
 const TK=Object.keys(TECH),TL=k=>(S.tech&&S.tech[k])||0,TMAX=TK.reduce((s,k)=>s+TECH[k].max,0);
-const FUTURE=[{n:'Marine',d:'Häfen, Schiffe und Seeschlachten'},{n:'Ausrüstung',d:'Ausrüstungs-Sets für Kommandanten'},{n:'Allianz-Forschung',d:'Gemeinsame Boni für die ganze Allianz'}];
+const FUTURE=[{n:'Marine',d:'Häfen, Schiffe und Seeschlachten'},{n:'Allianz-Forschung',d:'Gemeinsame Boni für die ganze Allianz'}];
 /* SHOP-KATALOG (Monetarisierung vorbereitet): Produkt-ID (Store), Preis, Belohnungen und Grafik-Slot sind getrennt.
    productId = spätere App-Store-/Google-Play-Kennung · price = Anzeigepreis (der echte Preis kommt später vom Store)
    rewards = Inhalt (wird nach serverseitiger Kaufprüfung gutgeschrieben) · asset = Slot in der Asset-Registry, nie ein Dateiname */
@@ -1268,7 +1299,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)
  if(s&&s.v===6){migrate6to7(s)}
  if(s&&s.v===7){migrate7to8(s)}
  if(s&&s.v===8){migrate8to9(s)}
- if(s&&s.v===9){s.cmd=s.heroes.brandt;s.vip=s.vip||newVip();s.items=s.items||{...SOG.speedups.start};if(s.air&&!s.air.zep)s.air=migrateAir(s.air);return s}}catch(e){console.log('load',e)}return null}
+ if(s&&s.v===9){PLOTS.forEach(p=>{if(s.lv[p.id]==null)s.lv[p.id]=0});s.gear=s.gear||{};s.cmd=s.heroes.brandt;s.vip=s.vip||newVip();s.items=s.items||{...SOG.speedups.start};if(s.air&&!s.air.zep)s.air=migrateAir(s.air);return s}}catch(e){console.log('load',e)}return null}
 /* Migration v7 → v8: gemeinsames Duo (S.off.duo) → Patrick und Jussi einzeln. Beide übernehmen Stufe, XP und Sterne; Duo-Fragmente werden halbiert (Patrick bekommt den Rest). */
 /* Migration v8 → v9 (V3-Inhaltsstand): Gebäude über Stufe 26 und Truppen über T9 auf die aktiven Grenzen setzen.
    Betrifft nur Test-/Team-Konten (Alles-Max). Laufende Aufträge über der Grenze werden verworfen. */
@@ -1479,7 +1510,7 @@ SOG.world={
  // Zonen als Ringe um das Zentrale Oberkommando (Abstand = Luftlinie zur Mitte)
  zones:[
   {id:1,n:'Grenzland',  rMin:192,danger:1,rebel:[1,6],  field:[1,3],dens:{rebel:10,field:9,city:1},spawn:true},
-  {id:2,n:'Hinterland', rMin:128,danger:2,rebel:[5,12], field:[2,4],dens:{rebel:10,field:8,city:1},spawn:true},
+  {id:2,n:'Hinterland', rMin:128,danger:2,rebel:[5,12], field:[2,4],dens:{rebel:10,field:8,city:1},spawn:false},  // seit Grenzland-Regel kein Start mehr hier
   {id:3,n:'Frontgebiet',rMin:72, danger:3,rebel:[10,18],field:[3,5],dens:{rebel:9, field:6,city:1}},
   {id:4,n:'Kernzone',   rMin:24, danger:4,rebel:[16,24],field:[4,6],dens:{rebel:8, field:5,city:0}},
   {id:5,n:'Oberkommando',rMin:0, danger:5,rebel:[22,30],field:[6,6],dens:{rebel:4, field:3,city:0}}],
@@ -1504,21 +1535,22 @@ function genSector(seed,sx,sy){const S0=WD.sector,cx=sx*S0+S0/2,cy=sy*S0+S0/2,z=
  if(sx===WD.size/S0/2&&sy===WD.size/S0/2)out.push({id:'hq:256:256',k:'command',x:WD.center.x,y:WD.center.y,L:30,zone:5});   // Zentrales Oberkommando (Modul 9)
  return out}
 function genKingdom(seed){const n=WD.size/WD.sector,all=[];for(let sy=0;sy<n;sy++)for(let sx=0;sx<n;sx++)all.push(...genSector(seed,sx,sy));return all}
-/* Startplatz für eine neue Spielerstadt: Grenzland oder Hinterland, frei, Mindestabstand zu Städten */
-function spawnCityPos(seed,taken,salt=0){const rng=wRng(wSeed(seed,salt,7,3));for(let k=0;k<4000;k++){const a=rng()*Math.PI*2,r=140+rng()*200,x=Math.round(WD.center.x+Math.cos(a)*r),y=Math.round(WD.center.y+Math.sin(a)*r);
+/* Startplatz für eine neue Spielerstadt: nur im Grenzland (äußerer Ring), frei, Mindestabstand zu Städten.
+   Die Mitte (Oberkommando) bleibt Fernziel für Allianzen. Bestehende Städte werden nie verschoben. */
+function spawnCityPos(seed,taken,salt=0){const rng=wRng(wSeed(seed,salt,7,3)),r0=WD.zones[0].rMin+4,rr=WD.size/2-3-r0;for(let k=0;k<4000;k++){const a=rng()*Math.PI*2,r=r0+rng()*rr*1.38,x=Math.round(WD.center.x+Math.cos(a)*r),y=Math.round(WD.center.y+Math.sin(a)*r);
   if(x<2||y<2||x>WD.size-3||y>WD.size-3)continue;const z=zoneAt(x,y);if(!z.spawn)continue;if(taken.some(t=>Math.abs(t.x-x)<=WD.cityGap&&Math.abs(t.y-y)<=WD.cityGap))continue;return{x,y,zone:z.id}}return null}
 /* Marschtempo: langsamste Gattung · Logistik · (1 + min(50 %, Offiziere + VIP + Zeppelin)) */
 function marchSpeedInfo(o){const tr=o.troops||{},us=UK.filter(u=>(tr[u]||0)>0),unit=us.length?Math.min(...us.map(u=>SOG.troops[u].spd)):1;
  const logist=1+.05*(o.logist??TL('logist')),off=(marchOffBonus(o.off||[]).marchSpeed||0),vip=vipB('marchSpeed',o.vip),
-  zep=o.zeppelin?(zepStats(o.zeppelin,0).marchSpeed+.03*(o.aeroS??TL('aeroS'))):0,sum=off+vip+zep,share=Math.min(WD.march.cap,sum);
- return{unit,slow:us.find(u=>SOG.troops[u].spd===unit),logist,off,vip,zep,sum,share,capped:sum>WD.march.cap,mul:unit*logist*(1+share)}}
+  zep=o.zeppelin?(zepStats(o.zeppelin,0).marchSpeed+.03*(o.aeroS??TL('aeroS'))):0,bld=(o.bld??hangarMarch(tr))+(o.gear??gearB('marchSpeed')),sum=off+vip+zep+bld,share=Math.min(WD.march.cap,sum);
+ return{unit,slow:us.find(u=>SOG.troops[u].spd===unit),logist,off,vip,zep,bld,sum,share,capped:sum>WD.march.cap,mul:unit*logist*(1+share)}}
 function marchTime(from,to,o){const d=wDist(from,to),sp=marchSpeedInfo(o);return{d,...sp,sec:d*WD.march.secPerTile/sp.mul}}
 function carryCap(tr,o){return UK.reduce((a,u)=>a+(tr[u]||0)*SOG.troops[u].load,0)*(1+.06*(o.carryT??TL('carryT')))*(1+(marchOffBonus(o.off||[]).load||0))}
 /* Marsch auf der Karte simulieren: Hinweg → Aktion bei Ankunft (Kampf / Sammeln / Ausspähen) → Rückweg. Zeiten in Sekunden ab t0. */
 function simMarch(o){const ev=[],t0=o.t0||0,go=marchTime(o.from,o.to,o);let t=t0+go.sec,tr={...o.troops},loot=null,res=null;
  ev.push({t:t0,e:`Abmarsch von (${o.from.x}|${o.from.y}) nach (${o.to.x}|${o.to.y}) · ${go.d.toFixed(1).replace('.',',')} Felder · Tempo ×${go.mul.toFixed(2).replace('.',',')}`});
  ev.push({t,e:`Ankunft (${o.to.k==='rebel'?'Rebellenlager St. '+o.to.L:o.to.k==='field'?'Sammelpunkt '+RN[o.to.r]+' St. '+o.to.L:o.to.k})`});
- if(o.to.k==='rebel'){res=simBattle(cSide({name:'Marsch',troops:tr,tier:o.tier,off:o.off,research:o.research,zeppelin:o.zeppelin,hospFree:o.hospFree??Infinity}),cSide({name:'Lager',troops:o.to.troops,tier:o.to.tier,ctx:'npc'}));
+ if(o.to.k==='rebel'){res=simBattle(cSide({name:'Marsch',troops:tr,tier:o.tier,off:o.off,research:o.research,extra:o.extra,zeppelin:o.zeppelin,hospFree:o.hospFree??Infinity}),cSide({name:'Lager',troops:o.to.troops,tier:o.to.tier,ctx:'npc'}));
   const win=res.win==='A';tr=res.A.left;const rr=res.rounds.filter(x=>x.r>0).length;
   if(win){loot={};RES.forEach(r=>loot[r]=Math.round(o.to.L*o.to.L*60));loot.gold=o.to.L*3}
   ev.push({t,e:`Kampf: ${win?"SIEG":"NIEDERLAGE"} nach ${rr} ${rr===1?"Runde":"Runden"} · Verluste ${fmtN(usum(res.A.lost))} (verwundet ${fmtN(usum(res.A.wounded))}, gefallen ${fmtN(usum(res.A.dead))}) · XP ${fmtN(res.xp)}${win?` · Lager verschwindet, neues in ${WD.respawn.rebelMin} Min. in der Zone`:''}`})}
@@ -1618,7 +1650,7 @@ const dayStr=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)
 function vipLogin(t){t=t??Date.now();const d=dayStr(t);if(S.vip.last===d)return 0;S.vip.streak=S.vip.last===dayStr(t-864e5)?S.vip.streak+1:1;S.vip.last=d;const p=vipDaily(S.vip.streak);S.vip.pts+=p;return p}
 function vipAdd(p){const L0=vipLv();S.vip.pts+=p;return vipLv()>L0}
 /* Tempo-/Produktions-Anteil gesamt = Offiziere + VIP, gekappt auf SOG.limits */
-function speedShare(k,off){const o=off??((S&&S.off)?(baseOffBonus()[k]||0):0),v=vipB(k),lim=SOG.limits[k]??1;return{off:o,vip:v,sum:o+v,total:Math.min(lim,o+v),capped:o+v>lim}}
+function speedShare(k,off){const o=off??((S&&S.off)?(baseOffBonus()[k]||0):0),v=vipB(k),g=k==='resProd'?gearB('resProd'):0,lim=SOG.limits[k]??1;return{off:o,vip:v,gear:g,sum:o+v+g,total:Math.min(lim,o+v+g),capped:o+v+g>lim}}
 const vipXP=x=>Math.round(x*(1+vipB('xp')));
 const vipCombat=()=>{const a=vipB('all_atk'),d=vipB('all_def');return a||d?[{n:`VIP ${vipLv()}`,v:{all_atk:a,all_def:d}}]:[]};
 /* ---------- Beschleuniger ---------- */
@@ -1764,8 +1796,8 @@ function battleFx(x,y,win){const bp=P(x+.5,y+.5,10),n=now();for(let i=0;i<4;i++)
 /* ---------- Kampf im Spiel: alle Gefechte laufen über simBattle() (Schritt 1b) ---------- */
 const hospFree=()=>Math.max(0,hospCap()-UK.reduce((s,u)=>s+S.wounded[u],0));
 function myResearch(){const v={};UK.forEach(u=>{v[u+'_atk']=atkBonus()+.04*TL(u+'A');v[u+'_def']=defBonus()+.04*TL(u+'D');v[u+'_hp']=hpBonus()+.04*TL(u+'H')});return v}
-function playerAtkSide(off,troops,air){const z=air&&S.air&&S.air.zep,ad=z&&TL('aeroD')?[{n:'Flugabwehr-Schutz',v:{all_def:.02*TL('aeroD')}}]:[];
- return cSide({name:MYN(),troops,tier:{...S.tier},off:off||[],research:myResearch(),extra:[...vipCombat(),...ad],zeppelin:z?zepOf():null,zepExtra:z?zepResPct():0,hospFree:hospFree(),ctx:'attack'})}
+function playerAtkSide(off,troops,air,tgt){const z=air&&S.air&&S.air.zep,ad=z&&TL('aeroD')?[{n:'Flugabwehr-Schutz',v:{all_def:.02*TL('aeroD')}}]:[];
+ return cSide({name:MYN(),troops,tier:{...S.tier},off:off||[],research:myResearch(),extra:[...vipCombat(),...ad,...bldCombat(tgt||'camp'),...gearCombat()],zeppelin:z?zepOf():null,zepExtra:z?zepResPct():0,hospFree:hospFree(),ctx:'attack'})}
 function repPack(res){const R=o=>{const x={};UK.forEach(u=>{const v=Math.round(o[u]||0);if(v)x[u]=v});return x};
  return{rounds:res.rounds.map(r=>({r:r.r,ad:Math.round(r.aDmg),dd:Math.round(r.dDmg),ak:R(r.aKill),dk:R(r.dKill),la:R(r.left[0]),ld:R(r.left[1])})),end:res.end,
   parts:res.aParts.map(p=>({n:p.n,v:p.v})),dparts:res.dParts.map(p=>({n:p.n,v:p.v})),flags:res.flags,pow:[res.A.pow0,res.A.powLeft,res.D.pow0,res.D.powLeft]}}
@@ -1773,7 +1805,7 @@ function hospInfo(side,ctx,free){const sh=CB.wounded[ctx]||0,want=UK.reduce((s,u
 function applyAttLoss(m,res){UK.forEach(u=>{S.wounded[u]+=res.A.wounded[u]||0;m.troops[u]=res.A.left[u]||0});stInit();S.st.lost+=usum(res.A.dead);S.st.wounded+=usum(res.A.wounded)}
 function giveXP(xp,off){if(!xp)return{};cmdXP(xp);const o={};normOff(off).forEach(id=>{if(S.off.owned[id]){offAddXp(id,xp);o[id]=xp}});return o}
 function battle(m,t){const L=t.L,A={...m.troops},D0={...t.army};stInit();const D={...D0},bk=bombRun(m,D),free=hospFree();
- const res=simBattle(playerAtkSide(m.off,A,m.air),cSide({name:`Rebellenlager Stufe ${L}`,troops:D,tier:t.tier||1,ctx:'npc'})),win=res.win==='A';
+ const res=simBattle(playerAtkSide(m.off,A,m.air,'camp'),cSide({name:`Rebellenlager Stufe ${L}`,troops:D,tier:t.tier||1,ctx:'npc'})),win=res.win==='A';
  const dLost={};UK.forEach(u=>dLost[u]=win?(D0[u]||0):(res.D.lost[u]||0)+(bk?bk[u]:0));
  applyAttLoss(m,res);UK.forEach(u=>t.army[u]=Math.max(0,(t.army[u]||0)-dLost[u]));const kills=usum(dLost);S.st.kills+=kills;if(win&&S.air)S.air.parts+=L*2;
  const xp=vipXP(res.xp+(bk?Math.round(armyPow(bk)*CB.xp.perPow):0)),oxp=giveXP(xp,m.off);let loot=null;
@@ -1787,8 +1819,8 @@ function battle(m,t){const L=t.L,A={...m.troops},D0={...t.army};stInit();const D
  battleFx(t.x,t.y,win);
  if(win)setTimeout(()=>showReward('Sieg!',{...loot,...drop},`Rebellenlager Stufe ${L} besiegt · ${kills} Gegner ausgeschaltet · +${xp} Erfahrung.`,false,true),900);
  else toast('Niederlage – Bericht unter „Berichte“')}
-function cityBattle(m,e){cityUpd(e);stInit();const A={...m.troops},D0={...e.army},D={...D0},bk=bombRun(m,D),wf=wallFactor(A),wv=SOG.wallPerLv.npc*e.wall*wf,free=hospFree();
- const res=simBattle(playerAtkSide(m.off,A,m.air),cSide({name:`${e.name} (Stufe ${e.L})`,troops:D,tier:e.tier,wall:{lv:e.wall,v:wv},ctx:'defendCity'})),win=res.win==='A';
+function cityBattle(m,e){cityUpd(e);stInit();const A={...m.troops},D0={...e.army},D={...D0},bk=bombRun(m,D),wf=siegeWall(A),wv=SOG.wallPerLv.npc*e.wall*wf,free=hospFree();
+ const res=simBattle(playerAtkSide(m.off,A,m.air,'city'),cSide({name:`${e.name} (Stufe ${e.L})`,troops:D,tier:e.tier,wall:{lv:e.wall,v:wv},ctx:'defendCity'})),win=res.win==='A';
  applyAttLoss(m,res);const dw={},ddead={};UK.forEach(u=>{dw[u]=res.D.wounded[u]||0;ddead[u]=(res.D.dead[u]||0)+(bk?bk[u]:0);e.army[u]=Math.max(0,e.army[u]-(res.D.lost[u]||0)-(bk?bk[u]:0))});
  const kills=usum(ddead);S.st.kills+=kills;const xp=vipXP(res.xp),oxp=giveXP(xp,m.off);let loot=null;
  if(win){const cap=carry(m.troops),avail=RES.reduce((s,r)=>s+e.res[r]*.6,0),k=avail?Math.min(1,cap/avail):0;loot={};RES.forEach(r=>{loot[r]=Math.floor(e.res[r]*.6*k);e.res[r]-=loot[r]});
@@ -1807,7 +1839,7 @@ function raidTick(n){S.raid=null;return false;if(!S.nextRaid){S.nextRaid=n+15000
   S.raid={at:n+45000,start:n,army:{inf:Math.round(base*w[0]/ws),tank:Math.round(base*w[1]/ws*.5),art:Math.round(base*w[2]/ws*.5),siege:Math.round(base*w[1]/ws*.4)}};SFX.alarm();toast('Rebellen marschieren auf deine Stadt zu!');return true}
  if(S.raid&&n>=S.raid.at){defend();S.raid=null;S.nextRaid=n+(180+Math.random()*120)*1000;return true}return false}
 function defend(){const my=S.troops,en=S.raid.army,wv=SOG.wallPerLv.player*S.lv.wall*wallFactor(en)+.04*hl('kranz'),any=UK.some(u=>my[u]>0),free=hospFree();
- const res=simBattle(cSide({name:'Rebellen',troops:en,tier:1,ctx:'npc'}),cSide({name:MYN(),troops:{...my},tier:{...S.tier},research:myResearch(),extra:vipCombat(),wall:{lv:S.lv.wall,v:wv},ctx:'defendCity',hospFree:free}));
+ const res=simBattle(cSide({name:'Rebellen',troops:en,tier:1,ctx:'npc'}),cSide({name:MYN(),troops:{...my},tier:{...S.tier},research:myResearch(),extra:[...vipCombat(),...bldCombat('def'),...gearCombat()],wall:{lv:S.lv.wall,v:wv},ctx:'defendCity',hospFree:free}));
  const win=any&&res.win==='D',lost={...res.D.lost},wd={...res.D.wounded};UK.forEach(u=>{my[u]=res.D.left[u]||0;S.wounded[u]+=wd[u]||0});
  let loot=null,stolen=null;if(win){loot={gold:5+S.lv.hq*2};S.gold+=loot.gold;S.stat.defWins++;cmdXP(Math.round((res.A.pow0-res.A.powLeft)*CB.xp.perPow));evPts(300)}else{stolen={};RES.forEach(r=>{stolen[r]=Math.floor(S.res[r]*.15);S.res[r]-=stolen[r]})}
  const cb=repPack({...res,aParts:res.dParts,dParts:res.aParts,flags:[]}),mine={...res.D.start},dead={...res.D.dead};cb.rounds=cb.rounds.map(x=>({r:x.r,ad:x.dd,dd:x.ad,ak:x.dk,dk:x.ak,la:x.ld,ld:x.la}));cb.pow=[cb.pow[2],cb.pow[3],cb.pow[0],cb.pow[1]];
@@ -1837,7 +1869,7 @@ function top(){const cp=cap();if(S.st){const pw=power();if(pw>S.st.maxPow)S.st.m
    · Gebäude sind Teil des Bildes (keine Doppelung). Hotspots je Stufe aus art/city-hd/manifest.json
    · Plakette am Gebäudefuß, Blasen über dem Dach (Rohstoffe, fertige Truppen, Geheilte), Ring aus runden Schnellaktionen
    ===================================================================== */
-const CI_GROUPS={hq:['hq'],barracks:['barracks'],lab:['lab'],hosp:['hosp'],depot:['depot'],airfield:['airfield'],wall:['wall'],
+const CI_GROUPS={hq:['hq'],barracks:['barracks'],lab:['lab'],hosp:['hosp'],depot:['depot'],airfield:['airfield'],wall:['wall'],hangar:['hangar'],artpos:['artpos'],mortar:['mortar'],workshop:['workshop'],
  steel:['steel1','steel2','steel3'],fuel:['fuel1','fuel2'],bank:['bank1','bank2'],farm:['farm1','farm2','farm3','farm4']};
 const CIX=-835,CIY=0;let CIW=1670,CIH=941,ciLast=null,ciSel=null,ciHits=[],ciHq=null,ciTw=null,ciVel=null,ciBlur=null,ciBlurKey=null;
 const ciKey=()=>(S&&S.lv)?arKey('city.interior',Math.max(1,S.lv.hq)):null;
@@ -1846,7 +1878,7 @@ const ciSpots=()=>{const H=AR&&AR.hotspots;return H&&H.tiers?H.tiers[arBand('bui
 function ciActive(){const im=ciImg();if(!im||!ciSpots())return false;CIW=im.naturalWidth;CIH=im.naturalHeight;return true}
 function ciSpot(g){const sp=ciSpots(),v=sp&&sp[g];if(!v)return null;const sz=AR.hotspots.size||[CIW,CIH],kx=CIW/sz[0],ky=CIH/sz[1];return{x:CIX+v[0]*kx,y:CIY+v[1]*ky,rx:v[2]*kx,ry:v[3]*ky}}
 const ciGroupOf=pid=>Object.keys(CI_GROUPS).find(g=>CI_GROUPS[g].includes(pid));
-const ciCanUp=pid=>{const p=PLOT[pid],L=S.lv[pid],nl=L+1;if(L>=MAXL||S.bq.find(b=>b.pid===pid))return false;if(pid!=='hq'&&nl>S.lv.hq)return false;if(p.t==='airfield'&&S.lv.barracks<10)return false;return true};
+const ciCanUp=pid=>{const p=PLOT[pid],L=S.lv[pid],nl=L+1;if(L>=MAXL||S.bq.find(b=>b.pid===pid))return false;if(pid!=='hq'&&nl>S.lv.hq)return false;if(reqMiss(p.t))return false;return true};
 /* ---- freie Bühne: Bildschirmbereich zwischen oberer Leiste, unterer Leiste und Seitenknöpfen ---- */
 function layoutVars(){const bar=document.getElementById('bar'),tk=document.getElementById('ticker');if(!bar)return;const land=innerWidth>innerHeight,w=land?bar.offsetWidth:0;
  document.documentElement.style.setProperty('--navw',w+'px');if(tk){const free=innerWidth-w-saInsets().l-104;tk.classList.toggle('off',land&&free<200)}}
@@ -1924,14 +1956,14 @@ function ciMarkDone(g,txt){S.ciDone=S.ciDone||{};S.ciDone[g]={txt,t:now()}}
 function ciTap(w){hideHint();for(const h of ciHits)if(Math.hypot(w.x-h.x,w.y-h.y)<h.r*1.3){if(h.kind==='res')ciCollect(h.g);else{const d=(S.ciDone||{})[h.g];if(d){toast(d.txt);delete S.ciDone[h.g];save()}}return}
  let best=null,bd=1.05;Object.keys(CI_GROUPS).forEach(g=>{const s=ciSpot(g);if(!s)return;const d=Math.hypot((w.x-s.x)/s.rx,(w.y-s.y)/s.ry);if(d<bd){bd=d;best=g}});
  if(best&&best!==ciSel)ciSelect(best);else ciClose()}
-function ciSelect(g){ciSel=g;SFX.click&&SFX.click();const s=ciSpot(g),Z=ciZoom();
+function ciSelect(g){hideHint();ciSel=g;SFX.click&&SFX.click();const s=ciSpot(g),Z=ciZoom();
  // Gebäude in die freie Bühne holen (leicht oberhalb der Mitte, darunter Platz für den Ring)
  const sf=Z.sf,z=Math.min(Z.zmax,Math.max(cam.city.z,Z.zdef*1.05,sf.w/CIW*1.3,sf.h/CIH*1.25)),dy=Math.min(70,sf.h*.14)/z;ciGo(s.x,s.y+dy,z,520);ciRender()}
 function ciCollect(g){CI_GROUPS[g].forEach(id=>{if(S.lv[id]&&(S.stash[id]||0)>=1)act.collect(id)});if(ciSel)ciRender()}
 function ciClose(){ciSel=null;const r=$('#ciRing');if(r){r.classList.remove('on');r.innerHTML=''}}
 const ciName=g=>TYPES[PLOT[CI_GROUPS[g][0]].t].n;
 const SVGI={info:'<path d="M12 8v.01M11 11h1v6h1"/><circle cx="12" cy="12" r="9"/>',up:'<path d="M12 19V6M6 11l6-6 6 6"/>',speed:'<path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/>',
- collect:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',train:'<path d="M5 19L19 5M14 5h5v5M5 5l5 5M14 14l5 5"/>',research:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+ collect:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',gear:'<path d="M14 4l6 6-3 3-6-6zM11 7L4 14l3 3 7-7M4 20h7"/>',train:'<path d="M5 19L19 5M14 5h5v5M5 5l5 5M14 14l5 5"/>',research:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
  air:'<ellipse cx="12" cy="10" rx="9" ry="4"/><path d="M8 14l-1 4h10l-1-4M3 10H1M23 10h-2"/>',heal:'<path d="M12 5v14M5 12h14"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',max:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'};
 /* ---- Ring: runde Schnellaktionen direkt am Gebäude ---- */
 function ciRender(){const r=$('#ciRing');if(!r)return;if(!ciSel||mode!=='city'||!ciActive())return ciClose();const g=ciSel,st=ciState(g),multi=st.ps.length>1,n=now();
@@ -1940,18 +1972,19 @@ function ciRender(){const r=$('#ciRing');if(!r)return;if(!ciSel||mode!=='city'||
  if(st.q.length)btn('speed','Beschleunigen',fmtT((st.q[0].end-n)/1000),'blue');
  else if(st.allMax)btn('max','Maximum','Reserve','',1);
  else{const pid=(st.upNow[0]?[...st.upNow]:st.upAble.length?[...st.upAble]:[...st.ps]).sort((x,y)=>S.lv[x]-S.lv[y])[0],L=S.lv[pid],nl=L+1,c=bcost(PLOT[pid].t,nl),tt=btime(PLOT[pid].t,nl);
-  const why=!ciCanUp(pid)?(pid!=='hq'&&nl>S.lv.hq?'HQ zuerst':'gesperrt'):S.bq.length>=S.builders?'Bautrupp belegt':!afford(c)?'Rohstoffe fehlen':fmtT(tt);
+  const rqm=reqMiss(PLOT[pid].t),why=!ciCanUp(pid)?(pid!=='hq'&&nl>S.lv.hq?'HQ zuerst':rqm?`ab ${rqm.id==='hq'?'HQ':TYPES[PLOT[rqm.id].t].n} ${rqm.lv}`:'gesperrt'):S.bq.length>=S.builders?'Bautrupp belegt':!afford(c)?'Rohstoffe fehlen':fmtT(tt);
   btn('up',L?'Ausbauen':'Bauen',why,st.upNow.length?'green':'',0)}
  if(st.ready)btn('collect','Einsammeln','','gold');
  if(g==='barracks'&&S.lv.barracks)btn('train','Ausbilden',S.tq?fmtT((S.tq.end-n)/1000):'T1–T'+TMAXT,'gold');
  if(g==='lab'&&S.lv.lab)btn('research','Forschung',S.rq?fmtT((S.rq.end-n)/1000):'','gold');
  if(g==='airfield'&&S.air)btn('air','Zeppelin','Module','gold');
+ if(g==='workshop'&&S.lv.workshop)btn('gear','Schmieden',`bis Stufe ${S.lv.workshop}`,'gold');
  if(g==='hosp'&&S.lv.hosp&&(usum(S.wounded)||S.healq))btn('heal','Heilen',S.healq?fmtT((S.healq.end-n)/1000):fmtN(usum(S.wounded)),'gold');
  if(st.act2&&g==='barracks')btn('speedt','Tempo',fmtT((S.tq.end-n)/1000),'blue');
  const sub=st.q.length?`Bau → Stufe ${st.q[0].L}`:st.allMax?`Stufe ${MAXL} · Maximum`:st.max?(multi?`${st.built}/${st.ps.length} gebaut · bis Stufe ${st.max}`:`Stufe ${st.max}`):'Bauplatz';
  const N=B.length,R=Math.max(84,28+N*17),span=Math.min(Math.PI*1.1,.66*N+.15),a0=Math.PI/2+span/2,a1=Math.PI/2-span/2;
  r.innerHTML=`<div class="cip"><b>${ciName(g)}</b><span>${sub}</span></div>`+B.map((b,i)=>{const a=N===1?Math.PI/2:a0+(a1-a0)*i/(N-1),x=Math.cos(a)*R,y=Math.sin(a)*R*(VH<500?.42:.72)+R*(VH<500?.1:.18);
-  return`<button class="cib ${b.cls}" style="left:${x.toFixed(1)}px;--y:${y.toFixed(1)};animation-delay:${i*35}ms" ${b.dis?'disabled':''} onclick="event.stopPropagation();ciAct('${b.id}')"><i><svg viewBox="0 0 24 24">${SVGI[b.id==='speedt'?'speed':b.id]||''}</svg></i><span>${b.lab}</span>${b.sub?`<em class="${b.sub==='Rohstoffe fehlen'||b.sub==='Bautrupp belegt'||b.sub==='HQ zuerst'||b.sub==='gesperrt'?'bad':''}">${b.sub}</em>`:''}</button>`}).join('');
+  return`<button class="cib ${b.cls}" style="left:${x.toFixed(1)}px;--y:${y.toFixed(1)};animation-delay:${i*35}ms" ${b.dis?'disabled':''} onclick="event.stopPropagation();ciAct('${b.id}')"><i><svg viewBox="0 0 24 24">${SVGI[b.id==='speedt'?'speed':b.id]||''}</svg></i><span>${b.lab}</span>${b.sub?`<em class="${b.sub==='Rohstoffe fehlen'||b.sub==='Bautrupp belegt'||b.sub==='HQ zuerst'||b.sub==='gesperrt'||b.sub.startsWith('ab ')?'bad':''}">${b.sub}</em>`:''}</button>`}).join('');
  r.dataset.w=String(Math.max(...B.map((b,i)=>{const a=N===1?Math.PI/2:a0+(a1-a0)*i/(N-1);return Math.abs(Math.cos(a)*R)}))+34);r.dataset.h=String(Math.max(...B.map((b,i)=>{const a=N===1?Math.PI/2:a0+(a1-a0)*i/(N-1);return Math.sin(a)*R*(VH<500?.42:.72)+R*(VH<500?.1:.18)}))+70);r.classList.add('on');ciPos()}
 function ciPos(){const r=$('#ciRing');if(!ciSel||!r||!r.classList.contains('on'))return;const s=ciSpot(ciSel);if(!s)return;const c=cam.city,sf=ciSafe(),sx=(s.x-c.x)*c.z+VW/2;
  // Platz unter dem Gebäude? sonst Bogen über dem Dach, Namensschild darunter
@@ -1967,6 +2000,7 @@ window.ciAct=a=>{const g=ciSel;if(!g)return;const st=ciState(g),ps=st.ps,low=[..
  if(a==='speedt'){ciClose();return spOpen('t')}
  if(a==='up'){const pid=[...st.upNow].sort((x,y)=>S.lv[x]-S.lv[y])[0];if(pid){act.up(pid);return ciRender()}return sheet([...st.upAble].sort((x,y)=>S.lv[x]-S.lv[y])[0]||low[0])}
  if(a==='collect')return ciCollect(g);
+ if(a==='gear')return sheet('workshop');
  ciClose();if(a==='train')return gogOpen('train');if(a==='research')return gogOpen('research');if(a==='air')return gogOpen('air');if(a==='heal')return sheet('hosp')};
 /* Übersicht einer Gruppe mit mehreren Bauplätzen */
 function ciListHTML(g){const st=ciState(g),T=st.T;
@@ -2004,7 +2038,7 @@ function up(e){const was=drag,r=cv.getBoundingClientRect();ptrs.delete(e.pointer
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();ciTw=null;ciVel=null;const c=cam[mode],r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,w=toWorld(sx,sy);
  c.z*=Math.exp(-e.deltaY*.0015);clampCam();const w2=toWorld(sx,sy);c.x+=w.x-w2.x;c.y+=w.y-w2.y;clampCam()},{passive:false});
-function hideHint(){if(S.hint){S.hint=0;const h=$('#hint');if(h)h.remove()}}
+function hideHint(){S.hint=0;const h=$('#hint');if(h)h.remove()}
 
 /* ---------- Drawing primitives ---------- */
 function shade(hex,f){const n=parseInt(hex.slice(1),16);const c=[n>>16,n>>8&255,n&255].map(v=>Math.round(Math.min(255,v*f)));return`rgb(${c})`}
@@ -2117,8 +2151,16 @@ function drawBuilding(p,n){const L=S.lv[p.id],q=S.bq.find(b=>b.pid===p.id),m=.22
   case'lab':{gbox(x0,y0,x1,y1,0,10,'#5f6f80');gbox(x0+.1,y0+.1,x1-.1,y1-.1,10,24*k,'#7f97b0');
    ctx.globalAlpha=.6;winY(x0+.1,x1-.1,y1-.1,14,6,2,'#cde6ff');winX(x1-.1,y0+.1,y1-.1,14,6,2,'#a9c9e9');ctx.globalAlpha=1;
    const t=P(xm-.1,ym-.1,34*k);ctx.fillStyle='#dfe7ee';ctx.beginPath();ctx.ellipse(t.x,t.y,16,8,0,Math.PI,0);ctx.ellipse(t.x,t.y-1,16,15,0,0,Math.PI,true);ctx.fill();
-   ctx.fillStyle='#3b4a5a';ctx.fillRect(t.x-2,t.y-15,4,8);gbox(x1-.3,y1-.3,x1-.24,y1-.24,34*k,24,'#aaa');break}}
- if(L){const b=P(p.x+p.s-.25,p.y+p.s-.25,0);badge(b.x,b.y+4,String(L));if(cam.city.z>1.05){const l=P(xm,ym,0);label(l.x,l.y+18,TYPES[p.t].n)}}
+   ctx.fillStyle='#3b4a5a';ctx.fillRect(t.x-2,t.y-15,4,8);gbox(x1-.3,y1-.3,x1-.24,y1-.24,34*k,24,'#aaa');break}
+  case'hangar':{gbox(x0,y0,x1,y1,0,4,'#6b6a5c');gbox(x0+.1,y0+.15,x1-.1,y1-.25,4,16*k,'#6e7a62');roofX(x0+.05,y0+.1,x1-.05,y1-.2,4+16*k,14,'#4b5a42','#6e7a62');
+   const d0=P(xm-.35,y1-.25,4),d1=P(xm+.35,y1-.25,4+12*k);ctx.fillStyle='#1d2218';ctx.fillRect(d0.x,d1.y,d1.x-d0.x,d0.y-d1.y);gbox(x1-.5,y1-.2,x1-.15,y1+.05,4,6,'#55613f');break}
+  case'artpos':{gbox(x0,y0,x1,y1,0,8,'#7d7666');poly([P(x0+.2,y0+.2,8),P(x1-.2,y0+.2,8),P(x1-.2,y1-.2,8),P(x0+.2,y1-.2,8)],'#5d6b4c');
+   const g0=P(xm,ym,14),g1=P(x0+.05,y0+.05,26+10*k);gbox(xm-.25,ym-.25,xm+.25,ym+.25,8,8,'#4a5240');ctx.strokeStyle='#2e3428';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(g0.x,g0.y);ctx.lineTo(g1.x,g1.y);ctx.stroke();break}
+  case'mortar':{gbox(x0,y0,x1,y1,0,6,'#8a8070');poly([P(x0+.15,y0+.15,6),P(x1-.15,y0+.15,6),P(x1-.15,y1-.15,6),P(x0+.15,y1-.15,6)],'#6e6450');
+   [[x0+.45,y0+.45],[x1-.45,y0+.45],[xm,y1-.45]].forEach(([a,b])=>cyl(a,b,6,6,10+8*k,'#3c4038'));break}
+  case'workshop':{gbox(x0,y0,x1,y1-.3,0,16*k,'#7a6a58');roofY(x0-.03,y0-.03,x1+.03,y1-.27,16*k,10,'#4f4a44','#7a6a58');cyl(x1-.3,y0+.3,5,16*k,18,'#5a5550');
+   const w=P(xm,y1-.3,6);ctx.fillStyle='rgba(255,170,60,.85)';ctx.fillRect(w.x-8,w.y-6,16,6);break}}
+ if(L){const b=P(p.x+p.s-.25,p.y+p.s-.25,0);badge(b.x,b.y+4,String(L));if(cam.city.z>1.05){const l=P(xm,ym,0);label(l.x,LOT[p.id]?l.y-16:l.y+18,TYPES[p.t].n)}}
  if(q)drawQ(P(xm,ym,p.t==='hq'?110:66),q,n);else if(L&&TYPES[p.t].prod)bubble(p,n)}
 
 /* ---------- City scene (GoG-Aufbau: HQ in der Mitte, Innenstadt hinter Mauern, Rohstoffe draußen) ---------- */
@@ -2170,7 +2212,8 @@ function drawCityGrid(n){const items=[],push=(z,f)=>items.push({z,f}),ws=wallSta
 /* ---------- World scene ---------- */
 /* ---------- Gemalte Stadtkarte (wie GoG): Hintergrundbild + Bauplätze ---------- */
 const IMW=1536,IMH=857,IMX=-768,IMY=-48;
-const LOT={hq:[865,516,469],barracks:[382,460,195],lab:[731,255,195],hosp:[1153,488,195],depot:[795,696,195],steel1:[874,85,140],steel2:[958,133,140],steel3:[1041,180,140],bank1:[1129,227,140],bank2:[441,197,140],fuel1:[1364,553,134],fuel2:[1277,606,134],farm1:[357,145,134],farm2:[251,207,134],farm3:[332,253,134],farm4:[225,315,134],airfield:[1352,352,257],wall:[1067,584,0]};
+const LOT={hq:[865,516,469],barracks:[382,460,195],lab:[731,255,195],hosp:[1153,488,195],depot:[795,696,195],steel1:[874,85,140],steel2:[958,133,140],steel3:[1041,180,140],bank1:[1129,227,140],bank2:[441,197,140],fuel1:[1364,553,134],fuel2:[1277,606,134],farm1:[357,145,134],farm2:[251,207,134],farm3:[332,253,134],farm4:[225,315,134],airfield:[1352,352,257],wall:[1067,584,0],
+ hangar:[126,568,140],artpos:[212,621,140],mortar:[298,673,140],workshop:[384,724,140]};  // freie Bauplätze vor der Mauer (unten links)
 const pix2g=(ix,iy)=>{const wx=ix+IMX,wy=iy+IMY;return{gx:(wx/32+wy/16)/2,gy:(wy/16-wx/32)/2}};
 PLOTS.forEach(p=>{const l=LOT[p.id];if(!l)return;const g=pix2g(l[0],l[1]-l[2]/4);if(l[2])p.s=l[2]/TW*.92;p.x=g.gx-p.s/2;p.y=g.gy-p.s/2});
 function cityImg(){return sprImgK('citymap')}
@@ -2361,7 +2404,7 @@ function renderPanel(){if(!panelName)return;const b=$('#pb'),st=b.scrollTop;b.in
 function closePanel(){$('#panel').classList.remove('on');panelName=null}
 $('#px').onclick=closePanel;document.querySelectorAll('#bar [data-p]').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));$('#goldb').onclick=()=>openPanel('shop');$('#avatar').onclick=()=>{ptab='stats';openPanel('cmd')};
 
-function plotIcon(t){const m={farm:'food',steel:'steel',fuel:'fuel',bank:'ammo',hq:'fort',barracks:'power',depot:'fort',lab:'gold',hosp:'fort',wall:'fort',airfield:'power'};return ic(m[t],'')}
+function plotIcon(t){const m={farm:'food',steel:'steel',fuel:'fuel',bank:'ammo',hq:'fort',barracks:'power',depot:'fort',lab:'gold',hosp:'fort',wall:'fort',airfield:'power',hangar:'power',artpos:'power',mortar:'power',workshop:'steel'};return ic(m[t],'')}
 function effect(p,L){const T=TYPES[p.t],nx=Math.min(MAXL,L+1),row=(k,a,b)=>`<div class="kv"><span>${k}</span><b>${a}${b!==undefined&&L<MAXL?` <span class="ok">→ ${b}</span>`:''}</b></div>`;
  if(T.prod){const f=T.rate*60*prodMul(T.prod),st=Math.floor(S.stash[p.id]||0);return row(`Produktion ${RN[T.prod]}`,`${fmtN(f*L)}/Min`,`${fmtN(f*nx)}/Min`)+(L?`<div class="kv"><span>Bereit zum Einsammeln</span><b>${ic(T.prod)} ${fmtN(st)}</b></div>${st>=1?`<button class="btn green" onclick="act.collect('${p.id}')">Einsammeln</button>`:''}`:'')}
  if(p.t==='hosp')return row('Platz für Verwundete',L?60+60*L:0,60+60*nx);
@@ -2369,6 +2412,11 @@ function effect(p,L){const T=TYPES[p.t],nx=Math.min(MAXL,L+1),row=(k,a,b)=>`<div
  if(p.t==='airfield')return row('Maximale Zeppelin-Stufe',Math.min(ZEP.maxLv,L),Math.min(ZEP.maxLv,nx))+(S.air?`<button class="btn" onclick="openPanel('air')">Kriegs-Zeppelin verwalten</button>`:'');
  if(p.t==='depot')return row('Lager je Rohstoff',fmtN(capFor(L)),fmtN(capFor(nx)));
  if(p.t==='hq')return row('Gebäude bis Stufe',L,nx);
+ {const P=x=>`+${(x*100).toFixed(1).replace('.0','').replace('.',',')} %`,B=BLD;
+  if(p.t==='hangar')return row('Panzer-Angriff',P(B.hangar.tank_atk*L),P(B.hangar.tank_atk*nx))+row('Panzer-Leben',P(B.hangar.tank_hp*L),P(B.hangar.tank_hp*nx))+row('Marschtempo (reiner Panzermarsch)',P(B.hangar.march*L),P(B.hangar.march*nx))+`<div class="small muted">Tempo zählt anteilig nach Panzeranteil und gemeinsam mit Offizieren, VIP und Zeppelin bis höchstens +${Math.round(WD.march.cap*100)} %.</div>`;
+  if(p.t==='artpos')return row('Artillerie-Angriff',P(B.artpos.art_atk*L),P(B.artpos.art_atk*nx))+row('Artillerie-Verteidigung',P(B.artpos.art_def*L),P(B.artpos.art_def*nx));
+  if(p.t==='mortar')return row('Mörser-Angriff',P(B.mortar.siege_atk*L),P(B.mortar.siege_atk*nx))+row('Gegnerische Mauer geschwächt',P(Math.min(B.mortar.wallMax,B.mortar.wallBreak*L)).replace('+','−'),P(Math.min(B.mortar.wallMax,B.mortar.wallBreak*nx)).replace('+','−'))+row('Angriff gegen Städte und Lager',P(B.mortar.fort*L),P(B.mortar.fort*nx));
+  if(p.t==='workshop')return row('Ausrüstung bis Stufe',L,nx)}
  if(p.t==='barracks')return row('Truppen pro Ausbildung',20+20*L,20+20*nx)+row('Freigeschaltet',UK.filter(u=>U[u].un<=L).map(u=>U[u].n).join(', '));
  if(p.t==='lab')return row('Forschung bis Stufe',Math.min(5,L),Math.min(5,nx));return''}
 function sheetPlot(pid){const p=PLOT[pid],T=TYPES[p.t],L=S.lv[pid],q=S.bq.find(b=>b.pid===pid);
@@ -2377,15 +2425,23 @@ function sheetPlot(pid){const p=PLOT[pid],T=TYPES[p.t],L=S.lv[pid],q=S.bq.find(b
  h+=arTierStrip('city.'+p.t,L);
  if(L||q)h+=`<div class="box">${effect(p,L)}</div>`;
  if(q)h+=`<div class="box"><div class="lbl">${L?'Ausbau':'Bau'} auf Stufe ${q.L} läuft · <span class="cd" data-end="${q.end}"></span></div>${pbar(q)}<div style="margin-top:10px">${spd('b',pid,q)}</div></div>`;
- else if(L<MAXL){const nl=L+1,c=bcost(p.t,nl),hqb=(pid!=='hq'&&nl>S.lv.hq)||(p.t==='airfield'&&S.lv.barracks<10),busy=S.bq.length>=S.builders,ok=afford(c),mg=missGold(c);
+ else if(L<MAXL){const nl=L+1,c=bcost(p.t,nl),rq=reqMiss(p.t),hqb=(pid!=='hq'&&nl>S.lv.hq)||!!rq,busy=S.bq.length>=S.builders,ok=afford(c),mg=missGold(c);
   h+=`<div class="box"><div class="lbl">${L?'Ausbau auf Stufe '+nl:'Bauen'} · Bauzeit ${fmtT(btime(p.t,nl))}</div>${costHTML(c)}`;
-  if(hqb&&p.t==='airfield'&&S.lv.barracks<10)h+=`<div class="warn">Der Flugplatz wird ab Kaserne Stufe 10 freigeschaltet (jetzt Stufe ${S.lv.barracks}).</div><button class="btn sec" onclick="act.plot('barracks')">Zur Kaserne</button>`;
+  if(rq)h+=`<div class="warn">${T.n} wird ab ${TYPES[PLOT[rq.id].t].n} Stufe ${rq.lv} freigeschaltet (jetzt Stufe ${bLv(rq.id)}).</div><button class="btn sec" onclick="act.plot('${rq.id}')">Zu${rq.id==='hq'?'m':'r'} ${TYPES[PLOT[rq.id].t].n}</button>`;
   else if(hqb)h+=`<div class="warn">Zuerst das Hauptquartier auf Stufe ${nl} ausbauen.</div><button class="btn sec" onclick="act.plot('hq')">Zum Hauptquartier</button>`;
   else if(busy)h+=`<div class="warn">Alle Bautrupps sind beschäftigt. Einen zweiten gibt es im Shop.</div>`;
   if(!hqb)h+=`<button class="btn" ${busy||!ok?'disabled':''} onclick="act.up('${pid}')">${L?'Ausbauen':'Bauen'}</button>`;
   if(!ok&&!hqb&&!busy)h+=`<button class="btn gold" onclick="act.up('${pid}',1)">Fehlendes für ${mg} Gold kaufen und ${L?'ausbauen':'bauen'}</button>`;h+='</div>'}
  else h+=`<p class="ok">Höchste Stufe des aktuellen Stands erreicht.</p><p class="small muted">Stufe ${MAXL+1}–${MAXL_DES} ist als Update-Reserve vorbereitet und noch gesperrt.</p>`;
- if(p.t==='barracks'&&L)h+=trainHTML();if(p.t==='lab'&&L)h+=researchHTML();if(p.t==='hosp'&&L)h+=healHTML();return h}
+ if(p.t==='workshop'&&L)h+=gearHTML();if(p.t==='barracks'&&L)h+=trainHTML();if(p.t==='lab'&&L)h+=researchHTML();if(p.t==='hosp'&&L)h+=healHTML();return h}
+/* Werkstatt: Ausrüstung schmieden (Stufe 0 → 1) und aufwerten, sofort, gegen Rohstoffe */
+function gearHTML(){const W=S.lv.workshop,P=x=>`+${(x*100).toFixed(1).replace('.0','').replace('.',',')} %`;let h=`<h3>KOMMANDANTEN-AUSRÜSTUNG</h3><div class="gear">`;
+ Object.entries(GEAR.slots).forEach(([g,d])=>{const L=gearLv(g),nl=L+1,c=GEAR.cost(nl),cap=nl>W||nl>MAXL;
+  h+=`<div class="box gearc"><div class="kv"><b>${ic(d.ico)} ${d.n}</b><span class="muted">${L?'Stufe '+L:'nicht geschmiedet'}</span></div>
+   <div class="kv"><span>${d.lab}</span><b>${L?P(d.per*L):'–'}${cap?'':` <span class="ok">→ ${P(d.per*nl)}</span>`}</b></div>
+   ${cap?`<div class="small muted">${L>=MAXL?'Höchste Stufe des aktuellen Stands.':`Werkstatt Stufe ${nl} nötig.`}</div>`:`${costHTML(c)}<button class="btn" ${afford(c)?'':'disabled'} onclick="act.gear('${g}')">${L?'Aufwerten':'Schmieden'}</button>`}</div>`});
+ const r=speedShare('resProd'),m=marchSpeedInfo({troops:{inf:1},off:[]});
+ return h+`</div><p class="small muted">Produktion zählt mit Offizieren und VIP bis höchstens +${Math.round(SOG.limits.resProd*100)} % (jetzt ${P(r.total)}), Marschtempo bis +${Math.round(WD.march.cap*100)} %.</p>`}
 function healHTML(){const w=S.wounded,tot=UK.reduce((s,u)=>s+w[u],0);let h=`<h3>VERWUNDETE (${tot}/${hospCap()})</h3>`;
  if(S.healq)return h+`<div class="box"><div class="lbl">Heilung läuft · <span class="cd" data-end="${S.healq.end}"></span></div>${pbar(S.healq)}<div style="margin-top:10px">${spd('h','h',S.healq)}</div></div>`;
  if(!tot)return h+'<p class="muted small">Keine Verwundeten. Nach Kämpfen landen hier Truppen, die sonst gefallen wären.</p>';
@@ -2632,11 +2688,13 @@ window.act={
   else{const w=teleWhy(x,y);if(w)return toast(w)}
   S.gold-=c;const n0=now(),o=P(BX+.5,BY+.5);fx.push({k:'boom',scene:'world',x:o.x,y:o.y-10,t0:n0,dur:1100});setBase(x,y);closeSheet();focus(x+.5,y+.5);const p=P(x+.5,y+.5);fx.push({k:'burst',scene:'world',x:p.x,y:p.y-10,t0:n0+200,dur:1200},{k:'text',scene:'world',x:p.x,y:p.y-60,t0:n0+200,dur:1600,txt:'Teleport!',col:'#ffd36a'});toast(`Basis teleportiert nach X ${x} · Y ${y}`);refresh();save()},
  plot(pid){if(!window.gogSkip&&S.lv[pid]&&((pid==='barracks')||(pid==='lab')||(pid==='airfield'&&S.air))){hideHint();if(mode!=='city')setMode('city');closePanel();closeSheet();return gogOpen(pid==='barracks'?'train':pid==='lab'?'research':'air')}window.gogSkip=0;hideHint();if(mode!=='city')setMode('city');closePanel();sel.plot=pid;const p=PLOT[pid];ciClose();if(!ciFocus(pid))focus(p.x+p.s/2,p.y+p.s/2);openSheet(()=>sheetPlot(pid))},
- idle(){const p=PLOTS.find(p=>!S.bq.find(b=>b.pid===p.id)&&S.lv[p.id]<MAXL&&(p.id==='hq'||S.lv[p.id]<S.lv.hq)&&afford(bcost(p.t,S.lv[p.id]+1)));act.plot(p?p.id:'hq')},
+ idle(){const p=PLOTS.find(p=>!S.bq.find(b=>b.pid===p.id)&&S.lv[p.id]<MAXL&&!reqMiss(p.t)&&(p.id==='hq'||S.lv[p.id]<S.lv.hq)&&afford(bcost(p.t,S.lv[p.id]+1)));act.plot(p?p.id:'hq')},
  ent(id){const e=ent(id);if(!e)return;sel.ent=id;UK.forEach(u=>pick[u]=S.troops[u]);openSheet(()=>sheetEnt(id))},
  findRebel(){setMode('world');const r=S.ents.filter(e=>e.k==='rebel'&&!e.busy).sort((a,b)=>a.L-b.L||Math.hypot(a.x-BX,a.y-BY)-Math.hypot(b.x-BX,b.y-BY))[0];if(r){focus(r.x+.5,r.y+.5);act.ent(r.id)}},
+ gear(g){const d=GEAR.slots[g];if(!d)return;const L=gearLv(g)+1,c=GEAR.cost(L);if(L>S.lv.workshop||L>MAXL)return toast('Werkstatt zuerst ausbauen');if(!afford(c))return toast('Nicht genug Rohstoffe');
+  pay(c);S.gear=S.gear||{};S.gear[g]=L;SFX.build();toast(`${d.n} Stufe ${L}`);save();renderSheet()},
  up(pid,g){const p=PLOT[pid],L=S.lv[pid]+1,c=bcost(p.t,L);if(L>MAXL||S.bq.find(b=>b.pid===pid))return;
-  if(pid!=='hq'&&L>S.lv.hq)return toast('Erst das Hauptquartier ausbauen');if(p.t==='airfield'&&S.lv.barracks<10)return toast('Flugplatz erst ab Kaserne Stufe 10');if(S.bq.length>=S.builders)return toast('Alle Bautrupps sind beschäftigt');
+  if(pid!=='hq'&&L>S.lv.hq)return toast('Erst das Hauptquartier ausbauen');{const rq=reqMiss(p.t);if(rq)return toast(`${TYPES[p.t].n} erst ab ${TYPES[PLOT[rq.id].t].n} Stufe ${rq.lv}`)}if(S.bq.length>=S.builders)return toast('Alle Bautrupps sind beschäftigt');
   if(!afford(c)){if(!g)return;const mg=missGold(c);if(S.gold<mg)return toast('Nicht genug Gold');S.gold-=mg;RES.forEach(r=>{if(c[r]&&S.res[r]<c[r])S.res[r]=c[r]})}
   pay(c);S.bq.push({pid,L,start:now(),end:now()+btime(p.t,L)*1000});closeSheet();refresh();save()},
  speed(k,key){const q=k==='b'?S.bq.find(b=>b.pid===key):k==='t'?S.tq:k==='h'?S.healq:k==='p'?S.pq:S.rq;if(!q)return;const c=spCost(k,(q.end-now())/1000);

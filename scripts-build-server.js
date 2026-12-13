@@ -6,7 +6,7 @@ const html=fs.readFileSync(__dirname+'/game/prototype.html','utf8');
 const a=html.indexOf('<script>')+8,b=html.indexOf('</script>',a),src=html.slice(a,b);
 const ast=acorn.parse(src,{ecmaVersion:2022,sourceType:'script'});
 const ROOTS=['SOG','playerAtkSide','hospFree','MYN','simBattle','cSide','cText','repPack','hospInfo','marchTime','marchSpeedInfo','simMarch','carryCap','genSector','genKingdom','spawnCityPos','zoneAt','wDist','npcRebel','marchCap',
- 'zepStats','zepNow','vipB','vipLv','myResearch','MULT','wallFactor','usum','offStats','normOff','duoTogether','pairLv','marchOffBonus','hospCap','vipXP','vipCombat','rebelDrop','armyPow','UK','RES','RN','U','WD','ZEP','CB','OFF','PWU','TMAXT','NAMES','fmtN','fmtT','zepResPct','airRep','atkBonus','defBonus','hpBonus','tf'];
+ 'zepStats','zepNow','vipB','vipLv','myResearch','MULT','wallFactor','usum','offStats','normOff','duoTogether','pairLv','marchOffBonus','hospCap','vipXP','vipCombat','rebelDrop','armyPow','UK','RES','RN','U','WD','ZEP','CB','OFF','PWU','TMAXT','NAMES','fmtN','fmtT','zepResPct','airRep','atkBonus','defBonus','hpBonus','tf','siegeWall'];
 const FORBID=new Set(['document','window','localStorage','ctx','cv','navigator','requestAnimationFrame','$','$$','sogPost','SFX','toast','refresh','renderSheet','gogRender','showReward']);
 const GLOBALS=new Set(['Math','Object','JSON','Array','String','Number','Date','Set','Map','Infinity','NaN','undefined','console','parseInt','parseFloat','isNaN','isFinite','Boolean','Symbol','Error','S','RegExp','Promise','setTimeout']);
 // generischer AST-Lauf

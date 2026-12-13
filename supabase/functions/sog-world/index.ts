@@ -116,7 +116,7 @@ async function arrive(m) {
     result = { kind: 'gone', survivors: m.troops, text: 'Ziel war verschwunden' };
     returns = arr + (arr - ms(m.departs_at));
   } else if (m.kind === 'attack') {
-    const free = M.hospFree(), A = M.playerAtkSide(m.officers, m.troops, m.zeppelin), D = M.cSide({ name: `Rebellenlager Stufe ${e.L}`, troops: e.troops, tier: e.tier, ctx: 'npc' });
+    const free = M.hospFree(), A = M.playerAtkSide(m.officers, m.troops, m.zeppelin, 'camp'), D = M.cSide({ name: `Rebellenlager Stufe ${e.L}`, troops: e.troops, tier: e.tier, ctx: 'npc' });
     const res = M.simBattle(A, D), win = res.win === 'A', L = e.L, xp = M.vipXP(res.xp);
     let loot = null, drop = null;
     if (win) {
@@ -141,8 +141,8 @@ async function arrive(m) {
       result = { kind: 'scout', survivors: {}, sc: { t: now, army: c.army, res: c.res, wall: c.wall, tier: c.tier, power: c.power }, name: c.name, L: e.L, report: { kind: 'scout', win: true, title: `Spähbericht: ${c.name}`, where, sc: { t: now, army: c.army, res: c.res, wall: c.wall, tier: c.tier, power: c.power }, name: c.name, L: e.L, srv: 1 } };
       returns = arr + back({}) * 1000;
     } else {
-      const free = M.hospFree(), wv = M.SOG.wallPerLv.npc * c.wall * M.wallFactor(m.troops);
-      const res = M.simBattle(M.playerAtkSide(m.officers, m.troops, m.zeppelin), M.cSide({ name: `${c.name} (Stufe ${e.L})`, troops: c.army, tier: c.tier, wall: { lv: c.wall, v: wv }, ctx: 'defendCity' })), win = res.win === 'A', xp = M.vipXP(res.xp);
+      const free = M.hospFree(), wv = M.SOG.wallPerLv.npc * c.wall * M.siegeWall(m.troops);
+      const res = M.simBattle(M.playerAtkSide(m.officers, m.troops, m.zeppelin, 'city'), M.cSide({ name: `${c.name} (Stufe ${e.L})`, troops: c.army, tier: c.tier, wall: { lv: c.wall, v: wv }, ctx: 'defendCity' })), win = res.win === 'A', xp = M.vipXP(res.xp);
       const army = {}; M.UK.forEach((u) => army[u] = Math.max(0, c.army[u] - (res.D.lost[u] || 0)));
       let loot = null; const resLeft = { ...c.res };
       if (win) { const cap = M.carryCap(res.A.left, { off: m.officers }), avail = M.RES.reduce((s, k) => s + c.res[k] * .6, 0), k = avail ? Math.min(1, cap / avail) : 0; loot = {}; M.RES.forEach((r) => { loot[r] = Math.floor(c.res[r] * .6 * k); resLeft[r] -= loot[r]; }); }

@@ -230,29 +230,25 @@
       "bands": "building",
       "n": "Stadtmauer"
     },
-    "future.tank_hangar": {
+    "city.hangar": {
       "family": "building_tank_hangar",
       "bands": "building",
-      "n": "Panzerhangar (Modul geplant)",
-      "future": true
+      "n": "Panzerhangar"
     },
-    "future.artillery_position": {
+    "city.artpos": {
       "family": "building_artillery_position",
       "bands": "building",
-      "n": "Artilleriestellung (Modul geplant)",
-      "future": true
+      "n": "Artilleriestellung"
     },
-    "future.mortar_position": {
+    "city.mortar": {
       "family": "building_mortar_position",
       "bands": "building",
-      "n": "Mörserstellung (Modul geplant)",
-      "future": true
+      "n": "Mörserstellung"
     },
-    "future.workshop": {
+    "city.workshop": {
       "family": "building_workshop",
       "bands": "building",
-      "n": "Werkstatt (Modul geplant)",
-      "future": true
+      "n": "Werkstatt"
     },
     "city.panorama": {
       "family": "city_interior_hd",

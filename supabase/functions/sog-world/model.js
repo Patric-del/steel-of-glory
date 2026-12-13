@@ -1,5 +1,5 @@
 // AUTOMATISCH ERZEUGT von scripts-build-server.js aus game/prototype.html – nicht von Hand ändern.
-// 92 Top-Level-Definitionen. Gleiche Formeln wie in der App.
+// 102 Top-Level-Definitionen. Gleiche Formeln wie in der App.
 /* eslint-disable */
 export function makeModel(S){
 const SOG={
@@ -123,6 +123,22 @@ function marchOffBonus(list){const out={},l=normOff(list).slice(0,OFF.marchSlots
 const RES=Object.keys(SOG.res);
 const RN={};
 RES.forEach(r=>RN[r]=SOG.res[r].n);
+const BLD={hangar:{tank_atk:.01,tank_hp:.005,march:.01},artpos:{art_atk:.015,art_def:.005},mortar:{siege_atk:.01,fort:.005,wallBreak:.02,wallMax:.52}};
+const bLv=id=>(S&&S.lv&&S.lv[id])||0;
+function bldCombat(tgt){const h=bLv('hangar'),a=bLv('artpos'),m=bLv('mortar'),B=BLD,v={};
+ if(h){v.tank_atk=B.hangar.tank_atk*h;v.tank_hp=B.hangar.tank_hp*h}
+ if(a){v.art_atk=B.artpos.art_atk*a;v.art_def=B.artpos.art_def*a}
+ if(m){v.siege_atk=B.mortar.siege_atk*m;if(tgt==='camp'||tgt==='city')v.all_atk=B.mortar.fort*m}
+ if(!Object.keys(v).length)return[];const n=[h&&'Panzerhangar '+h,a&&'Artilleriestellung '+a,m&&'Mörserstellung '+m].filter(Boolean).join(', ');return[{n:'Gebäude: '+n,v}]}
+const mortarWall=()=>Math.min(BLD.mortar.wallMax,BLD.mortar.wallBreak*bLv('mortar'));
+const siegeWall=A=>wallFactor(A)*(1-mortarWall());
+const hangarMarch=tr=>{const n=UK.reduce((a,u)=>a+((tr&&tr[u])||0),0);return n?BLD.hangar.march*bLv('hangar')*(((tr.tank)||0)/n):0};
+const GEAR={slots:{helm:{n:'Kommandohelm',k:'resProd',per:.008,lab:'Rohstoffproduktion',ico:'gold'},boots:{n:'Marschstiefel',k:'marchSpeed',per:.006,lab:'Marschtempo',ico:'power'},
+ weapon:{n:'Dienstwaffe',k:'all_atk',per:.005,lab:'Angriff aller Truppen',ico:'power'},vest:{n:'Schutzweste',k:'all_def',per:.005,lab:'Verteidigung aller Truppen',ico:'fort'}},
+ cost:L=>{const f=Math.pow(1.3,L-1);return{steel:Math.round(300*f),ammo:Math.round(200*f),fuel:Math.round(120*f)}}};
+const gearLv=g=>(S&&S.gear&&S.gear[g])||0;
+const gearB=k=>Object.entries(GEAR.slots).reduce((a,[g,d])=>a+(d.k===k?d.per*gearLv(g):0),0);
+const gearCombat=()=>{const a=gearB('all_atk'),d=gearB('all_def');return a||d?[{n:'Ausrüstung (Werkstatt)',v:{all_atk:a,all_def:d}}]:[]};
 const U={};
 Object.entries(SOG.troops).forEach(([k,v])=>U[k]={...v,un:v.unlockBarracks});
 const UK=Object.keys(SOG.troops),BEATS=SOG.beats;
@@ -303,7 +319,7 @@ SOG.world={
  // Zonen als Ringe um das Zentrale Oberkommando (Abstand = Luftlinie zur Mitte)
  zones:[
   {id:1,n:'Grenzland',  rMin:192,danger:1,rebel:[1,6],  field:[1,3],dens:{rebel:10,field:9,city:1},spawn:true},
-  {id:2,n:'Hinterland', rMin:128,danger:2,rebel:[5,12], field:[2,4],dens:{rebel:10,field:8,city:1},spawn:true},
+  {id:2,n:'Hinterland', rMin:128,danger:2,rebel:[5,12], field:[2,4],dens:{rebel:10,field:8,city:1},spawn:false},  // seit Grenzland-Regel kein Start mehr hier
   {id:3,n:'Frontgebiet',rMin:72, danger:3,rebel:[10,18],field:[3,5],dens:{rebel:9, field:6,city:1}},
   {id:4,n:'Kernzone',   rMin:24, danger:4,rebel:[16,24],field:[4,6],dens:{rebel:8, field:5,city:0}},
   {id:5,n:'Oberkommando',rMin:0, danger:5,rebel:[22,30],field:[6,6],dens:{rebel:4, field:3,city:0}}],
@@ -327,18 +343,18 @@ function genSector(seed,sx,sy){const S0=WD.sector,cx=sx*S0+S0/2,cy=sy*S0+S0/2,z=
  if(sx===WD.size/S0/2&&sy===WD.size/S0/2)out.push({id:'hq:256:256',k:'command',x:WD.center.x,y:WD.center.y,L:30,zone:5});   // Zentrales Oberkommando (Modul 9)
  return out}
 function genKingdom(seed){const n=WD.size/WD.sector,all=[];for(let sy=0;sy<n;sy++)for(let sx=0;sx<n;sx++)all.push(...genSector(seed,sx,sy));return all}
-function spawnCityPos(seed,taken,salt=0){const rng=wRng(wSeed(seed,salt,7,3));for(let k=0;k<4000;k++){const a=rng()*Math.PI*2,r=140+rng()*200,x=Math.round(WD.center.x+Math.cos(a)*r),y=Math.round(WD.center.y+Math.sin(a)*r);
+function spawnCityPos(seed,taken,salt=0){const rng=wRng(wSeed(seed,salt,7,3)),r0=WD.zones[0].rMin+4,rr=WD.size/2-3-r0;for(let k=0;k<4000;k++){const a=rng()*Math.PI*2,r=r0+rng()*rr*1.38,x=Math.round(WD.center.x+Math.cos(a)*r),y=Math.round(WD.center.y+Math.sin(a)*r);
   if(x<2||y<2||x>WD.size-3||y>WD.size-3)continue;const z=zoneAt(x,y);if(!z.spawn)continue;if(taken.some(t=>Math.abs(t.x-x)<=WD.cityGap&&Math.abs(t.y-y)<=WD.cityGap))continue;return{x,y,zone:z.id}}return null}
 function marchSpeedInfo(o){const tr=o.troops||{},us=UK.filter(u=>(tr[u]||0)>0),unit=us.length?Math.min(...us.map(u=>SOG.troops[u].spd)):1;
  const logist=1+.05*(o.logist??TL('logist')),off=(marchOffBonus(o.off||[]).marchSpeed||0),vip=vipB('marchSpeed',o.vip),
-  zep=o.zeppelin?(zepStats(o.zeppelin,0).marchSpeed+.03*(o.aeroS??TL('aeroS'))):0,sum=off+vip+zep,share=Math.min(WD.march.cap,sum);
- return{unit,slow:us.find(u=>SOG.troops[u].spd===unit),logist,off,vip,zep,sum,share,capped:sum>WD.march.cap,mul:unit*logist*(1+share)}}
+  zep=o.zeppelin?(zepStats(o.zeppelin,0).marchSpeed+.03*(o.aeroS??TL('aeroS'))):0,bld=(o.bld??hangarMarch(tr))+(o.gear??gearB('marchSpeed')),sum=off+vip+zep+bld,share=Math.min(WD.march.cap,sum);
+ return{unit,slow:us.find(u=>SOG.troops[u].spd===unit),logist,off,vip,zep,bld,sum,share,capped:sum>WD.march.cap,mul:unit*logist*(1+share)}}
 function marchTime(from,to,o){const d=wDist(from,to),sp=marchSpeedInfo(o);return{d,...sp,sec:d*WD.march.secPerTile/sp.mul}}
 function carryCap(tr,o){return UK.reduce((a,u)=>a+(tr[u]||0)*SOG.troops[u].load,0)*(1+.06*(o.carryT??TL('carryT')))*(1+(marchOffBonus(o.off||[]).load||0))}
 function simMarch(o){const ev=[],t0=o.t0||0,go=marchTime(o.from,o.to,o);let t=t0+go.sec,tr={...o.troops},loot=null,res=null;
  ev.push({t:t0,e:`Abmarsch von (${o.from.x}|${o.from.y}) nach (${o.to.x}|${o.to.y}) · ${go.d.toFixed(1).replace('.',',')} Felder · Tempo ×${go.mul.toFixed(2).replace('.',',')}`});
  ev.push({t,e:`Ankunft (${o.to.k==='rebel'?'Rebellenlager St. '+o.to.L:o.to.k==='field'?'Sammelpunkt '+RN[o.to.r]+' St. '+o.to.L:o.to.k})`});
- if(o.to.k==='rebel'){res=simBattle(cSide({name:'Marsch',troops:tr,tier:o.tier,off:o.off,research:o.research,zeppelin:o.zeppelin,hospFree:o.hospFree??Infinity}),cSide({name:'Lager',troops:o.to.troops,tier:o.to.tier,ctx:'npc'}));
+ if(o.to.k==='rebel'){res=simBattle(cSide({name:'Marsch',troops:tr,tier:o.tier,off:o.off,research:o.research,extra:o.extra,zeppelin:o.zeppelin,hospFree:o.hospFree??Infinity}),cSide({name:'Lager',troops:o.to.troops,tier:o.to.tier,ctx:'npc'}));
   const win=res.win==='A';tr=res.A.left;const rr=res.rounds.filter(x=>x.r>0).length;
   if(win){loot={};RES.forEach(r=>loot[r]=Math.round(o.to.L*o.to.L*60));loot.gold=o.to.L*3}
   ev.push({t,e:`Kampf: ${win?"SIEG":"NIEDERLAGE"} nach ${rr} ${rr===1?"Runde":"Runden"} · Verluste ${fmtN(usum(res.A.lost))} (verwundet ${fmtN(usum(res.A.wounded))}, gefallen ${fmtN(usum(res.A.dead))}) · XP ${fmtN(res.xp)}${win?` · Lager verschwindet, neues in ${WD.respawn.rebelMin} Min. in der Zone`:''}`})}
@@ -390,12 +406,12 @@ const airBon=()=>{if(!S.air||!S.air.zep)return{atk:0,def:0,hp:0,spd:0,bomb:0};co
 function armyPow(o,tm){return Math.round(UK.reduce((s,u)=>s+(o[u]||0)*PWU[u]*(tm?tm(u):1),0))}
 const hospFree=()=>Math.max(0,hospCap()-UK.reduce((s,u)=>s+S.wounded[u],0));
 function myResearch(){const v={};UK.forEach(u=>{v[u+'_atk']=atkBonus()+.04*TL(u+'A');v[u+'_def']=defBonus()+.04*TL(u+'D');v[u+'_hp']=hpBonus()+.04*TL(u+'H')});return v}
-function playerAtkSide(off,troops,air){const z=air&&S.air&&S.air.zep,ad=z&&TL('aeroD')?[{n:'Flugabwehr-Schutz',v:{all_def:.02*TL('aeroD')}}]:[];
- return cSide({name:MYN(),troops,tier:{...S.tier},off:off||[],research:myResearch(),extra:[...vipCombat(),...ad],zeppelin:z?zepOf():null,zepExtra:z?zepResPct():0,hospFree:hospFree(),ctx:'attack'})}
+function playerAtkSide(off,troops,air,tgt){const z=air&&S.air&&S.air.zep,ad=z&&TL('aeroD')?[{n:'Flugabwehr-Schutz',v:{all_def:.02*TL('aeroD')}}]:[];
+ return cSide({name:MYN(),troops,tier:{...S.tier},off:off||[],research:myResearch(),extra:[...vipCombat(),...ad,...bldCombat(tgt||'camp'),...gearCombat()],zeppelin:z?zepOf():null,zepExtra:z?zepResPct():0,hospFree:hospFree(),ctx:'attack'})}
 function repPack(res){const R=o=>{const x={};UK.forEach(u=>{const v=Math.round(o[u]||0);if(v)x[u]=v});return x};
  return{rounds:res.rounds.map(r=>({r:r.r,ad:Math.round(r.aDmg),dd:Math.round(r.dDmg),ak:R(r.aKill),dk:R(r.dKill),la:R(r.left[0]),ld:R(r.left[1])})),end:res.end,
   parts:res.aParts.map(p=>({n:p.n,v:p.v})),dparts:res.dParts.map(p=>({n:p.n,v:p.v})),flags:res.flags,pow:[res.A.pow0,res.A.powLeft,res.D.pow0,res.D.powLeft]}}
 function hospInfo(side,ctx,free){const sh=CB.wounded[ctx]||0,want=UK.reduce((s,u)=>s+Math.floor((side.lost[u]||0)*sh),0),got=usum(side.wounded);return{free,cap:hospCap(),got,over:Math.max(0,want-got)}}
 const MYN=()=>(S&&S.myName)||'Major Brandt';
-return {SOG,playerAtkSide,hospFree,MYN,simBattle,cSide,cText,repPack,hospInfo,marchTime,marchSpeedInfo,simMarch,carryCap,genSector,genKingdom,spawnCityPos,zoneAt,wDist,npcRebel,marchCap,zepStats,zepNow,vipB,vipLv,myResearch,MULT,wallFactor,usum,offStats,normOff,duoTogether,pairLv,marchOffBonus,hospCap,vipXP,vipCombat,rebelDrop,armyPow,UK,RES,RN,U,WD,ZEP,CB,OFF,PWU,TMAXT,NAMES,fmtN,fmtT,zepResPct,airRep,atkBonus,defBonus,hpBonus,tf,get S(){return S}};
+return {SOG,playerAtkSide,hospFree,MYN,simBattle,cSide,cText,repPack,hospInfo,marchTime,marchSpeedInfo,simMarch,carryCap,genSector,genKingdom,spawnCityPos,zoneAt,wDist,npcRebel,marchCap,zepStats,zepNow,vipB,vipLv,myResearch,MULT,wallFactor,usum,offStats,normOff,duoTogether,pairLv,marchOffBonus,hospCap,vipXP,vipCombat,rebelDrop,armyPow,UK,RES,RN,U,WD,ZEP,CB,OFF,PWU,TMAXT,NAMES,fmtN,fmtT,zepResPct,airRep,atkBonus,defBonus,hpBonus,tf,siegeWall,get S(){return S}};
 }

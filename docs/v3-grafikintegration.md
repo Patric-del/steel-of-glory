@@ -104,7 +104,7 @@ art/game-mapping.json ┴─ scripts/build_v3_assets.py ─→ game/sprites/v3_*
 | `icon_package_basic/premium` | Shop-Angebote |
 
 **Nicht automatisch gleichgesetzt** (README):
-- `building_tank_hangar`, `building_artillery_position`, `building_mortar_position` und `building_workshop` haben kein Gegenstück im Spiel. Sie stehen als `future.*`-Slots in der Registry, sichtbar in der Grafik-Übersicht.
+- `building_tank_hangar`, `building_artillery_position`, `building_mortar_position` und `building_workshop` sind seit 13.12.2026 echte Gebäude (Slots `city.hangar`, `city.artpos`, `city.mortar`, `city.workshop`, siehe Abschnitt 10).
 - `rations_factory`, `fuel_refinery`, `zeppelin_hangar` und alle `*_t6` bleiben unzugeordnet.
 - Zuordnungen nach Spiellogik:
   - Farm → `ration_factory`
@@ -226,3 +226,26 @@ Neue Gebäude (Panzerhangar, Artillerie-, Mörserstellung) wären neue Spielinha
   - 13 Ansichten × 4 Geräte: iPhone 14 mit Notch, iPhone Pro Max, iPhone SE, Android
   - Geprüft wird auf Knöpfe außerhalb der Ränder, angeschnittene Knöpfe, zu kleine Tippflächen und Überlappungen im HUD.
   - Ergebnis: 0 Befunde außer Listeninhalten, die beim Scrollen unter den Home-Indikator laufen. Das ist erlaubt; der untere Abstand ist eingebaut.
+
+## 10. Grenzland-Start und vier neue Gebäude (13.12.2026)
+
+**Grenzland-Start.** Neue Spieler bekommen ihren Startplatz nur noch im Grenzland (äußerer Ring, Abstand ≥ 196 Felder zur Mitte). Das Hinterland hat `spawn:false`. Die Mitte mit dem Oberkommando bleibt Fernziel für Allianzen. Bereits vergebene Städte bleiben, wo sie sind: der Server ruft `spawnCityPos` nur auf, wenn ein Spieler noch keine Stadt hat.
+
+**Neue Gebäude** (Stufe 1–26, 27–30 gesperrt wie alle Gebäude; jede Stufe höchstens HQ-Stufe):
+
+| Gebäude | Freischaltung | Bonus je Stufe | bei Stufe 26 |
+|---|---|---|---|
+| Panzerhangar (`hangar`) | Kaserne 5 | Panzer-Angriff +1 %, Panzer-Leben +0,5 %, Marschtempo +1 % × Panzeranteil | +26 % / +13 % / bis +26 % |
+| Artilleriestellung (`artpos`) | Kaserne 8 | Artillerie-Angriff +1,5 %, Artillerie-Verteidigung +0,5 % | +39 % / +13 % |
+| Mörserstellung (`mortar`) | Kaserne 12 | Mörser-Angriff +1 %; gegen Städte und Lager zusätzlich Angriff aller Truppen +0,5 %; gegnerische Mauer −2 % | +26 % / +13 % / −52 % |
+| Werkstatt (`workshop`) | HQ 6 | Ausrüstung bis Werkstatt-Stufe | 4 Teile bis Stufe 26 |
+
+Werkstatt-Ausrüstung (sofort schmieden/aufwerten gegen Stahl, Munition, Treibstoff): Kommandohelm Rohstoffproduktion +0,8 %/St., Marschstiefel Marschtempo +0,6 %/St., Dienstwaffe Angriff +0,5 %/St., Schutzweste Verteidigung +0,5 %/St.
+
+Deckel bleiben: Marschtempo aus Offizieren, VIP, Zeppelin, Hangar und Stiefeln zusammen höchstens +50 %, Produktion aus Offizieren, VIP und Helm höchstens +60 %.
+
+Technik: `TYPES[t].req` ersetzt die Sonderregel für den Flugplatz (`reqMiss`). Kampfboni laufen als Posten „Gebäude“ und „Ausrüstung“ durch `cSide` (Angriff, eigene Verteidigung, Server). `siegeWall` ersetzt beim Stadtangriff `wallFactor`. Alte Spielstände (v9) bekommen die vier Bauplätze mit Stufe 0 und eine leere Ausrüstung, ohne Versionswechsel.
+
+**Grafik.** Stadt-Innenansicht: eigene Hotspots je Ausbaustufe T1–T5 (T1 freie Bauflächen, T2–T4 passende Bauten im Bild). Klassische Stadt: vier freie Bauplätze vor der Mauer unten links, gezeichnet als Ersatzgrafik. Infokarte: Panzerhangar und Artilleriestellung T1–T4 aus V3, Mörserstellung und Werkstatt zeigen „Grafik folgt“.
+
+Fehlende 2D-Bilder: `building_mortar_position_t1–t4`, `building_workshop_t1–t4`, Ausrüstungs-Symbole (Helm, Stiefel, Waffe, Weste), eigene Klassik-Grafiken für alle vier Gebäude. Ablage über `art/` + `scripts/build_v3_assets.py`, das Spiel nimmt sie dann automatisch.
