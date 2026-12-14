@@ -4,7 +4,7 @@ window.QA={
  W:ms=>new Promise(r=>setTimeout(r,ms)),
  rect(){return cv.getBoundingClientRect()},
  ev(t,id,x,y){const r=QA.rect();cv.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:r.left+x,clientY:r.top+y,bubbles:true,isPrimary:id===1}))},
- async drag(x,y,dx,dy,steps=10){cv.setPointerCapture=()=>{};QA.ev('pointerdown',1,x,y);for(let k=1;k<=steps;k++){QA.ev('pointermove',1,x+dx*k/steps,y+dy*k/steps);await QA.W(16)}QA.ev('pointerup',1,x+dx,y+dy)},
+ async drag(x,y,dx,dy,steps=10,gap=16){cv.setPointerCapture=()=>{};QA.ev('pointerdown',1,x,y);for(let k=1;k<=steps;k++){QA.ev('pointermove',1,x+dx*k/steps,y+dy*k/steps);if(gap)await QA.W(gap)}QA.ev('pointerup',1,x+dx,y+dy)},
  /* Kamera je Bild mitschreiben (Bildschirm-Pixel) */
  async trace(ms,fn){const c=()=>cam[mode],out=[];let run=true;const t0=performance.now();
   const loop=()=>{if(!run)return;const k=c();out.push({t:performance.now()-t0,x:k.x,y:k.y,z:k.z,v:fn?fn():null});requestAnimationFrame(loop)};requestAnimationFrame(loop);await QA.W(ms);run=false;return out},

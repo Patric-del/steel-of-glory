@@ -196,3 +196,12 @@ Hotspots je Bild in `art/city-gog/manifest.json` (+ `fx_smoke` = Schornstein fü
 
 **Anzeigen:** Fortschrittsbalken an Gebäuden (`#cibars`, aus den 7 Warteschlangen: Symbol, Restzeit, Balken, Bezeichnung; nicht antippbar, Kamera bleibt frei; ersetzt die alten Canvas-Balken) · oben links VIP-Plakette + bis zu 3 Timer · Rohstoffe nur Zahl (volles Lager: orange + „VOLL“) · untere Leiste mit runden Messing-Symbolen · Chat-Zeile mit den 2 letzten Meldungen · Messing-/Dunkelmetall-Stil.
 **QA neu:** S1 Syntaxprüfung des Spielskripts · C5 Balken an Gebäuden · D14 Stadtbild je HQ-Stufe.
+
+## Kriegs-Zeppelin als einziges Luftschiff (14.12.2026)
+- Bild `art/zeppelin-krieg/kriegs_zeppelin.png` (Freistellung bereinigt: Schleier außerhalb entfernt, Rand 1 px erodiert und weich, Randfarben aus deckenden Nachbarn → kein heller Saum). Registry `zep.war`; `zeppelin_main` (alte Hauptbilder) abgelöst.
+- Ersetzt: Heldenbild der Zeppelin-Ansicht, gezeichnetes Patrouillen-Luftschiff (Stadt), Jets bei Luftangriffen (Weltkarte). Module/Bauteile-Bilder bleiben (keine Luftschiff-Designs).
+- Flug: Stadt = liegende Acht über dem oberen Stadtteil/Dock, Weltkarte = Kreis hoch über der eigenen Stadt (nur wenn Flugplatz gebaut und Zeppelin nicht im Einsatz), Periode 2 Min., zeitbasiert; Wende über weich durch 0 laufende Breite.
+- Antippen: Stadt → Dock auswählen (Kamera fährt zum Dock, 2,6 s Hervorhebung; 2. Tippen öffnet den Zeppelin), Weltkarte → Zeppelin-Ansicht. Ohne Kamerasprung zur Mitte.
+- Effekte nur „hoch“: Propellerglühen, Buglicht, Dampf; „niedrig“: Schiff + Schatten. Canvas-Rückfall zeichnet den Zeppelin bei Luftangriffen.
+- Hinweis: Stadtbilder 4–6 enthalten ein gemaltes, angedocktes Luftschiff (Teil des Stadtbilds).
+- Kamera: Wischgeschwindigkeit begrenzt (mind. 12 ms zwischen Ereignissen, max. 2,5 px/ms) – kein Überschießen. QA: A5 neu, A1 mit gebündelten Ereignissen.

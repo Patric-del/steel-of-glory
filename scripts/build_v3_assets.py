@@ -133,6 +133,8 @@ def main():
                 im = Image.open(src).convert('RGB'); q = 76
             elif fam == 'city_interior_hd':                   # bespielbarer Hintergrund: volle Auflösung, nichts beschnitten
                 im = Image.open(src).convert('RGB'); q = 84
+            elif fam == 'zeppelin_war':                       # Kriegs-Zeppelin: freigestellt, Transparenz behalten
+                im = fit(Image.open(src).convert('RGBA'), 900); q = 88
             elif fam == 'city_stage':                         # Stadtentwicklung (6 Bilder): volle Auflösung
                 im = Image.open(src).convert('RGB'); q = 80
             else:                                        # draft_crop mit dunklem Hintergrund

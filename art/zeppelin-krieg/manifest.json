@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "package": "Kriegs-Zeppelin (Patric, 14.12.2026) – einziges Luftschiff",
+ "assets": [
+  {
+   "id": "zeppelin_war",
+   "path": "kriegs_zeppelin.png",
+   "status": "final",
+   "exists": true,
+   "reserve": false,
+   "description": "Kriegs-Zeppelin, freigestellt (Saum bereinigt), Blick nach links",
+   "prompt": "Vorhanden (Patric, 14.12.2026)."
+  }
+ ]
+}

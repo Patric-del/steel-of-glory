@@ -1899,7 +1899,7 @@ const zepSVG=(w=320)=>`<svg class="zepsvg" width="${w}" viewBox="0 0 320 150"><d
 function gogAir(){const a=S.air;if(!a)return`<div class="gq" style="margin:20px">Baue zuerst den Flugplatz (ab Kaserne Stufe 10). Dort wartet dein Kriegs-Zeppelin.</div>`;
  const mx=zepMax(),z0=zepNow([]),zd=zepNow(['patrick','jussi']),nx=a.lv+1,lc=ZEP.lvCost(nx),lp=ZEP.lvParts(nx),q=S.zq,busyQ=!!q;
  const canLv=!busyQ&&a.lv<mx&&afford(lc)&&a.parts>=lp,P=v=>(v*100).toFixed(v*100%1?1:0).replace('.',',')+' %';
- const zk=arKey('zep.main',a.lv);const top=`<div class="zhero"><div class="zsky"></div>${zk?`<img src="${arSrc(zk)}" alt="" style="position:relative;width:360px;max-width:92%">`:zepSVG(360)}<div class="zlv"><small>KRIEGS-ZEPPELIN</small><b>${a.lv}</b><span>max. ${mx} (Flugplatz ${S.lv.airfield})</span></div>
+ const zk=arAny('zep.war')||arKey('zep.main',a.lv);const top=`<div class="zhero"><div class="zsky"></div>${zk?`<img src="${arSrc(zk)}" alt="" style="position:relative;width:360px;max-width:92%">`:zepSVG(360)}<div class="zlv"><small>KRIEGS-ZEPPELIN</small><b>${a.lv}</b><span>max. ${mx} (Flugplatz ${S.lv.airfield})</span></div>
   <div class="zstat ${a.busy?'war':''}">${a.busy?'IM EINSATZ':'BEREIT IM HANGAR'}</div><div class="zparts"><span>${arOne('icon.parts')?`<img class="ic pic v3" src="${arSrc(arOne('icon.parts'))}" alt=""> `:''}${fmtN(a.parts)} Zeppelin-Teile</span><button class="btn sm sec" onclick="act.buyParts();gogRender()">+100 · ${ic('gold')} 50</button></div></div>`;
  const vals=`<div class="zvals"><div><b>${fmtN(z0.base)}</b><span>Grundschaden / Runde</span></div><div><b>${fmtN(z0.dmg)}</b><span>mit Modulen &amp; Forschung</span></div><div><b>${z0.salvo?fmtN(z0.salvo):'ab St. '+ZEP.salvo.unlockLv}</b><span>Bombenteppich (Runde 0)</span></div><div><b>${P(z0.pierce)}</b><span>Durchschlag</span></div><div><b>${fmtN(z0.atk)}</b><span>Bomben-Wucht</span></div></div>`;
  const up=q?`<div class="zbox"><div class="zbh">${q.kind==='lv'?`Ausbau auf Stufe ${q.to}`:`${ZEP.mods[q.mod].n} → Stufe ${q.to}`} läuft · <span class="cd" data-end="${q.end}"></span></div>${pbar(q)}<div style="margin-top:8px">${spd('z','z',q)}</div></div>`
@@ -2415,7 +2415,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);camVel=n
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=cam[mode];
  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],r=cv.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;c.z=pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d;clampCam();
   /* der Weltpunkt unter dem Fingermittelpunkt bleibt unter den Fingern */c.x=pinch.w.x-(mx-VW/2)/c.z;c.y=pinch.w.y-(my-VH/2)/c.z;clampCam()}
- else if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));const tn=performance.now(),dt=Math.max(1,tn-drag.lt);drag.vx=drag.vx*.6+(e.clientX-drag.lx)/dt*.4;drag.vy=drag.vy*.6+(e.clientY-drag.ly)/dt*.4;drag.lx=e.clientX;drag.ly=e.clientY;drag.lt=tn;
+ else if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));/* Schwung: Zeitabstand mind. 12 ms (gebündelte Touch-Ereignisse) und max. 2,5 px/ms – kein Überschießen mit Zurückfedern */const tn=performance.now(),dt=Math.max(12,tn-drag.lt),VC=2.5;drag.vx=Math.max(-VC,Math.min(VC,drag.vx*.6+(e.clientX-drag.lx)/dt*.4));drag.vy=Math.max(-VC,Math.min(VC,drag.vy*.6+(e.clientY-drag.ly)/dt*.4));drag.lx=e.clientX;drag.ly=e.clientY;drag.lt=tn;
   c.x=drag.cx-dx/c.z;c.y=drag.cy-dy/c.z;clampCam();if(drag.moved>8){hideHint();if(ciSel&&drag.moved>14)ciClose()}}});
 setInterval(()=>{if(ciSel&&!document.querySelector('#sheetWrap.on,#panel.on,#gog.on'))ciRender()},1000);
 function up(e){const was=drag,r=cv.getBoundingClientRect(),wasPinch=!!pinch;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
@@ -2697,7 +2697,7 @@ function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=
    for(let d=(dir>0?off:sp-off);d<L;d+=sp){const cx=a.x+ux*d,cy=a.y+uy*d,vx=ux*dir*5,vy=uy*dir*5,nx=-uy*4,ny=ux*4;ctx.beginPath();ctx.moveTo(cx-vx+nx,cy-vy+ny);ctx.lineTo(cx+vx,cy+vy);ctx.lineTo(cx-vx-nx,cy-vy-ny);ctx.stroke()}
    ctx.fillStyle=`rgba(${col},.9)`;ctx.beginPath();ctx.arc(b.x,b.y,5+Math.sin(n/200)*1.5,0,7);ctx.fill();ctx.restore();
    const px=a.x+dx*f,py=a.y+dy*f,hx=(m.ph==='back'?-dx:dx),hy=(m.ph==='back'?-dy:dy);
-   if(m.air){jet(px+60,py+70,Math.atan2(hy/.55,hx),1.5,true);jet(px,py-20,Math.atan2(hy/.55,hx),1.5,false)}
+   if(m.air){if(PXON())PXL.air.push({px,py,hx,hy,m});else zepDraw2D(px,py-40,hx,TW*2.2)}
    else if(PXON())PXL.q.push({px,py,hx,hy,m,tx:b.x,ty:b.y,col});
    else if(m.ph==='gat'){for(let i=0;i<3;i++)truck(px-18+i*16,py+6-i*5,1,.5,['#6b6a48','#4a4a32','#5a5a3e'])}
    else marchForm(px,py,hx,hy,m,n);
@@ -2788,7 +2788,7 @@ let frameLast=0;
 function frame(){requestAnimationFrame(frame);fpsTick();const tN=performance.now(),dt=frameLast?Math.min(.1,(tN-frameLast)/1000):0;frameLast=tN;if(!(mode==='city'&&typeof ciActive==='function'&&ciActive()))camStep();const c=cam[mode],n=now();ctx.setTransform(1,0,0,1,0,0);
  const g=ctx.createLinearGradient(0,0,0,cv.height);if(mode==='city'){g.addColorStop(0,'#24361f');g.addColorStop(1,'#1a2a17')}else{g.addColorStop(0,'#1f4a63');g.addColorStop(1,'#173a50')}ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(DPR*c.z,0,0,DPR*c.z,DPR*(VW/2-c.x*c.z),DPR*(VH/2-c.y*c.z));
- PXL.q.length=0;PXL.bq.length=0;ciBars();if(mode==='city'){drawCity(n);if(!ciActive()&&GFXH())lifeCityTop(n);ciPos()}else{drawWorld(n);if(GFXH())lifeWorldTop(n)}drawFx(n);pxFrame(n,dt)}
+ PXL.q.length=0;PXL.bq.length=0;PXL.air.length=0;ZSHIP.hit=null;ZSHIP.whit=null;ciBars();if(mode==='city'){drawCity(n);if(!ciActive()&&GFXH())lifeCityTop(n);ciPos()}else{drawWorld(n);if(GFXH())lifeWorldTop(n)}drawFx(n);pxFrame(n,dt)}
 let fx=[];
 function drawFx(n){fx=fx.filter(f=>n-f.t0<f.dur);const px=PXON();fx.forEach(f=>{if(f.scene!==mode)return;const k=(n-f.t0)/f.dur;if(k<0)return;if(px&&f.k!=='text')return;
  if(f.k==='text'){ctx.globalAlpha=Math.min(1,2-2*k);ctx.font='800 16px Oswald,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(0,0,0,.8)';const y=f.y-k*34;ctx.strokeText(f.txt,f.x,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,y);ctx.globalAlpha=1}
@@ -2805,7 +2805,7 @@ function drawFx(n){fx=fx.filter(f=>n-f.t0<f.dur);const px=PXON();fx.forEach(f=>{
    Gleiche Kamera wie #cv (Position/Zoom werden je Bild übernommen), Zeit über Date.now() bzw. dt.
    Kein WebGL, Fehler oder Kontextverlust → PXL.ok=false und alles läuft wie vorher im Canvas 2D.
    Rein optisch: keine Spielwerte, keine Timer, keine Ergebnisse. „niedrig“ verringert nur die Effektdichte. */
-const PXL={ok:false,want:true,app:null,root:null,L:{},pools:{},tex:{},q:[],bq:[],btex:new Map(),emb:[],err:''};
+const PXL={ok:false,want:true,app:null,root:null,L:{},pools:{},tex:{},q:[],bq:[],air:[],btex:new Map(),emb:[],err:''};
 /* Zeitschilder der Märsche liegen bei PixiJS über den Einheiten (wie bisher im Canvas) */
 function pxBadgeQ(x,y,t,c){PXL.bq.push({x,y,t,c})}
 const PXON=()=>PXL.ok&&PXL.want;
@@ -2890,10 +2890,6 @@ function pxClouds(n,x0,y0,w,h,shadowOnly,scale,alpha,tl,br){LIFE.clouds.forEach(
 /* ---- Stadt über PixiJS: Bezirke (beim Herauszoomen), Dampf, Lichter, Luftschiff-Dock, Patrouillen-Luftschiff, Wolkenschatten ----
    Alles zeitbasiert und rein optisch; Bezirke nur als Orientierung über dem Stadtbild (keine Änderung an Gebäuden oder Werten). */
 function pxLabelTex(txt,col){const key='lbl|'+txt;return pxBake(key,260,44,130,22,x=>{x.font='700 22px Oswald,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=5;x.strokeStyle='rgba(10,10,8,.85)';x.strokeText(txt.toUpperCase(),0,0);x.fillStyle=col;x.fillText(txt.toUpperCase(),0,0)},3)}
-function pxZepTex(){return pxBake('zep|patrol',260,110,130,55,x=>{const g=x.createLinearGradient(0,-30,0,30);g.addColorStop(0,'#c9cdb8');g.addColorStop(.45,'#8f9478');g.addColorStop(1,'#4e533f');
- x.fillStyle=g;x.beginPath();x.ellipse(0,0,100,28,0,0,7);x.fill();x.strokeStyle='rgba(30,32,24,.55)';x.lineWidth=1.2;for(let i=-4;i<=4;i++){x.beginPath();x.ellipse(i*20,0,4,27,0,0,7);x.stroke()}
- x.fillStyle='#5b5f48';[[-1,1],[-1,-1]].forEach(([a,b])=>{x.beginPath();x.moveTo(-78,0);x.lineTo(-112,b*26);x.lineTo(-96,b*6);x.closePath();x.fill()});x.beginPath();x.moveTo(-80,0);x.lineTo(-118,0);x.lineTo(-92,-4);x.closePath();x.fill();
- x.fillStyle='#3d4030';x.fillRect(-26,24,52,12);x.fillStyle='#e8c36a';for(let i=-20;i<=16;i+=9)x.fillRect(i,28,5,4);x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(10,-14,60,7,0,0,7);x.fill()})}
 function pxCity(n,c){if(!ciActive())return;const hi=GFXH(),Z=ciZoom(),T=PXL.tex;
  /* Dampf und Rauch aus Industrie, Werkstatt und Hauptquartier */
  {const sp=ciSpots(),fs=sp&&sp.fx_smoke,sz=AR.hotspots.size||[CIW,CIH];if(fs){const ox=CIX+fs[0]*CIW/sz[0],oy=CIY+fs[1]*CIH/sz[1],N=hi?9:3;
@@ -2904,13 +2900,40 @@ function pxCity(n,c){if(!ciActive())return;const hi=GFXH(),Z=ciZoom(),T=PXL.tex;
  /* Luftschiff-Dock: Positionslichter + Leuchtfeuer */
  {const s=ciSpot('airfield');if(s){const bl=Math.floor(n/650)%2;[[-.45,0xff4030,bl],[.45,0x40ff70,1-bl]].forEach(([dx,col,on])=>{const g=pxGet('nav','licht',T.soft,s.x+s.rx*dx,s.y-s.ry*.35);g.tint=col;g.alpha=on?.9:.25;g.scale.set(.32)});
   if(hi){const b=pxGet('beacon','licht',T.soft,s.x,s.y-s.ry*.2);b.tint=0x9fe8ff;b.alpha=.18+.1*Math.sin(n/900);b.scale.set(s.rx/16,s.ry/22)}}}
- /* Patrouillen-Luftschiff zieht langsam über die Stadt (mit Schatten) */
- if(hi){const per=70000,f=(n%per)/per,x=CIX-260+f*(CIW+520),y=CIY+CIH*.2+Math.sin(f*Math.PI*2)*18,bob=Math.sin(n/1300)*3,t=pxZepTex();
-  const sh=pxGet('zshadow','rauch',T.soft,x+60,y+170);sh.tint=0x000000;sh.alpha=.16;sh.scale.set(5,1.1);
-  const z=pxGet('zep','himmel',t,x,y+bob,t._ax,t._ay);z.scale.set(.42/PXR*2,.42/PXR*2);
-  const pr=pxGet('zprop','himmel',T.soft,x-100*.42,y+bob);pr.tint=0xddddcc;pr.alpha=.25+.15*Math.sin(n/40);pr.scale.set(.2,.5)}
+ /* Kriegs-Zeppelin (einziges Luftschiff) */
+ pxZepCity(n);
  /* Wolkenschatten auch über der Festung */
  if(hi)pxClouds(n,CIX-300,CIY-200,CIW+600,CIH+300,true,.9,1,toWorld(0,0),toWorld(VW,VH))}
+
+/* ---- Kriegs-Zeppelin: einziges Luftschiff (Bild zep.war) ----
+   Flugbahn: liegende Acht über der Stadt (bzw. Kreis über der eigenen Stadt auf der Weltkarte), Periode 2 Minuten, rein zeitbasiert.
+   Wende: Die Breite folgt der Flugrichtung weich durch 0 (sieht aus wie ein Drehen) – kein hartes Umklappen.
+   Effekte (nur „hoch“): Propellerglühen, Bug-/Fensterlicht, leichter Dampf. „niedrig“: nur Schiff + Schatten. */
+const ZSHIP={per:120000,sel:0,hit:null};
+function zepTex(){const k=arAny('zep.war'),im=k?sprImgK(k):null;return im?pxImgTex(im):null}
+/* Lage auf dem Bild (0..1): Propellernaben, Bugspitze, Schornsteine */
+const ZEPFX={props:[[.945,.50],[.945,.73]],nose:[.02,.53],stacks:[[.69,.14],[.705,.14]]};
+function pxZep(n,x,y,w,dirx,hi,pool){const t=zepTex();if(!t)return null;const sc=w/t.width,turn=Math.max(-1,Math.min(1,dirx)),sx=-sc*turn,h=t.height*sc,T=PXL.tex;
+ /* Schatten auf dem Boden */
+ const sh=pxGet(pool+'sh','rauch',T.soft,x+w*.12,y+h*1.9);sh.tint=0x000000;sh.alpha=hi?.2:.14;sh.scale.set(w*Math.max(.25,Math.abs(turn))/26,h*.5/26);
+ const z=pxGet(pool,'himmel',t,x,y,.5,.5);z.scale.set(sx,sc);
+ const P=(u,v)=>({x:x+(u-.5)*t.width*sx,y:y+(v-.5)*h});
+ if(ZSHIP.sel&&now()-ZSHIP.sel<2600&&pool==='zepc'){const g=pxGet('zepsel','licht',T.soft,x,y);g.tint=0xffd36a;g.alpha=.55*(1-(now()-ZSHIP.sel)/2600)*(.7+.3*Math.sin(n/120));g.width=w*1.25;g.height=h*1.5}
+ if(hi){ZEPFX.props.forEach(([u,v],i)=>{const p=P(u,v),g=pxGet(pool+'pr','licht',T.soft,p.x,p.y);g.tint=0xffa040;g.alpha=.5+.3*Math.sin(n/45+i*2);g.scale.set(w/700*(1.2+.2*Math.sin(n/30+i)))});
+  {const p=P(...ZEPFX.nose),g=pxGet(pool+'nl','licht',T.soft,p.x,p.y);g.tint=0xffc060;g.alpha=.45+.25*Math.sin(n/700);g.scale.set(w/900)}
+  ZEPFX.stacks.forEach(([u,v],j)=>{for(let i=0;i<4;i++){const f=((n/2200)+i/4+j*.5)%1,p=P(u,v),s=pxGet(pool+'st','rauch',T.soft,p.x+f*w*.05*turn,p.y-f*h*.5);s.tint=0xdedad0;s.alpha=.22*(1-f)*Math.min(1,f*6);s.scale.set(w/1400*(1+f*2.4))}})}
+ return{x,y,rx:w*.5,ry:h*.55}}
+/* Stadt: liegende Acht über dem oberen Stadtteil und dem Dock */
+function pxZepCity(n){const hi=GFXH(),th=(n%ZSHIP.per)/ZSHIP.per*Math.PI*2,A=CIW*.3,B=CIH*.09,cx=CIX+CIW*.55,cy=CIY+CIH*.17;
+ const x=cx+A*Math.sin(th),y=cy+B*Math.sin(2*th)+Math.sin(n/1400)*4,dx=Math.cos(th);ZSHIP.hit=pxZep(n,x,y,CIW*.17,dx/.35,hi,'zepc')}
+/* Weltkarte: Kreis über der eigenen Stadt, solange der Zeppelin nicht im Einsatz ist */
+function pxZepWorld(n){if(!(S.lv.airfield>0)||(S.air&&S.air.busy))return null;const c=P(BX+.5,BY+.5),th=(n%ZSHIP.per)/ZSHIP.per*Math.PI*2,R=TW*2.6;
+ const x=c.x+R*Math.cos(th),y=c.y-TH*6.5+R*.3*Math.sin(th)+Math.sin(n/1400)*3,dx=-Math.sin(th);/* hoch genug, dass Stadtname frei bleibt */return pxZep(n,x,y,TW*2.2,dx/.35,GFXH(),'zepw')}
+/* Luftangriff: Zeppelin fliegt mit dem Marsch (ersetzt die Jets) */
+function pxZepMarches(n){PXL.air.forEach((o,i)=>{const d=Math.sign(o.hx)||1;pxZep(n,o.px,o.py-40,TW*2.2,-d,GFXH(),'zepm'+(i?i:''))})}
+/* Canvas-Rückfall (ohne WebGL) */
+function zepDraw2D(x,y,hx,w){const k=arAny('zep.war'),im=k?sprImgK(k):null;if(!im)return;const h=w*im.naturalHeight/im.naturalWidth;
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x+w*.12,y+h*1.9,w*.42,h*.22,0,0,7);ctx.fill();ctx.translate(x,y);ctx.scale(hx<0?1:-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}
 
 function pxBadges(){const B=PXL.btex,used=new Set(),R=3;PXL.bq.forEach(o=>{const key=o.t+'|'+o.c;used.add(key);let t=B.get(key);
  if(!t){const tmp={};t=pxBake(key,140,24,70,12,()=>badge(0,0,o.t,o.c),R,tmp);B.set(key,t)}pxGet('badge','schilder',t,o.x,o.y,t._ax,t._ay).scale.set(1/R)});
@@ -2918,7 +2941,7 @@ function pxBadges(){const B=PXL.btex,used=new Set(),R=3;PXL.bq.forEach(o=>{const
 function pxFrame(n,dt){if(!PXL.ok)return;if(!PXL.want){return}const c=cam[mode];
  try{PXL.root.scale.set(c.z);PXL.root.position.set(VW/2-c.x*c.z,VH/2-c.y*c.z);
   const P0=PXL.pools;for(const k in P0)P0[k].i=0;const tl=toWorld(0,0),br=toWorld(VW,VH);
-  if(mode==='world'){pxWater(n,tl,br);pxWorldLights(n,tl,br);pxMarches(n);pxBadges();
+  if(mode==='world'){pxWater(n,tl,br);pxWorldLights(n,tl,br);pxMarches(n);pxZepMarches(n);ZSHIP.whit=pxZepWorld(n);pxBadges();
    if(GFXH()){const z=cam.world.z,a=P(0,0),b=P(WG,WG),l=P(0,WG),r=P(WG,0),al=Math.min(1,Math.max(0,(.5-z)*3.2));pxClouds(n*3,l.x,a.y,r.x-l.x,b.y-a.y,al<=0.02,2.6,al,tl,br)}}
   else if(ciActive())pxCity(n,c);
   else if(GFXH())pxClouds(n,IMX-300,IMY-200,IMW+600,IMH+300,true,.9,1,tl,br);
@@ -2928,6 +2951,7 @@ function pxFrame(n,dt){if(!PXL.ok)return;if(!PXL.want){return}const c=cam[mode];
  catch(e){PXL.ok=false;PXL.err=String((e&&e.message)||e).slice(0,80);const cc=$('#pxl');if(cc)cc.style.display='none'}}
 
 function tap(sx,sy){const w=toWorld(sx,sy);hideHint();
+ {const h=mode==='city'?ZSHIP.hit:ZSHIP.whit;if(PXON()&&h&&Math.hypot((w.x-h.x)/h.rx,(w.y-h.y)/h.ry)<1){act.zepFocus();return}}
  if(mode==='city'&&ciActive()){ciTap(w);return}
  if(mode==='city'){const rr=Math.max(18,22/cam.city.z);for(const b of bubbles)if(Math.hypot(w.x-b.x,w.y-b.y)<rr){act.collect(b.pid);return}
   let best=null,bd=1e9;PLOTS.forEach(p=>{const L=S.lv[p.id],h=p.t==='hq'?60:30*(L?1:.3),c=P(p.x+p.s/2,p.y+p.s/2,h/2),d=Math.hypot(w.x-c.x,(w.y-c.y)*1.2);if(d<52&&d<bd){bd=d;best=p}});if(best)act.plot(best.id);return}
@@ -3318,7 +3342,8 @@ window.act={
  pxr(){if(!TEAM()||!PXL.ok)return;PXL.want=!PXL.want;const c=$('#pxl');if(c)c.style.display=PXL.want?'':'none';toast(`Darstellung: ${PXL.want?'PixiJS':'Canvas'}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},
  fps(){if(!TEAM()){fpsOn=false;return}fpsOn=!fpsOn;toast(`FPS-Anzeige: ${fpsOn?'an':'aus'}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},
  /* Zeppelin-Zugang: Flugplatz gebaut → Zeppelin-Ansicht, sonst Flugplatz in der Stadt anwählen (Ring zum Bauen) */
- zep(){closePanel();if(typeof gogClose==='function'&&gogView)gogClose();if(mode!=='city')setMode('city');
+ zepFocus(){ZSHIP.sel=now();if(mode==='city'&&ciActive()&&ciSpot('airfield')){if(ciSel!=='airfield')ciSelect('airfield');else if(S.lv.airfield>0)gogOpen('air')}else if(S.lv.airfield>0)gogOpen('air');else act.zep()},
+ zep(){closePanel();ZSHIP.sel=now();if(typeof gogClose==='function'&&gogView)gogClose();if(mode!=='city')setMode('city');
   if(ciActive()&&ciSpot('airfield')){if(ciSel==='airfield'&&S.lv.airfield>0)return gogOpen('air');return ciSelect('airfield')}
   if(S.lv.airfield>0)return gogOpen('air');act.plot('airfield')},
  gfxq(){S.gfxQ=GFXH()?'niedrig':'hoch';save();resize();toast(`Effekte: ${S.gfxQ}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},

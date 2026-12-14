@@ -80,11 +80,14 @@ async def check_city(b):
     await E(pg, "QA.setupMid();setMode('city');'ok'")
     await pg.wait_for_timeout(500)
     r = await J(pg, """const c=cam.city,out={};if(!ciActive())return{err:'Stadtansicht nicht aktiv'};
-     for(const zt of ['zdef','zmin']){const Z=ciZoom();ciTw=null;ciVel=null;c.z=Z[zt];ciClamp();await QA.W(400);let best=0,snap=0;
-      let bx=0,by=0;for(const[dx,dy]of[[-170,0],[170,0],[0,-90],[0,90]]){const x0=c.x,y0=c.y;await QA.drag(VW*.55,VH*.5,dx,dy);const x1=c.x,y1=c.y;await QA.settle();
+     await QA.settle(8000);for(const zt of ['zdef','zmin']){const Z=ciZoom();ciTw=null;ciVel=null;c.z=Z[zt];ciClamp();await QA.settle();let best=0,snap=0;
+      let bx=0,by=0;for(const[dx,dy]of[[-170,0],[170,0],[0,-90],[0,90]]){await QA.settle();const x0=c.x,y0=c.y;await QA.drag(VW*.55,VH*.5,dx,dy);const x1=c.x,y1=c.y;await QA.settle();
        if(dx)bx=Math.max(bx,Math.abs(c.x-x0)*c.z);else by=Math.max(by,Math.abs(c.y-y0)*c.z);
        /* Zurückfedern = Bewegung entgegen der Ziehrichtung (Nachlauf in Ziehrichtung ist gewollt); Kamera bewegt sich entgegengesetzt zum Finger */
        const L=Math.hypot(dx,dy),ux=-dx/L,uy=-dy/L,back=-((c.x-x1)*ux+(c.y-y1)*uy)*c.z;snap=Math.max(snap,back)}
+      /* gebündelte Touch-Ereignisse (langsames Handy): Schwung darf nicht über den Rand schießen und zurückfedern */
+      for(const[dx,dy]of[[0,-90],[0,90],[-170,0]]){c.x=CIX+CIW/2;c.y=CIY+CIH/2;ciClamp();ciVel=null;await QA.settle();const x0=c.x,y0=c.y;await QA.drag(VW*.55,VH*.5,dx,dy,8,0);const x1=c.x,y1=c.y;await QA.settle();
+       const L=Math.hypot(dx,dy),ux=-dx/L,uy=-dy/L;snap=Math.max(snap,-((c.x-x1)*ux+(c.y-y1)*uy)*c.z)}
       out[zt]={z:+c.z.toFixed(3),x_px:Math.round(bx),y_px:Math.round(by),zurueck_px:Math.round(snap)}}
      return out""")
     if 'err' in r:
@@ -123,6 +126,19 @@ async def check_city(b):
         ok = r['inSafe'] and min(r['w'], r['h']) >= 32 and (r.get('gog') == 'air' or (r.get('sel') == 'airfield' and r.get('frei')))
         add('A3', 'Stadt & Luftschiff', 'Zeppelin-Zugang sichtbar und direkt anwählbar', 'ok' if ok else 'fehler',
             f"Knopf {r['w']}×{r['h']} px, im sicheren Bereich: {r['inSafe']}, öffnet: {'Flugplatz-Ansicht' if r.get('gog') == 'air' else ('Flugplatz in der Stadt (frei sichtbar: ' + str(r.get('frei')) + ')' if r.get('sel') == 'airfield' else 'nichts')}", img)
+    # A5 Kriegs-Zeppelin: ruhige Flugbahn (60 Hz simuliert, ganze Runde), weiche Wende, Antippen wählt Dock ohne Sprung zur Mitte
+    await E(pg, "QA.clean();S.lv.airfield=Math.max(1,S.lv.airfield);setMode('city');'ok'")
+    await J(pg, "return await QA.settle(6000)")
+    r = await J(pg, """if(!PXON())return{pixi:false};const t0=now();let mx=0,ms=0,last=null;for(let k=0;k<7200;k++){const n=t0+k*1000/60;if(PXL.pools.zepc)PXL.pools.zepc.i=0;pxZepCity(n);const s=PXL.pools.zepc.list[0];
+     const o={x:s.x,y:s.y,sx:s.scale.x};if(last){mx=Math.max(mx,Math.hypot(o.x-last.x,o.y-last.y));ms=Math.max(ms,Math.abs(o.sx-last.sx))}last=o}
+     await QA.W(300);const h=ZSHIP.hit;if(!h)return{pixi:true,mx,ms,hit:false};const c=cam.city,sx=(h.x-c.x)*c.z+VW/2,sy=(h.y-c.y)*c.z+VH/2;
+     cv.setPointerCapture=()=>{};QA.ev('pointerdown',1,sx,sy);QA.ev('pointerup',1,sx,sy);await QA.settle();
+     const d=ciSpot('airfield'),m={x:CIX+CIW/2,y:CIY+CIH/2},dd=Math.hypot(cam.city.x-d.x,cam.city.y-d.y),dm=Math.hypot(cam.city.x-m.x,cam.city.y-m.y);
+     return{pixi:true,mx:+mx.toFixed(2),ms:+ms.toFixed(4),hit:true,sel:ciSel,hervor:now()-ZSHIP.sel<4000,naeherAmDock:dd<dm}""")
+    img = await shot(pg, 'A5_kriegs_zeppelin')
+    ok = r.get('pixi') and r.get('hit') and r['mx'] <= 2 and r['ms'] <= .01 and r.get('sel') == 'airfield' and r.get('naeherAmDock')
+    add('A5', 'Stadt & Luftschiff', 'Kriegs-Zeppelin: ruhige Flugbahn, weiche Wende, Antippen wählt das Dock', 'ok' if ok else 'fehler',
+        (f"größter Schritt je Bild {r.get('mx')} px, Breitenänderung je Bild {r.get('ms')}, Antippen → {r.get('sel')}, Kamera am Dock (nicht Mitte): {r.get('naeherAmDock')}") if r.get('pixi') else 'PixiJS nicht aktiv', img)
     await E(pg, "QA.clean();ciClose();'ok'")
     await pg.wait_for_timeout(400)
     img = await shot(pg, 'A4_stadt_ueberblick')

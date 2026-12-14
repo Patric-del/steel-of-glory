@@ -419,7 +419,8 @@
     "world.march_inf": "march_inf",
     "world.march_tank": "march_tank",
     "world.march_art": "march_art",
-    "world.march_siege": "march_siege"
+    "world.march_siege": "march_siege",
+    "zep.war": "zeppelin_war"
   },
   "unassigned": [
     "building_rations_factory",
@@ -428,6 +429,7 @@
   ],
   "unassigned_note": "Ältere Familien aus V3-Truppenpaket, laut README nicht automatisch gleichsetzen (rations_factory ≠ ration_factory, fuel_refinery ≠ refinery, zeppelin_hangar ≠ zeppelin_dock). Ebenso alle *_t6-Pfade (legacy_unmapped).",
   "extra_manifests": [
+    "art/zeppelin-krieg/manifest.json",
     "art/city-hd/manifest.json",
     "art/phase3/manifest.json",
     "art/pixi/manifest.json",
@@ -435,6 +437,7 @@
   ],
   "superseded": {
     "city_interior": "city_interior_hd (bespielbare Innenansicht, 16:9)",
-    "city_interior_hd": "city_stage"
+    "city_interior_hd": "city_stage",
+    "zeppelin_main": "zeppelin_war (Kriegs-Zeppelin ersetzt alle bisherigen Luftschiff-Hauptbilder)"
   }
 }
