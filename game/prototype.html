@@ -261,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 <g fill="url(#sb1)" stroke="#1a1206" stroke-width="1.2"><path d="M14 46c4 18 14 34 30 44-10-4-24-14-30-30 0 0-6 2-8-4 4 0 6-4 8-10z"/><path d="M106 46c-4 18-14 34-30 44 10-4 24-14 30-30 0 0 6 2 8-4-4 0-6-4-8-10z"/>
 <path d="M60 10l34 12v30c0 26-16 42-34 50-18-8-34-24-34-50V22z"/></g><path d="M60 18l27 9.5v24.5c0 21-12.5 34-27 41-14.5-7-27-20-27-41V27.5z" fill="url(#sb2)"/>
 <path d="M60 34l6 13 14 1.5-10.5 9.5 3 14L60 65l-12.5 7 3-14L40 48.5 54 47z" fill="url(#sb1)" stroke="#1a1206" stroke-width="1"/><path d="M38 80h44" stroke="url(#sb1)" stroke-width="3"/></svg>
-<div class="logo" data-t="Steel of Glory">Steel of Glory</div><div class="sub">Kommando · Aufbau · Eroberung</div><div class="load"><b></b></div><div class="tap">Lade Einsatzdaten …</div><div class="ver">PROTOTYP · TESTVERSION</div></div>
+<div class="logo" data-t="Steel of Glory">Steel of Glory</div><div class="sub">Kommando · Aufbau · Eroberung</div><div class="load"><b></b></div><div class="tap">Lade Einsatzdaten …</div><div class="ver" id="verTxt">Version 0.9 · Spielstand v9</div></div>
 <div id="reward"><div class="rw" id="rw"><div class="rays"></div><h2 id="rwT"></h2><p id="rwS" class="muted small"></p><ul class="gl" id="rwG"></ul><button class="btn" id="rwB">Einsammeln</button></div></div>
 </div>
 
@@ -1035,6 +1035,15 @@ input[type=range]{accent-color:#e8b84f}
 /* Kaserne im Querformat: Werte nebeneinander, damit Regler und Knopf ohne Scrollen sichtbar sind */
 @media (orientation:landscape){.gr2 .gs{display:inline-flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:32%;margin-right:1%;padding:3px 0!important;border-bottom:0!important;vertical-align:top}
  .gr2 .gs>*:first-child{font-size:11px;letter-spacing:.04em;color:#c9b98e}.gr2 .gs>*:last-child{font-size:17px}.gr2 .gdesc{font-size:12.5px;margin-bottom:4px}}
+
+/* Schnellknöpfe: „Mehr“-Gruppe klappt unter die Reihe auf */
+#side{position:relative}
+.sidemore{display:none;position:absolute;right:0;top:calc(100% + 6px);gap:7px;padding:7px 8px 6px;border-radius:12px;background:linear-gradient(rgba(20,16,8,.9),rgba(10,10,8,.9));border:1px solid rgba(201,162,74,.45);box-shadow:0 4px 12px rgba(0,0,0,.6)}
+.sidemore.on{display:flex}
+/* Bautrupps als Slot-Anzeige */
+.chip.idle .slots{display:inline-flex;gap:3px;margin:0 6px}.chip.idle .slots i{width:8px;height:8px;border-radius:50%;background:#7fe05a;box-shadow:0 0 4px #7fe05a}.chip.idle .slots i.on{background:#5a5a5a;box-shadow:none}
+/* Kampfbericht als Vollbild */
+.repfull{max-width:760px;margin:0 auto;padding:10px 14px 18px}
 </style>
 <script>
 {
@@ -1500,7 +1509,19 @@ function newState(){const lv={};PLOTS.forEach(p=>lv[p.id]=0);Object.assign(lv,{h
  PLOTS.forEach(p=>{if(TYPES[p.t].prod&&S.lv[p.id])S.stash[p.id]=rateP(p)*90});
  buildTerrain();setBase(WSTART.x,WSTART.y);S.wv=3;genWorldEnts();return S}
 function genWorldEnts(){S.ents=S.ents.filter(e=>e.real);for(let i=0;i<6;i++)spawn('rebel',10);for(let i=0;i<6;i++)spawn('field',10);for(let i=0;i<55;i++)spawn('city');for(let i=0;i<150;i++)spawn('rebel');for(let i=0;i<170;i++)spawn('field')}
-function save(){S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sogPush()}
+function save(){fwdGuard();S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sogPush()}
+/* Nur vorwärts: Der erreichte Höchststand (Gebäude, Truppen-Stufen, Forschung, Ausrüstung, Zeppelin, Kapitel, Aufgaben) wird je Konto
+   getrennt vom Spielstand auf dem Gerät gemerkt. Kommt ein älterer Stand zurück (z. B. aus der Cloud), wird nur angehoben, nie abgesenkt.
+   Verbrauchsgüter (Rohstoffe, Truppenzahl, Gold) sind kein Fortschritt und bleiben unberührt. Obergrenzen (26 / T9) gelten weiter. */
+function fwdKey(){return KEY+'_hw_'+((S&&S.owner)||'lokal')}
+function fwdGuard(){if(!S||!S.lv)return;let hw={};try{hw=JSON.parse(localStorage.getItem(fwdKey())||'{}')}catch(e){}const up=[],mx=(o,k,v,cap)=>{v=Math.min(cap,v||0);if((o[k]||0)<v){up.push(k);o[k]=v}};
+ hw.lv=hw.lv||{};hw.tier=hw.tier||{};hw.tech=hw.tech||{};hw.gear=hw.gear||{};
+ Object.keys(hw.lv).forEach(k=>{if(k in S.lv)mx(S.lv,k,hw.lv[k],MAXL)});Object.keys(hw.tier).forEach(u=>mx(S.tier,u,hw.tier[u],TMAXT));
+ Object.keys(hw.tech).forEach(k=>{if(TECH[k])mx(S.tech,k,hw.tech[k],TECH[k].max)});S.gear=S.gear||{};Object.keys(hw.gear).forEach(g=>mx(S.gear,g,hw.gear[g],MAXL));
+ if(S.air&&hw.air&&S.air.lv<hw.air)mx(S.air,'lv',hw.air,Math.min(ZEP.maxLv,MAXL));
+ S.qdone=[...new Set([...(S.qdone||[]),...(hw.q||[])])];S.chapDone=[...new Set([...(S.chapDone||[]),...(hw.ch||[])])].sort((a,b)=>a-b);
+ if(up.length)S.flog=[...(S.flog||[]),{t:Date.now(),up:[...new Set(up)]}].slice(-20);
+ const n={lv:{...S.lv},tier:{...S.tier},tech:{...S.tech},gear:{...S.gear},air:S.air?S.air.lv:0,q:S.qdone,ch:S.chapDone};try{localStorage.setItem(fwdKey(),JSON.stringify(n))}catch(e){}}
 function load(){try{const raw=localStorage.getItem(KEY),s=JSON.parse(raw);
  /* Sicherung: vor jeder Versions-Migration wird der alte Stand unverändert unter eigenem Schlüssel abgelegt (nie überschrieben) */
  if(s&&s.v<SOG.version){try{const bk=KEY+'_backup_v'+s.v;if(!localStorage.getItem(bk))localStorage.setItem(bk,raw)}catch(e){}}if(s&&s.v===2){s.lv.hosp=0;s.lv.wall=1;s.stash={};s.wounded={inf:0,tank:0,art:0};s.healq=null;s.raid=null;s.nextRaid=0;s.login={day:0,last:''};s.sound=true;s.music=false;s.stat.defWins=0;s.v=3}
@@ -1510,7 +1531,8 @@ function load(){try{const raw=localStorage.getItem(KEY),s=JSON.parse(raw);
  if(s&&s.v===6){migrate6to7(s)}
  if(s&&s.v===7){migrate7to8(s)}
  if(s&&s.v===8){migrate8to9(s)}
- if(s&&s.v===9){PLOTS.forEach(p=>{if(s.lv[p.id]==null)s.lv[p.id]=0});s.gear=s.gear||{};s.cmd=s.heroes.brandt;s.vip=s.vip||newVip();s.items=s.items||{...SOG.speedups.start};if(s.air&&!s.air.zep)s.air=migrateAir(s.air);return s}}catch(e){console.log('load',e)}return null}
+ if(s&&s.v===9){/* alte Tagesangaben (Gerätezeit, ohne führende Null) ins UTC-Format bringen, damit Serien nicht reißen */const nd=v=>typeof v==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)?v.split('-').map((x,i)=>i?x.padStart(2,'0'):x).join('-'):v;if(s.vip)s.vip.last=nd(s.vip.last);if(s.login)s.login.last=nd(s.login.last);if(s.daily)s.daily.day=nd(s.daily.day);
+ PLOTS.forEach(p=>{if(s.lv[p.id]==null)s.lv[p.id]=0});s.gear=s.gear||{};s.cmd=s.heroes.brandt;s.vip=s.vip||newVip();s.items=s.items||{...SOG.speedups.start};if(s.air&&!s.air.zep)s.air=migrateAir(s.air);return s}}catch(e){console.log('load',e)}return null}
 /* Migration v7 → v8: gemeinsames Duo (S.off.duo) → Patrick und Jussi einzeln. Beide übernehmen Stufe, XP und Sterne; Duo-Fragmente werden halbiert (Patrick bekommt den Rest). */
 /* Migration v8 → v9 (V3-Inhaltsstand): Gebäude über Stufe 26 und Truppen über T9 auf die aktiven Grenzen setzen.
    Betrifft nur Test-/Team-Konten (Alles-Max). Laufende Aufträge über der Grenze werden verworfen. */
@@ -1551,7 +1573,12 @@ const rateP=p=>TYPES[p.t].rate*S.lv[p.id]*prodMul(TYPES[p.t].prod);
 const hospCap=()=>S.lv.hosp?Math.round((60+60*S.lv.hosp)*(1+.06*TL('medic'))*(1+vipB('hospCap'))):0;
 const healCost=()=>{const o={};UK.forEach(u=>{for(const r in U[u].cost)o[r]=(o[r]||0)+Math.ceil(U[u].cost[r]*S.wounded[u]*.3)});return o};
 const healTime=()=>tf()*Math.max(3,UK.reduce((s,u)=>s+S.wounded[u]*U[u].t*.4,0)/((1+.05*S.lv.hosp)*(1+.06*TL('medic'))))*(1-speedShare('healTime',0).total);
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+/* Einheitliche Zeit: alle Tageswechsel (Tagesaufgaben, Login, VIP-Serie, Geschenk-Tage) um 00:00 UTC – egal welche Zeitzone das Gerät hat.
+   Timer laufen ohnehin über absolute Zeitpunkte (ms seit 1970, UTC). */
+const utcDay=t=>new Date(t).toISOString().slice(0,10);
+const today=()=>utcDay(Date.now());
+const nextUtcMidnight=()=>{const d=new Date();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)};
+const fmtUTC=t=>{const d=new Date(t),p=v=>String(v).padStart(2,'0');return`${p(d.getUTCDate())}.${p(d.getUTCMonth()+1)}., ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`};
 function wound(lost){const free=Math.max(0,hospCap()-UK.reduce((s,u)=>s+S.wounded[u],0)),tot=UK.reduce((s,u)=>s+(lost[u]||0),0);if(!tot||!free)return null;
  const share=Math.min(1,free/tot*1.25)*.8,w={};UK.forEach(u=>{w[u]=Math.floor((lost[u]||0)*share);S.wounded[u]+=w[u]});return w}
 function cmdXP(x){Object.keys(S.heroes).forEach(id=>{const h=S.heroes[id];h.xp+=x;while(h.xp>=100*h.lv){h.xp-=100*h.lv;h.lv++;if(h===S.cmd)lvUp(h.lv);else toast(`${HEROES[id].n} steigt auf Stufe ${h.lv}`)}})}
@@ -1872,7 +1899,7 @@ function vipLv(p){p=p??((S&&S.vip)?S.vip.pts:0);let L=1;for(let i=2;i<=VIP.maxLv
 const vipB=(k,L)=>{const a=VIP.bon[k];return a?(a[L??vipLv()]||0):0};
 const vipNext=()=>{const L=vipLv();return L>=VIP.maxLv?null:{lv:L+1,need:VIP.need[L+1],left:VIP.need[L+1]-S.vip.pts}};
 const vipDaily=st=>Math.min(VIP.daily.max,VIP.daily.base+VIP.daily.perDay*(st-1));
-const dayStr=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dayStr=t=>utcDay(t);
 function vipLogin(t){t=t??Date.now();const d=dayStr(t);if(S.vip.last===d)return 0;S.vip.streak=S.vip.last===dayStr(t-864e5)?S.vip.streak+1:1;S.vip.last=d;const p=vipDaily(S.vip.streak);S.vip.pts+=p;return p}
 function vipAdd(p){const L0=vipLv();S.vip.pts+=p;return vipLv()>L0}
 /* Tempo-/Produktions-Anteil gesamt = Offiziere + VIP, gekappt auf SOG.limits */
@@ -2221,7 +2248,7 @@ function drawInterior(n){const im=ciImg(),key=ciKey(),c=cam.city,k=1/c.z;
  // Umgebung: gespiegelte Fortsetzung (3× so groß), leicht langsamer als die Stadt (Parallax)
  {const b=ciBackdrop(im),cx=CIX+CIW/2,cy=CIY+CIH/2,px=(c.x-cx)*.06,py=(c.y-cy)*.06;ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(b,CIX-CIW+px,CIY-CIH+py,CIW*3,CIH*3);ctx.restore()}
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';{const nl=ciNearLayer(im),cx=CIX+CIW/2,cy=CIY+CIH/2,px=(c.x-cx)*.025,py=(c.y-cy)*.025;ctx.drawImage(nl,CIX-CIW+px,CIY-CIH+py,CIW*3,CIH*3)}ctx.drawImage(ciFeather(im),CIX,CIY,CIW,CIH);ctx.restore();
- ciSeamHaze();ciClouds(n);
+ if(GFXH()){ciSeamHaze();ciClouds(n)}
  bubbles=[];ciHits=[];
  // Auswahl-Schein: weiches Licht + pulsierender Ring am Gebäude
  if(ciSel){const s=ciSpot(ciSel);if(s){ctx.save();ctx.translate(s.x,s.y);ctx.scale(1,s.ry/s.rx);const gr=ctx.createRadialGradient(0,0,s.rx*.2,0,0,s.rx*1.05);gr.addColorStop(0,'rgba(255,226,140,.20)');gr.addColorStop(1,'rgba(255,226,140,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,s.rx*1.05,0,7);ctx.fill();ctx.restore();
@@ -2544,7 +2571,7 @@ function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=
   if(WGROUND){ctx.transform(TW/2,TH/2,-TW/2,TH/2,0,0);ctx.scale(1/WPX,1/WPX);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(WGROUND,0,0)}ctx.restore();
   ctx.lineWidth=4;poly([P(0,0),P(WG,0),P(WG,WG),P(0,WG)],null,'rgba(40,30,18,.55)')}
  {const g0=toGrid(tl.x,tl.y),g1=toGrid(br.x,br.y),g2=toGrid(br.x,tl.y),g3=toGrid(tl.x,br.y),x0=Math.max(0,Math.floor(Math.min(g0.gx,g3.gx))),x1=Math.min(WG-1,Math.ceil(Math.max(g1.gx,g2.gx))),y0=Math.max(0,Math.floor(Math.min(g0.gy,g2.gy))),y1=Math.min(WG-1,Math.ceil(Math.max(g1.gy,g3.gy)));
-  if((x1-x0)*(y1-y0)<5000)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(rter(x,y)!=='w')continue;const h=hash(x,y,5);if(h>.18)continue;const ph=((n/2600+h*7)%1),a=P(x+.2+ph*.6,y+.3+h*2);ctx.fillStyle=`rgba(255,255,255,${.5*Math.sin(ph*Math.PI)})`;ctx.fillRect(a.x-5,a.y,10,1.5)}}
+  if(GFXH()&&(x1-x0)*(y1-y0)<5000)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(rter(x,y)!=='w')continue;const h=hash(x,y,5);if(h>.18)continue;const ph=((n/2600+h*7)%1),a=P(x+.2+ph*.6,y+.3+h*2);ctx.fillStyle=`rgba(255,255,255,${.5*Math.sin(ph*Math.PI)})`;ctx.fillRect(a.x-5,a.y,10,1.5)}}
  WDECO.forEach(d=>{const im=sprImgK(d.k);if(!im)return;const a=P(d.x,d.y),w=im.naturalWidth*WSC,h=im.naturalHeight*WSC;if(a.x+w/2<tl.x||a.x-w/2>br.x||a.y<tl.y||a.y-h>br.y)return;
   push(d.x+d.y,()=>{ctx.save();ctx.translate(a.x,a.y);if(d.fl)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()})});
  // Zentrales Oberkommando (Königreichsmitte) – Kulisse, Eroberung kommt mit dem Allianz-Modul
@@ -2582,6 +2609,8 @@ function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=
     const l=P(x+.5,y+.5,-20);label(l.x,l.y+4,e.real?(e.badge?e.name+' ['+e.badge+']':e.name)+' ★':e.name,e.burn>n?'Geplündert':`Lv ${e.L}${e.power?' · '+fmtN(e.power):''}`)}});});
  // marches
  S.marches.forEach(m=>{const e=ent(m.eid);if(!e)return;const a=P(BX+.5,BY+.5),b=P(e.x+.5,e.y+.5);let f,st,en;
+  /* Culling: Route komplett außerhalb des Bildausschnitts → nichts zeichnen */
+  {const mg=80;if(Math.max(a.x,b.x)<tl.x-mg||Math.min(a.x,b.x)>br.x+mg||Math.max(a.y,b.y)<tl.y-mg||Math.min(a.y,b.y)>br.y+mg)return}
   if(m.ph==='go'){st=m.dep;en=m.arr;f=(n-st)/(en-st)}else if(m.ph==='gat'){f=1}else{st=m.ret-m.trav;en=m.ret;f=1-(n-st)/(en-st)}f=Math.min(1,Math.max(0,f));
   push(9999,()=>{const col=m.kind==='atk'||m.kind==='city'?[229,95,75]:m.kind==='scout'?[110,175,235]:[130,210,100],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
    ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
@@ -2592,11 +2621,14 @@ function drawWorld(n){const c=cam.world,tl=toWorld(0,0),br=toWorld(VW,VH),items=
    const px=a.x+dx*f,py=a.y+dy*f,hx=(m.ph==='back'?-dx:dx),hy=(m.ph==='back'?-dy:dy);
    if(m.air){jet(px+60,py+70,Math.atan2(hy/.55,hx),1.5,true);jet(px,py-20,Math.atan2(hy/.55,hx),1.5,false)}
    else if(m.ph==='gat'){for(let i=0;i<3;i++)truck(px-18+i*16,py+6-i*5,1,.5,['#6b6a48','#4a4a32','#5a5a3e'])}
-   else{const hl=Math.hypot(hx,hy)||1;for(let i=2;i>=0;i--){const bx=px-hx/hl*i*48,by=py-hy/hl*i*48;truck(bx,by,hx,hy,m.kind==='atk'||m.kind==='city'?['#6e5a44','#4a3c2c','#5a4a38']:['#6b6a48','#4a4a32','#5a5a3e'])}}
-   const rem=m.ph==='gat'?m.gend-n:en-n;if(rem>0)badge(px,py-34,m.ph==='gat'?'Sammeln '+fmtT(Math.ceil(rem/1000)):fmtT(Math.ceil(rem/1000)),`rgb(${col})`)})});
+   else marchForm(px,py,hx,hy,m,n);
+   const rem=m.ph==='gat'?m.gend-n:en-n,near=Math.min(Math.hypot(px-a.x,py-a.y),Math.hypot(px-b.x,py-b.y))<70&&m.ph!=='gat';/* nahe Stadt/Ziel kein Zeitschild – sonst überdeckt es deren Namen; die Zeit steht im Marsch-Chip */if(rem>0&&!near)badge(px,py-34,m.ph==='gat'?'Sammeln '+fmtT(Math.ceil(rem/1000)):fmtT(Math.ceil(rem/1000)),`rgb(${col})`)})});
  items.sort((a,b)=>a.z-b.z).forEach(i=>i.f())}
 
 /* ================= Leben: Wolken, Hubschrauber, Jets, Lkw, Rauch, Vögel, Baustellen ================= */
+/* Leistungsstufe: „hoch“ zeigt Wolken, Jets, Vögel, Wasserglitzern, Staub und Dunst; „niedrig“ lässt diese reinen Schmuck-Effekte weg.
+   Beeinflusst nie Spielwerte, Timer oder Ergebnisse – nur, was gezeichnet wird. */
+const GFXH=()=>!(typeof S!=='undefined'&&S&&S.gfxQ==='niedrig');
 const LIFE={clouds:[]};{const R=wrnd(4242);for(let i=0;i<9;i++)LIFE.clouds.push({x:R(),y:R(),s:.7+R()*.9,v:.5+R()*.7,k:i})}
 const CLOUDS=[];
 function cloudSpr(k){if(CLOUDS[k])return CLOUDS[k];const W=520,H=260,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),R=wrnd(900+k*13),blobs=[];
@@ -2635,6 +2667,16 @@ function whoosh(){try{const a=window._ac||(window._ac=new (window.AudioContext||
 function isoBox(o,d,s,u0,u1,v0,v1,z0,z1,top,side,end){const pt=(u,v,z)=>({x:o.x+d.x*u+s.x*v,y:o.y+d.y*u+s.y*v-z});
  const fv=s.y>0?v1:v0,fu=d.y>0?u1:u0,f=(a,col)=>{ctx.fillStyle=col;ctx.beginPath();a.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill()};
  f([pt(u0,fv,z0),pt(u1,fv,z0),pt(u1,fv,z1),pt(u0,fv,z1)],side);f([pt(fu,v0,z0),pt(fu,v1,z0),pt(fu,v1,z1),pt(fu,v0,z1)],end);f([pt(u0,v0,z1),pt(u1,v0,z1),pt(u1,v1,z1),pt(u0,v1,z1)],top)}
+/* Marschverband: Zusammensetzung wie die echten Truppen (Panzer, Artillerie, Mörser, Infanterie), vorne an der Spitze, beim Rückmarsch umgedreht.
+   Bei Leistungsstufe „hoch“ wirbelt der Verband Staub auf. Rein optisch. */
+function marchForm(px,py,hx,hy,m,n){const hl=Math.hypot(hx,hy)||1,ux=hx/hl,uy=hy/hl,tr=m.troops||{},tot=UK.reduce((a,u)=>a+(tr[u]||0),0)||1,red=m.kind==='atk'||m.kind==='city';
+ const order=['tank','art','siege','inf'],slots=[];order.forEach(u=>{const k=Math.round((tr[u]||0)/tot*5);for(let i=0;i<Math.min(3,k);i++)slots.push(u)});if(!slots.length)slots.push('inf');
+ if(GFXH())for(let i=0;i<6;i++){const ph=((n/700+i/6)%1),d=slots.length*30+ph*40,dx=px-ux*d+Math.sin(i*2.1)*8,dy=py-uy*d+Math.cos(i*1.7)*4;ctx.fillStyle=`rgba(190,170,130,${.22*(1-ph)})`;ctx.beginPath();ctx.ellipse(dx,dy+3,6+ph*12,3+ph*5,0,0,7);ctx.fill()}
+ slots.slice(0,6).forEach((u,i)=>{const d=i*30,bx=px-ux*d,by=py-uy*d;
+  if(u==='inf'){for(let j=-1;j<=1;j++){const sx=bx+(-uy)*j*7,sy=by+ux*j*4,sw=Math.sin(n/110+i+j)*2.2;ctx.strokeStyle='#22261c';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sx-sw,sy+1);ctx.lineTo(sx,sy-5);ctx.lineTo(sx+sw,sy+1);ctx.moveTo(sx,sy-5);ctx.lineTo(sx,sy-11);ctx.stroke();
+    ctx.fillStyle=red?'#5a4a38':'#55653a';ctx.fillRect(sx-2.2,sy-11,4.4,6);ctx.fillStyle='#3a4428';ctx.beginPath();ctx.arc(sx,sy-13,2.4,0,7);ctx.fill()}}
+  else{const col=u==='tank'?(red?['#6e5a44','#4a3c2c','#5a4a38']:['#5f6b44','#3f472c','#4f5938']):u==='art'?['#66604a','#44402f','#57523d']:['#5a5446','#3c382d','#4c473a'];truck(bx,by,hx,hy,col);
+   if(u!=='siege'){ctx.strokeStyle='#2a2e22';ctx.lineWidth=u==='art'?2.6:2;ctx.beginPath();ctx.moveTo(bx,by-12);ctx.lineTo(bx+ux*(u==='art'?26:18),by-12+uy*(u==='art'?26:18)*.5-(u==='art'?6:0));ctx.stroke()}}})}
 function truck(x,y,dx,dy,col){let fx=dx,fy=dy*2;const L=Math.hypot(fx,fy)||1;fx/=L;fy/=L;const k=1.3,d={x:fx*k,y:fy*.5*k},s={x:-fy*k,y:fx*.5*k},o={x,y};
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+2,26,11,Math.atan2(d.y,d.x),0,7);ctx.fill();
  isoBox(o,d,s,-17,15,-6,6,2,6,'#2a2f22','#1e2219','#262b1f');
@@ -2666,7 +2708,7 @@ function roll(el,v,fmt){if(!el)return;if(el._t===v)return;const from=el._v==null
 function frame(){requestAnimationFrame(frame);if(!(mode==='city'&&typeof ciActive==='function'&&ciActive()))camStep();const c=cam[mode],n=now();ctx.setTransform(1,0,0,1,0,0);
  const g=ctx.createLinearGradient(0,0,0,cv.height);if(mode==='city'){g.addColorStop(0,'#24361f');g.addColorStop(1,'#1a2a17')}else{g.addColorStop(0,'#1f4a63');g.addColorStop(1,'#173a50')}ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(DPR*c.z,0,0,DPR*c.z,DPR*(VW/2-c.x*c.z),DPR*(VH/2-c.y*c.z));
- if(mode==='city'){drawCity(n);if(!ciActive())lifeCityTop(n);ciPos()}else{drawWorld(n);lifeWorldTop(n)}drawFx(n)}
+ if(mode==='city'){drawCity(n);if(!ciActive()&&GFXH())lifeCityTop(n);ciPos()}else{drawWorld(n);if(GFXH())lifeWorldTop(n)}drawFx(n)}
 let fx=[];
 function drawFx(n){fx=fx.filter(f=>n-f.t0<f.dur);fx.forEach(f=>{if(f.scene!==mode)return;const k=(n-f.t0)/f.dur;if(k<0)return;
  if(f.k==='text'){ctx.globalAlpha=Math.min(1,2-2*k);ctx.font='800 16px Oswald,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(0,0,0,.8)';const y=f.y-k*34;ctx.strokeText(f.txt,f.x,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,y);ctx.globalAlpha=1}
@@ -2862,7 +2904,7 @@ function cbHTML(r){const c=r.cb;if(!c)return'';const tr=o=>UK.filter(u=>o&&o[u])
  const bon=`<div class="gr"><div class="gt">AKTIVE BONI</div><div class="cbbon"><div class="lbl">Angreifer</div>${c.parts.filter(p=>pv(p.v)).map(part).join('')||'<div class="muted small">keine</div>'}${(c.flags||[]).map(f=>`<div class="cbflag ${/inaktiv/.test(f)?'off':''}">${/inaktiv/.test(f)?'✕':'⚡'} ${f}</div>`).join('')}
   <div class="lbl" style="margin-top:8px">Verteidiger</div>${c.dparts.filter(p=>pv(p.v)).map(part).join('')||'<div class="muted small">keine</div>'}</div></div>`;
  return`<div class="gr"><div class="gt">KAMPFVERLAUF</div><div class="cbend">${c.end}</div><table class="cbt"><tr><th>Runde</th><th>Dein Schaden<small>Gegner ausgeschaltet</small></th><th>Gegner-Schaden<small>du verlierst</small></th><th>Stärke<small>du : Gegner</small></th></tr>${rows}</table></div>${loss}${xp}${bon}`}
-function reportDetail(id){const r=S.reports.find(x=>x.id===id);if(!r)return'';const t=new Date(r.time).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function reportDetail(id){const r=S.reports.find(x=>x.id===id);if(!r)return'';const t=fmtUTC(r.time);
  if(r.kind==='scout'){const sc=r.sc;return`<div class="rban"><h2 style="color:#9cc9ea">Spähbericht</h2><div class="small muted">${r.name} · ${r.where} · ${t}</div></div>
   <div class="box"><div class="kv"><span>Macht</span><b>${fmtN(sc.power)}</b></div><div class="kv"><span>Mauer</span><b>Stufe ${sc.wall} (+${sc.wall*5} %)</b></div><div class="kv"><span>Truppenstufe</span><b>T${sc.tier}</b></div></div>
   <div class="box"><div class="lbl">Truppen in der Stadt</div><table class="rtab">${UK.map(u=>`<tr><td>${ub(u)} ${U[u].n}</td><td>${fmtN(sc.army[u])}</td></tr>`).join('')}<tr class="tot"><td>Gesamt</td><td>${fmtN(usum(sc.army))}</td></tr></table></div>
@@ -2898,8 +2940,7 @@ function reportDetail(id){const r=S.reports.find(x=>x.id===id);if(!r)return'';co
  ${r.xp?`<div class="box small"><div class="kv"><span>Kommandanten-Erfahrung</span><b>+${r.xp}</b></div></div>`:''}`}
 function renderTasks(){return QUESTS.map(q=>{const d=S.qdone.includes(q.id),ok=q.c();
   return`<div class="q ${d?'done':''}"><div class="t"><b>${q.t}</b><div class="cost" style="margin-top:4px">${Object.keys(q.r).map(k=>`<span>${ic(k==='gold'?'gold':k)}${fmtN(q.r[k])}</span>`).join('')}</div></div>
-  ${d?'<span class="ok small">Erledigt</span>':ok?`<button class="btn sm green" onclick="act.claim('${q.id}')">Abholen</button>`:`<button class="btn sm sec" onclick="act.qgo('${q.id}')">Los</button>`}</div>`}).join('')+
- `<h3>ÜBER DIESEN PROTOTYP</h3><div class="box small muted">Zeiten sind stark verkürzt. Der Spielstand liegt nur in diesem Browser. Grafik, Allianzen und echte Mitspieler kommen im echten Spiel mit Unity und Server.</div><button class="btn sec" onclick="act.reset()">Spielstand zurücksetzen</button>`}
+  ${d?'<span class="ok small">Erledigt</span>':ok?`<button class="btn sm green" onclick="act.claim('${q.id}')">Abholen</button>`:`<button class="btn sm sec" onclick="act.qgo('${q.id}')">Los</button>`}</div>`}).join('')}
 function renderAlliance(){const fk=arOne('map.flag');return`<div class="box">${fk?`<img class="aflag" src="${arSrc(fk)}" alt="">`:''}<h2 style="font-size:18px">Allianzen</h2><p class="muted small">Im fertigen Spiel schließt du dich mit anderen Spielern zusammen:</p>
  <div class="kv"><span>Gegenseitige Bauhilfe (verkürzt Bauzeiten)</span></div><div class="kv"><span>Gemeinsame Angriffe (Rallys)</span></div><div class="kv"><span>Allianz-Chat und Allianz-Shop</span></div><div class="kv"><span>Gebietskontrolle auf der Weltkarte</span></div></div>
  <p class="small muted">Dafür braucht es echte Mitspieler und damit den Server – deshalb ist das hier noch gesperrt.</p><button class="btn" disabled>Allianz suchen</button>`}
@@ -2937,6 +2978,7 @@ function arRegHTML(){const A=AR.assets,ids=Object.keys(A),f=window.arF,st=e=>e.s
  <div class="kv"><span>Grafikstil</span><b>${artOn()?'V3-Entwürfe':'Klassisch'}</b></div></div>
  <div class="atabs">${tab('all','Alle')}${tab('on','Aktiv')}${tab('lock','Reserve')}${tab('miss','Fehlt')}</div>${rows}<p class="small muted">* alter T6-Pfad, bleibt unzugeordnet. Alle Grafiken sind Entwürfe – keine Freigabe als finale HD-Assets.</p>`}
 function settingsHTML(){return`<h3>EINSTELLUNGEN</h3><div class="btns"><button class="btn sec" onclick="act.snd()">Sound: ${S.sound?'an':'aus'}</button><button class="btn sec" onclick="act.mus()">Musik: ${S.music?'an':'aus'}</button></div>
+ <div class="btns"><button class="btn sec" onclick="act.gfxq()">Effekte: ${GFXH()?'hoch':'niedrig'}</button></div><p class="small muted" style="margin:6px 2px 12px">„Niedrig“ spart Akku: ohne Wolken, Jets, Staub und Glitzern. Spielwerte bleiben gleich.</p>
  <div class="btns" style="margin-top:8px"><button class="btn sec" onclick="act.fast()">Sofort-Modus: ${S.fast?'an':'aus'}</button></div><div class="btns" style="margin-top:8px"><button class="btn sec" onclick="act.tempo()">Forschung: ${S.realTempo?'Echtzeit':'Test-Tempo'}</button><button class="btn gold" onclick="act.testOpen()">Alles auf Maximum</button></div>
  ${AR?`<div class="btns" style="margin-top:8px"><button class="btn sec" onclick="act.art()">Grafik: ${artOn()?'V3-Entwürfe':'Klassisch'}</button><button class="btn sec" onclick="act.artReg()">Grafik-Übersicht</button></div>`:''}`}
 function renderShop(){const gr=now()>=S.gift;return`<div class="promise"><b>So funktioniert der Shop:</b> eine einzige Währung (Gold), jedes Angebot mit festem Inhalt, keine Zufallskisten.</div>
@@ -2947,7 +2989,8 @@ function renderShop(){const gr=now()>=S.gift;return`<div class="promise"><b>So f
  <h3>ROHSTOFFE GEGEN GOLD</h3>${RES.map(r=>`<div class="ex"><div class="t">${ic(r)} 1.000 ${RN[r]}</div><button class="btn sm gold" onclick="act.ex('${r}')">${ic('gold')} 25</button></div>`).join('')}
  <p class="small muted">Prototyp: Käufe sind simuliert, es wird kein echtes Geld berechnet.</p>`}
 
-function renderChips(){let h='';for(let i=0;i<bTr();i++){const b=S.bq[i];h+=b?`<button class="chip" onclick="act.plot('${b.pid}')">${TYPES[PLOT[b.pid].t].n} → ${b.L}<span class="cd" data-end="${b.end}"></span>${pbar(b)}</button>`:'<button class="chip idle" onclick="act.idle()">Bautrupp frei</button>'}
+function renderChips(){let h='';const bt=bTr();S.bq.slice(0,bt).forEach(b=>{h+=`<button class="chip" onclick="act.plot('${b.pid}')">${TYPES[PLOT[b.pid].t].n} → ${b.L}<span class="cd" data-end="${b.end}"></span>${pbar(b)}</button>`});
+ const fr=Math.max(0,bt-S.bq.length);if(fr)h+=`<button class="chip idle" onclick="act.idle()">Bautrupp${fr>1?'s':''} frei <span class="slots">${Array.from({length:bt},(_,i)=>`<i class="${i<S.bq.length?'on':''}"></i>`).join('')}</span><b>${fr}/${bt}</b></button>`;
  if(bTr()<2&&S.bq.length>=1)h+=`<button class="chip rent" onclick="act.rent()">+ Bautrupp mieten · ${RENT.gold} ${ic('gold')}</button>`;else if(S.builders<2&&(S.bRent||0)>now())h+=`<button class="chip rent" onclick="act.rent()">2. Bautrupp noch <span class="cd" data-end="${S.bRent}"></span></button>`;
  if(S.tq)h+=`<button class="chip" onclick="act.plot('barracks')">${S.tq.n} ${U[S.tq.u].n}<span class="cd" data-end="${S.tq.end}"></span>${pbar(S.tq)}</button>`;
  if(S.pq)h+=`<button class="chip" onclick="act.plot('barracks')">${U[S.pq.u].n} → T${S.pq.to}<span class="cd" data-end="${S.pq.end}"></span>${pbar(S.pq)}</button>`;
@@ -2957,15 +3000,25 @@ function renderChips(){let h='';for(let i=0;i<bTr();i++){const b=S.bq[i];h+=b?`<
  if(S.gq)h+=`<button class="chip" onclick="act.plot('workshop')">${GEAR.slots[S.gq.g].n} → ${S.gq.L}<span class="cd" data-end="${S.gq.end}"></span>${pbar(S.gq)}</button>`;
  S.marches.slice(0,4).forEach(m=>{const[lab,st,en]=mLab(m);h+=`<button class="chip mch ${m.ph}" onclick="act.mfocus(${m.id})"><span class="mk ${m.kind}">${MKI[m.kind]||''}</span><b class="ml">${m.ph==='back'?'↩ ':''}${lab.split(' → ').pop().replace(/^(Rückmarsch von|Sammelt) /,'')}</b><span class="cd" data-end="${en}"></span>${pbar({start:st,end:en})}</button>`});
  if(S.marches.length>4)h+=`<button class="chip" onclick="gogOpen('army')">+${S.marches.length-4} weitere</button>`;$('#chips').innerHTML=h}
+let sideMore=false;
 function renderSide(){const gr=now()>=S.gift,st=!S.bought.includes('starter');
  $('#side').innerHTML=`<button class="ev" onclick="openPanel('event')"><div class="ball" style="background:radial-gradient(circle,#8a4ad0,#2a1d3a)">${ic('tent','')}</div><em class="evt cd" data-end="${S.ev.start+EV_DUR}"></em><span>Event</span>${EV_MS.some((m,i)=>S.ev.pts>=m.p&&!S.ev.ms.includes(i))?'<i class="dot"></i>':''}</button><button class="ev" onclick="act.findCity()"><div class="ball" style="background:radial-gradient(circle,#a0533f,#3a1d16)">${arBall('icon.attack',ic('fort',''))}</div><span>Angriff</span></button>${st?`<button class="ev" onclick="act.buy('starter')"><div class="ball glow" style="background:radial-gradient(circle,#a8402e,#5a1d14)">${ic('gold','')}</div><span>Angebot</span></button>`:''}
  <button class="ev" onclick="openPanel('shop')"><div class="ball" style="background:radial-gradient(circle,#3f6a8a,#1d3346)">${arBall('icon.shop',ic('ammo',''))}</div><span>${gr?'Geschenk':'<span class="cd" data-end="'+S.gift+'"></span>'}</span>${gr?'<i class="dot"></i>':''}</button>
  <button class="ev" onclick="gogOpen('vip')"><div class="ball vipball">${vipLv()}</div><span>VIP</span>${spItems().vp100||spItems().vp500||spItems().vp1000||spItems().vp5000?'<i class="dot"></i>':''}</button><button class="ev" onclick="act.loginOpen()"><div class="ball" style="background:radial-gradient(circle,#6a4a8a,#2a1d3a)">${ic('gold','')}</div><span>Login</span>${S.login.last!==today()?'<i class="dot"></i>':''}</button>
  <button class="ev" onclick="openPanel('cmd')"><div class="ball" style="background:radial-gradient(circle,#55663a,#263018)">${ic('power','')}</div><span>Kommandant</span></button>
 ${window.ReactNativeWebView?`<button class="ev" onclick="sogPost({t:'openOnline'})"><div class="ball" style="background:radial-gradient(circle,#2e6d8a,#12303d)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><span>Online</span></button>`:''}
- `}
+ `;sideGroup()}
+/* Schnellknöpfe gruppiert wie bei GoG: Event, Geschenk, VIP immer sichtbar, der Rest hinter „Mehr“ (klappt nach unten auf, Punkt zeigt Neues) */
+function sideGroup(){const el=$('#side'),bs=[...el.querySelectorAll(':scope>.ev')];if(bs.length<=4)return;
+ const keep=b=>/openPanel\('event'\)|gogOpen\('vip'\)|openPanel\('shop'\)/.test(b.getAttribute('onclick')||'');
+ const more=bs.filter(b=>!keep(b)),dot=more.some(b=>b.querySelector('.dot'));
+ const box=document.createElement('div');box.className='sidemore'+(sideMore?' on':'');more.forEach(b=>box.appendChild(b));
+ const t=document.createElement('button');t.className='ev evmore';t.innerHTML=`<div class="ball" style="background:radial-gradient(circle,#5a4a2e,#1a140a)"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36a" stroke-width="2.2"><path d="${sideMore?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></div><span>${sideMore?'Weniger':'Mehr'}</span>${dot&&!sideMore?'<i class="dot"></i>':''}`;
+ t.onclick=()=>{sideMore=!sideMore;renderSide()};el.appendChild(t);el.appendChild(box)}
 /* Empfohlene Aufgabe: kompakte Zeile über der Leiste, einklappbar zu einem kleinen Auftrags-Abzeichen (Mitte gehört der Stadt) */
 function renderQuest(){const q=curQuest();const el=$('#quest');if(!q){el.style.display='none';return}el.style.display='flex';const ok=q.c();
+ const ci=chapIdx(),rdy=ci<CHAPTERS.length?CHAPTERS[ci].qs.filter(id=>QBY[id]&&!S.qdone.includes(id)&&QBY[id].c()).length:0;
+ if(rdy>1&&!S.qmin){el.classList.remove('min');el.classList.add('ok');el.innerHTML=`<span class="qbadge">✓</span><div class="t"><small>Kapitel ${ci+1}</small>${rdy} Belohnungen bereit</div><button class="claim">Alle abholen</button><button class="qx" aria-label="Einklappen" onclick="event.stopPropagation();S.qmin=1;save();renderQuest()">‹</button>`;el.onclick=()=>act.claimAll();return}
  el.classList.toggle('min',!!S.qmin);el.classList.toggle('ok',ok);
  if(S.qmin){el.innerHTML=`<span class="qbadge" title="${q.t}">${ok?'✓':'!'}</span>`;el.onclick=()=>{S.qmin=0;save();renderQuest()};return}
  el.innerHTML=`<span class="qbadge">${ok?'✓':'!'}</span><div class="t"><small>Auftrag</small>${q.t}</div><button class="${ok?'claim':''}">${ok?'Abholen':'Los'}</button><button class="qx" aria-label="Einklappen" onclick="event.stopPropagation();S.qmin=1;save();renderQuest()">‹</button>`;
@@ -3026,6 +3079,9 @@ window.act={
   if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);if(e.busy)return;
   const tr={};UK.forEach(u=>{tr[u]=Math.min(pick[u],S.troops[u]);S.troops[u]-=tr[u]});const mspd=marchSpd(tr),useAir=pickAir&&S.air&&!S.air.busy&&e.k!=='field',trav=Math.round(travel(e)*1000/mspd/(useAir?1+airBon().spd:1));
   const m={id:S.nid++,kind:e.k==='rebel'?'atk':e.k==='city'?'city':'gat',eid:id,troops:tr,ph:'go',dep:now(),arr:now()+trav,trav,air:!!useAir,off:normOff(window.mOff).filter(x=>!offBusy().has(x)&&!offPosted().has(x))};window.mOff=[];e.busy=m.id;if(useAir)S.air.busy=m.id;S.marches.push(m);closeSheet();toast('Truppen marschieren los');SFX.march();refresh();save()},
+ /* alle erfüllten Aufgaben des aktuellen Kapitels auf einmal (eine Sammelanzeige) */
+ gfxq(){S.gfxQ=GFXH()?'niedrig':'hoch';save();toast(`Effekte: ${S.gfxQ}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},
+ claimAll(){const ci=chapIdx();if(ci>=CHAPTERS.length)return;const g={};let n=0;CHAPTERS[ci].qs.forEach(id=>{const q=QBY[id];if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);n++;Object.entries(q.r).forEach(([k,v])=>g[k]=(g[k]||0)+v)});if(!n)return;addGive(g);showReward(`${n} Aufgaben erledigt`,g,`Kapitel ${ci+1}: ${CHAPTERS[ci].n}`);refresh();save();if(gogView)gogRender()},
  claim(id){const q=QUESTS.find(x=>x.id===id);if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);addGive(q.r);gainXP(20+10*chapIdx());showReward('Aufgabe erledigt',q.r,q.t);refresh();save();if(gogView)gogRender()},
  collect(pid){const r=TYPES[PLOT[pid].t].prod,cp=cap();let got=0;
   PLOTS.filter(q=>TYPES[q.t].prod===r&&S.lv[q.id]).forEach(q=>{const a=Math.floor(Math.min(S.stash[q.id]||0,Math.max(0,cp-S.res[r])));if(a<1)return;S.res[r]+=a;S.stash[q.id]-=a;got+=a;
@@ -3040,7 +3096,7 @@ window.act={
  testOpen(){openSheet(()=>`<div class="sh-head"><div class="big">${ic('power','')}</div><div><h2>Testmodus</h2><div class="muted">Alles freischalten zum Ausprobieren</div></div></div>
   <div class="box small"><div class="kv"><span>Alle Gebäude inkl. Flugplatz</span><b>Stufe ${MAXL}</b></div><div class="kv"><span>Alle Forschungen</span><b>voll erforscht</b></div><div class="kv"><span>Alle 4 Kommandanten</span><b>Stufe 10</b></div><div class="kv"><span>Alle Truppen</span><b>T${TMAXT}</b></div>
   <div class="kv"><span>Truppen</span><b>3.000 I · je 1.500 P/A/F</b></div><div class="kv"><span>Rohstoffe</span><b>Lager voll</b></div><div class="kv"><span>Gold</span><b>99.999</b></div><div class="kv"><span>Bautrupps</span><b>2</b></div><div class="kv"><span>Sofort-Modus (alle Zeiten 20× schneller)</span><b>an</b></div></div>
-  <button class="btn gold" onclick="act.maxAll()">Alles auf Maximum setzen</button><button class="btn sec" onclick="act.reset()">Stattdessen neu anfangen</button>`)},
+  <button class="btn gold" onclick="act.maxAll()">Alles auf Maximum setzen</button>`)},
  maxAll(){PLOTS.forEach(p=>S.lv[p.id]=MAXL);S.bq=[];TK.forEach(k=>S.tech[k]=TECH[k].max);S.rq=null;Object.keys(HEROES).forEach(id=>S.heroes[id]={lv:10,xp:0});S.cmd=S.heroes.brandt;S.tier={inf:TMAXT,tank:TMAXT,art:TMAXT,siege:TMAXT};S.pq=null;S.troops={inf:3000,tank:1500,art:1500,siege:1500};S.tq=null;
   RES.forEach(r=>S.res[r]=cap());PLOTS.forEach(p=>{if(TYPES[p.t].prod)S.stash[p.id]=rateP(p)*300});S.gold=99999;S.builders=2;S.air={zep:1,lv:Math.min(ZEP.maxLv,MAXL),mods:{bomb:ZEP.modMax,aim:ZEP.modMax,hull:ZEP.modMax,eng:ZEP.modMax},parts:5000,busy:0};S.zq=null;if(!S.bought.includes('builder'))S.bought.push('builder');S.fast=true;S.maxed=true;S.welcome=0;hideHint();
   closeSheet();setMode('city');const c=P(9,9,40);fx.push({k:'burst',scene:'city',x:c.x,y:c.y,t0:now(),dur:1400});SFX.build();
@@ -3051,7 +3107,7 @@ window.act={
  buyParts(){if(S.gold<50)return toast('Nicht genug Gold');if(!S.air)return toast('Erst den Flugplatz bauen');S.gold-=50;S.air.parts+=100;toast('+100 Zeppelin-Teile');refresh();save()},
  scout(id){const e=ent(id);if(!e||e.busy)return;if(KD()){if(e.real)return toast('Ausspähen von Spielern kommt mit dem Allianz-Modul');if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);const c={ammo:Math.round(50*e.L*(1-.1*TL('scoutT')))};if(!afford(c))return toast('Nicht genug Munition');pay(c);closeSheet();kdSend(e,{},false,'scout').then(m=>{if(m)toast('Späher sind unterwegs');else{RES.forEach(r=>{if(c[r])S.res[r]+=c[r]})}});return}if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);const c={ammo:Math.round(50*e.L*(1-.1*TL('scoutT')))};if(!afford(c))return toast('Nicht genug Geld');pay(c);const trav=Math.max(1,Math.round(travel(e)*.6))*1000;
   const m={id:S.nid++,kind:'scout',eid:id,troops:{},ph:'go',dep:now(),arr:now()+trav,trav};e.busy=m.id;S.marches.push(m);closeSheet();toast('Späher sind unterwegs');refresh();save()},
- rep(id){openSheet(()=>reportDetail(id));const r=S.reports.find(x=>x.id===id);if(r)r.read=true;badges()},
+ rep(id){closePanel();gogOpen('rep',id);const r=S.reports.find(x=>x.id===id);if(r)r.read=true;badges()},
  ptab(k){if(k==='heroes'){closePanel();return gogOpen('heroes')}ptab=k;renderPanel()},
  rtab(k){rtab=k;renderPanel()},
  tempo(){S.realTempo=!S.realTempo;toast(S.realTempo?'Echtes Forschungstempo':'Test-Tempo (20× schneller)');renderPanel();save()},
@@ -3080,6 +3136,7 @@ window.act={
   <p class="small muted">Im fertigen Spiel läuft der Kauf über den App Store bzw. Google Play. Hier im Prototyp wird nichts berechnet.</p><button class="btn gold" onclick="act.buyOk('${id}')">Kauf simulieren</button>`)},
  buyOk(id){const o=OFFERS.find(x=>x.id===id);if(o.once&&S.bought.includes(id))return;if(o.once)S.bought.push(id);addGive(o.g);closeSheet();toast(`${o.n} erhalten`);refresh();save()},
  ex(r){if(S.gold<25)return toast('Nicht genug Gold');S.gold-=25;S.res[r]+=1000;toast(`+1.000 ${RN[r]}`);refresh();save()},
+ /* bewusst ohne Knopf im Spiel: ein Konto, ein Fortschritt, nur vorwärts */
  reset(){openSheet(()=>`<h2>Spielstand zurücksetzen?</h2><p class="muted">Alle Gebäude, Truppen und Käufe in diesem Prototyp gehen verloren.</p><div class="btns"><button class="btn sec" onclick="act.close()">Abbrechen</button><button class="btn" style="background:var(--bad);color:#fff" onclick="act.resetOk()">Zurücksetzen</button></div>`)},
  resetOk(){newState();save();closeSheet();closePanel();setMode('city');initCams();refresh();welcome()},
  close(){closeSheet()}};
@@ -3269,7 +3326,7 @@ function gogTasks(){const tabs=`<div class="ttabs"><button class="${ttab==='chap
  if(ttab==='day'){const d=dState(),pts=dPts(),max=DCHEST[DCHEST.length-1].p;
   const bar=`<div class="actv"><div class="actl"><b>${pts}</b><span>Aktivität</span></div><div class="actb"><div class="actf" style="width:${Math.min(100,pts/max*100)}%"></div>${DCHEST.map((c,i)=>{const ok=pts>=c.p,got=d.chest.includes(i);return`<button class="achest ${got?'got':ok?'ok':''}" style="left:${c.p/max*100}%" onclick="act.dchest(${i})" title="${c.p}">${arImgOr(got?'icon.chest_empty':ok?'icon.chest_open':'icon.chest_closed',`<span>${got?'✓':'▣'}</span>`,'achi')}<em>${c.p}</em></button>`}).join('')}</div></div>`;
   const list=DAILY.map(x=>{const c=Math.min(x.g,d.c[x.k]||0),ok=c>=x.g,got=d.got.includes(x.k);return`<div class="trow ${got?'done':''}"><div class="tt"><b>${x.n}</b><div class="tpb"><div style="width:${c/x.g*100}%"></div></div><small>${c}/${x.g} · +${x.p} Aktivität</small></div>${got?'<span class="ok small">✓</span>':ok?`<button class="tbtn claim" onclick="act.dclaim('${x.k}')">Abholen</button>`:`<button class="tbtn" onclick="act.qgoD('${x.k}')">Los</button>`}</div>`}).join('');
-  return`<div class="twrap">${tabs}<div class="tmain">${bar}<div class="tlist">${list}</div><p class="small muted" style="margin:8px 4px">Setzt sich jeden Tag um Mitternacht zurück.</p></div></div>`}
+  return`<div class="twrap">${tabs}<div class="tmain">${bar}<div class="tlist">${list}</div><p class="small muted" style="margin:8px 4px">Neue Tagesaufgaben in <span class="cd" data-end="${nextUtcMidnight()}"></span> (00:00 UTC, für alle Spieler gleich).</p></div></div>`}
  const ci=chapIdx();if(ci>=CHAPTERS.length)return`<div class="twrap">${tabs}<div class="tmain"><div class="tchap"><h3>Alle Kapitel abgeschlossen</h3><p class="muted">Neue Kapitel kommen mit dem nächsten Update. Tägliche Aufgaben laufen weiter.</p></div></div></div>`;
  const C=CHAPTERS[ci],qs=C.qs.map(id=>QBY[id]).filter(Boolean),done=qs.filter(q=>S.qdone.includes(q.id)).length,all=done===qs.length;
  const head=`<div class="tchap"><div class="tci">${ci+1}</div><div class="tcm"><small>Kapitel ${ci+1} von ${CHAPTERS.length}</small><h3>${C.n}</h3><p>${C.d}</p><div class="tpb big"><div style="width:${done/qs.length*100}%"></div></div><small>${done}/${qs.length} Aufgaben</small></div><div class="tcr"><span class="tcrl">${arImgOr(all?'icon.chest_open':'icon.chest_closed','','tchest')}Kapitel-Truhe</span>${rwHTML(C.r)}<button class="tbtn ${all?'claim':''}" ${all?'':'disabled'} onclick="act.chap(${ci})">${all?'Truhe öffnen':'Gesperrt'}</button></div></div>`;
@@ -3295,6 +3352,7 @@ const GOGV={
  air:['Flugplatz',gogAir,()=>`<button class="gbtn" onclick="gogClose();gogSkip=1;act.plot('airfield')">Gebäude · Stufe ${S.lv.airfield}</button>`],
  ben:['Bonus-Details',gogBen,null],
  vip:['VIP',gogVip,vipHead],
+ rep:['Kampfbericht',()=>`<div class="repfull">${reportDetail(gogArg)}</div>`,()=>{const r=S.reports.find(x=>x.id===gogArg);return r?`<span class="gbtn">${fmtUTC(r.time)}</span>`:''}],
  tasks:['Aufgaben',gogTasks,()=>`<span class="gbtn">Kapitel ${Math.min(chapIdx()+1,CHAPTERS.length)}/${CHAPTERS.length} · Aktivität ${dPts()}</span>`],
  army:['Armee',gogArmy,()=>`<span class="gbtn">Macht ${fmtN(power())}</span>`]};
 const beatenBy=u=>UK.find(x=>BEATS[x]===u);

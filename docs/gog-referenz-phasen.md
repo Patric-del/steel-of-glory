@@ -108,3 +108,40 @@ Grundlage ist Patrics Referenzanalyse aus zwei GoG-Bildschirmaufnahmen (7:38 Min
 - **Phase 4:** Forschungswirkung prüfen, Offiziere Patric/Jussi, Zeppelin-Komponenten, Kampfberechnung, Post-Kategorien.
 - **Phase 5:** Umgebungsanimationen mit Culling, Performance.
 - **Phase 6:** Regressionstests und mobile Abnahme-Checkliste (0/23).
+
+## Schritt „Konto, Zeit, Fortschritt“ + Weltkarte (14.12.2026)
+
+**Grundsätze umgesetzt (getestet)**
+- **UTC für alle:**
+  - Tageswechsel um 00:00 UTC (`today()`/`dayStr()` über `toISOString`). Das betrifft Tagesaufgaben, Login, VIP-Serie und Geschenk-Tage.
+  - Die Tagesaufgaben zeigen die Zeit bis zum Reset.
+  - Kampfberichte zeigen Uhrzeit mit „UTC“.
+  - Alte Tagesangaben (Gerätezeit, ohne führende Null) werden beim Laden ins UTC-Format gebracht, damit Serien nicht reißen.
+  - Timer laufen weiter über absolute Zeitpunkte (siehe Phase 3).
+- **Ein Fortschritt pro Konto, nur vorwärts:**
+  - `fwdGuard()` merkt bei jedem Speichern den Höchststand je Konto getrennt vom Spielstand auf dem Gerät (`KEY_hw_<Konto>`). Erfasst werden Gebäude, Truppen-Stufen, Forschung, Ausrüstung, Zeppelin, Kapitel und Aufgaben.
+  - Kommt ein älterer Stand zurück, zum Beispiel aus der Cloud, wird nur angehoben und in `S.flog` protokolliert. Getestet: HQ 12 → Stand mit HQ 3 → wieder 12.
+  - Verbrauchsgüter (Rohstoffe, Truppenzahl, Gold) sind kein Fortschritt und bleiben unberührt. Die Obergrenzen 26 / T9 gelten weiter.
+- **Kein Zurücksetzen im Spiel:** Die Knöpfe „Spielstand zurücksetzen“ (altes Aufgaben-Panel) und „Stattdessen neu anfangen“ (Testmodus) sind entfernt. Die Sicherungen von v8 → v9 bleiben unangetastet und werden nicht zum Laden angeboten.
+
+**UI**
+- Ladebildschirm: „Version 0.9 · Spielstand v9“ statt „Prototyp · Testversion“.
+- Schnellknöpfe: Event, Geschenk und VIP bleiben sichtbar. Angriff, Angebot, Login, Kommandant und Online liegen hinter „Mehr“; der Knopf hat einen Punkt, wenn dort etwas Neues ist.
+- Bautrupps: eine Anzeige „Bautrupps frei ●● 2/2“ statt einer doppelten Zeile.
+- Auftragszeile: Sind mehrere Kapitel-Aufgaben erfüllt, steht dort „N Belohnungen bereit · Alle abholen“, mit einem Sammel-Belohnungsfenster.
+- Kampfbericht als Vollbild (Ebene 2) mit UTC-Zeit im Kopf. „Bonus-Details“ öffnet darüber, ‹ führt zurück.
+
+**Weltkarte (Phase 5, Teil 1)**
+- **Marschverband** nach echter Zusammensetzung:
+  - Panzer, Artillerie und Mörser erscheinen als Fahrzeuge, Panzer und Artillerie mit Rohr.
+  - Infanterie läuft als Dreiergruppe mit Beinbewegung.
+  - Die Spitze zeigt zum Ziel, beim Rückmarsch umgedreht.
+  - Bei „Effekte: hoch“ wirbelt der Verband Staub auf.
+- **Culling:** Routen ganz außerhalb des Bildausschnitts werden nicht gezeichnet. Wasserglitzern gibt es nur für sichtbare Felder.
+- Das Zeitschild nahe Stadt oder Ziel entfällt, damit Namen lesbar bleiben; die Zeit steht im Marsch-Chip.
+- **Leistungsstufe** (Einstellungen → Effekte hoch/niedrig): „niedrig“ schaltet Wolken, Jets, Vögel, Wasserglitzern, Staub, Stadtdunst und Randwolken ab. Spielwerte bleiben unberührt.
+
+**Offen**
+- Gelände, Wege und Wasser sind Teil des Hintergrundbilds. Eigene neue Übergänge (Uferschaum, Straßen zwischen Zielen) brauchen neue Bild- oder Kachel-Grafik.
+- Eine Anzeige der Bilder pro Sekunde auf dem Gerät gibt es noch nicht.
+- Die 22 fehlenden Motive haben weiter je einen Slot mit Ersatzbild (Phase 3). Neue Dateien werden beim Build automatisch erkannt.
