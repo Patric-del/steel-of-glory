@@ -77,7 +77,7 @@ function Game() {
     if (!session) { send({ t: 'me', online: false }); return; }
     const { data, error } = await supabase.rpc('sog_proto_load');
     if (error || !data) { send({ t: 'me', online: false, needsRegister: true }); return; }
-    send({ t: 'cloud', me: { id: session.user.id, name: data.name, badge: data.badge }, state: data.state ?? null });
+    send({ t: 'cloud', me: { id: session.user.id, name: data.name, badge: data.badge, dev: data.is_dev === true }, state: data.state ?? null });
     pushPlayers();
     // Königreich beitreten: Server vergibt den Stadtplatz, danach kommt die Karte vom Server
     const { data: w } = await supabase.functions.invoke('sog-world', { body: { a: 'join' } });

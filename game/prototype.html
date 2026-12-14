@@ -1044,6 +1044,7 @@ input[type=range]{accent-color:#e8b84f}
 .chip.idle .slots{display:inline-flex;gap:3px;margin:0 6px}.chip.idle .slots i{width:8px;height:8px;border-radius:50%;background:#7fe05a;box-shadow:0 0 4px #7fe05a}.chip.idle .slots i.on{background:#5a5a5a;box-shadow:none}
 /* Kampfbericht als Vollbild */
 .repfull{max-width:760px;margin:0 auto;padding:10px 14px 18px}
+#fps{position:fixed;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 6px);z-index:99;pointer-events:none;background:rgba(0,0,0,.62);color:#9effa0;font:600 11px/1.3 ui-monospace,monospace;padding:3px 7px;border-radius:6px}
 </style>
 <script>
 {
@@ -2322,9 +2323,11 @@ function ciListHTML(g){const st=ciState(g),T=st.T;
 function ciFocus(pid){if(!ciActive())return false;const g=ciGroupOf(pid),s=g&&ciSpot(g);if(!s)return false;ciGo(s.x,s.y,Math.max(cam.city.z,ciZoom().zdef),450);return true}
 
 const cv=$('#cv'),ctx=cv.getContext('2d');let VW=400,VH=800,DPR=1,mode='city';
+/* Bildschärfe gedeckelt (nur Darstellung, keine Spielwerte): hoch max. 2-fach, niedrig max. 1,5-fach */
+function GFXQ_DPR(){return(typeof S!=='undefined'&&S&&S.gfxQ==='niedrig')?1.5:2}
 const cam={city:{x:0,y:0,z:1},world:{x:0,y:0,z:1}};
 const P=(gx,gy,z=0)=>({x:(gx-gy)*TW/2,y:(gx+gy)*TH/2-z});
-function resize(){const r=$('#app').getBoundingClientRect();VW=r.width;VH=r.height;DPR=devicePixelRatio||1;cv.width=VW*DPR;cv.height=VH*DPR;clampCam()}
+function resize(){const r=$('#app').getBoundingClientRect();VW=r.width;VH=r.height;DPR=Math.min(devicePixelRatio||1,GFXQ_DPR());cv.width=VW*DPR;cv.height=VH*DPR;clampCam()}
 function initCams(){cam.city={x:64,y:332,z:Math.min(VW/1536,VH/857)*1.15};const b=P(BX+.5,BY+.5);cam.world={x:b.x,y:b.y,z:.8}}
 function clampCam(){const c=cam[mode],G=mode==='city'?CG:WG;if(mode==='city'&&typeof CIX!=='undefined'&&ciActive()){ciClamp(!!(drag||pinch));return}c.z=Math.min(2.6,Math.max(mode==='city'?.45:.22,c.z));
  if(mode==='city'&&typeof CIX!=='undefined'&&ciActive()){ciClamp(!!(drag||pinch));return}
@@ -2422,9 +2425,15 @@ function drawQ(t,q,n){const w=48,f=Math.min(1,(n-q.start)/(q.end-q.start));ctx.f
 
 /* ---------- Gerenderte Gebäudegrafik (Meshy) ---------- */
 const SPR={};
+/* Bildfolgen: Dateien <name>__a0, <name>__a1 … neben dem Standbild <name>. Abspielen nur bei Effekten „hoch“;
+   fehlt ein Einzelbild oder ist es noch nicht geladen, wird das Standbild gezeigt. */
+let ANIM=null;const ANIM_FPS=8;
+function animMap(){if(ANIM)return ANIM;ANIM={};const d=window.SPR_DATA||{};Object.keys(d).forEach(k=>{const m=/^(.*)__a(\d+)$/.exec(k);if(m)(ANIM[m[1]]=ANIM[m[1]]||[])[+m[2]]=k});Object.keys(ANIM).forEach(b=>{ANIM[b]=ANIM[b].filter(Boolean)});return ANIM}
+function sprLoad(k){const d=window.SPR_DATA;if(!d||!d[k])return null;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
+function sprGet(k){const a=animMap()[k];if(a&&a.length>1&&GFXH()){let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))|0;const f=a[Math.floor((Date.now()/1000*ANIM_FPS)+(h&7))%a.length];const im=sprLoad(f);if(im)return im}return sprLoad(k)}
 function sprStage(L){return L>=18?3:L>=9?2:1}
 function sprKey(t,L){return t+'_'+sprStage(L)}
-function sprImg(t,L){const d=window.SPR_DATA;if(!d)return null;const v=arKey('city.'+t,L);if(v){const im=sprImgK(v);if(im)return im}const k=sprKey(t,L);if(!d[k]){const c=!artOn()&&arAny('classic.'+t);return c?sprImgK(c):null}let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
+function sprImg(t,L){const d=window.SPR_DATA;if(!d)return null;const v=arKey('city.'+t,L);if(v){const im=sprImgK(v);if(im)return im}const k=sprKey(t,L);if(!d[k]){const c=!artOn()&&arAny('classic.'+t);return c?sprImgK(c):null}return sprGet(k)}
 function drawSpr(p,L){if(LOT[p.id]&&cityImg()){return drawLotSpr(p,sprImg(p.t,L))}if(p.t==='hq'&&sprDraw('terrace',p.x+p.s/2+1.75,p.y+p.s/2+1.75,4.3,6)){const im=sprImg(p.t,L),c=P(p.x+p.s/2,p.y+p.s/2),w=TW*2.75,h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,c.y+TH*.55-h-30,w,h);ctx.restore();return}
  const im=sprImg(p.t,L),s=p.s,c=P(p.x+s/2,p.y+s/2),bt=P(p.x+s,p.y+s),w=s*TW*.98,h=w*im.naturalHeight/im.naturalWidth;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,bt.y+3*s-h,w,h);ctx.restore()}
@@ -2496,9 +2505,9 @@ const yard=(x,y)=>x>=6&&x<=9&&y>=10&&y<=13;
 const plaza=(x,y)=>x>=9&&x<=14&&y>=9&&y<=14;
 const onPlot=(x,y)=>PLOTS.some(p=>!p.nodraw&&x>=p.x&&x<p.x+p.s&&y>=p.y&&y<p.y+p.s);
 function wallStage(){const L=S.lv.wall;return L>=18?3:L>=9?2:1}
-function sprDraw(k,gx,gy,wT,lift){const d=window.SPR_DATA;if(!d||!d[k])return false;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}if(!(im.complete&&im.naturalWidth))return false;
+function sprDraw(k,gx,gy,wT,lift){const d=window.SPR_DATA;if(!d||!d[k])return false;const im=sprGet(k);if(!im)return false;
  const c=P(gx,gy),w=wT*TW,h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,c.x-w/2,c.y+(lift||0)-h,w,h);ctx.restore();return true}
-function sprDrawFlip(k,gx,gy,wT,lift){const d=window.SPR_DATA;if(!d||!d[k])return false;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}if(!(im.complete&&im.naturalWidth))return false;
+function sprDrawFlip(k,gx,gy,wT,lift){const d=window.SPR_DATA;if(!d||!d[k])return false;const im=sprGet(k);if(!im)return false;
  const c=P(gx,gy),w=wT*TW,h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.translate(c.x,0);ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,-w/2,c.y+(lift||0)-h,w,h);ctx.restore();return true}
 function drawCityGrid(n){const items=[],push=(z,f)=>items.push({z,f}),ws=wallStage();
  // Boden
@@ -2543,7 +2552,7 @@ PLOTS.forEach(p=>{const l=LOT[p.id];if(!l)return;const g=pix2g(l[0],l[1]-l[2]/4)
 function cityImg(){return sprImgK('citymap')}
 /* Kartenmarker als eigene Ebene (V3: map_marker / map_battle) – schwebt über dem Feld */
 function arPin(name,x,y,n){const k=arOne(name),im=k&&sprImgK(k);if(!im)return false;const p=P(x+.5,y+.5,46+Math.sin(n/260)*4),h=40,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,p.x-w/2,p.y-h,w,h);return true}
-function sprImgK(k){const d=window.SPR_DATA;if(!d||!d[k])return null;let im=SPR[k];if(!im){im=new Image();im.src=d[k];SPR[k]=im}return im.complete&&im.naturalWidth?im:null}
+function sprImgK(k){const d=window.SPR_DATA;if(!d||!d[k])return null;return sprGet(k)}
 function drawLotSpr(p,im){const l=LOT[p.id],w=l[2],h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,l[0]+IMX-w/2,l[1]+IMY-h,w,h);ctx.restore()}
 let cityBack=null;
 function makeCityBack(bg){try{const c=document.createElement('canvas');c.width=768;c.height=432;const x=c.getContext('2d');x.filter='blur(14px) brightness(.62) saturate(1.1)';x.drawImage(bg,-60,-34,888,500);cityBack=c}catch(e){cityBack=false}}
@@ -2705,7 +2714,7 @@ function celebrate(name,L){const a=$('#app');let e=$('#cele');if(e)e.remove();e=
 function roll(el,v,fmt){if(!el)return;if(el._t===v)return;const from=el._v==null?v:el._v;el._t=v;const t0=performance.now(),d=Math.abs(v-from)>0?600:0;cancelAnimationFrame(el._r);
  const st=()=>{const k=d?Math.min(1,(performance.now()-t0)/d):1,e=1-Math.pow(1-k,3),cur=from+(v-from)*e;el._v=cur;el.textContent=fmt(Math.round(cur));if(k<1)el._r=requestAnimationFrame(st);else el._v=v};st()}
 
-function frame(){requestAnimationFrame(frame);if(!(mode==='city'&&typeof ciActive==='function'&&ciActive()))camStep();const c=cam[mode],n=now();ctx.setTransform(1,0,0,1,0,0);
+function frame(){requestAnimationFrame(frame);fpsTick();if(!(mode==='city'&&typeof ciActive==='function'&&ciActive()))camStep();const c=cam[mode],n=now();ctx.setTransform(1,0,0,1,0,0);
  const g=ctx.createLinearGradient(0,0,0,cv.height);if(mode==='city'){g.addColorStop(0,'#24361f');g.addColorStop(1,'#1a2a17')}else{g.addColorStop(0,'#1f4a63');g.addColorStop(1,'#173a50')}ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(DPR*c.z,0,0,DPR*c.z,DPR*(VW/2-c.x*c.z),DPR*(VH/2-c.y*c.z));
  if(mode==='city'){drawCity(n);if(!ciActive()&&GFXH())lifeCityTop(n);ciPos()}else{drawWorld(n);if(GFXH())lifeWorldTop(n)}drawFx(n)}
@@ -2979,6 +2988,7 @@ function arRegHTML(){const A=AR.assets,ids=Object.keys(A),f=window.arF,st=e=>e.s
  <div class="atabs">${tab('all','Alle')}${tab('on','Aktiv')}${tab('lock','Reserve')}${tab('miss','Fehlt')}</div>${rows}<p class="small muted">* alter T6-Pfad, bleibt unzugeordnet. Alle Grafiken sind Entwürfe – keine Freigabe als finale HD-Assets.</p>`}
 function settingsHTML(){return`<h3>EINSTELLUNGEN</h3><div class="btns"><button class="btn sec" onclick="act.snd()">Sound: ${S.sound?'an':'aus'}</button><button class="btn sec" onclick="act.mus()">Musik: ${S.music?'an':'aus'}</button></div>
  <div class="btns"><button class="btn sec" onclick="act.gfxq()">Effekte: ${GFXH()?'hoch':'niedrig'}</button></div><p class="small muted" style="margin:6px 2px 12px">„Niedrig“ spart Akku: ohne Wolken, Jets, Staub und Glitzern. Spielwerte bleiben gleich.</p>
+ ${TEAM()?`<div class="btns"><button class="btn sec" onclick="act.fps()">Team: FPS-Anzeige ${fpsOn?'an':'aus'}</button></div>`:''}
  <div class="btns" style="margin-top:8px"><button class="btn sec" onclick="act.fast()">Sofort-Modus: ${S.fast?'an':'aus'}</button></div><div class="btns" style="margin-top:8px"><button class="btn sec" onclick="act.tempo()">Forschung: ${S.realTempo?'Echtzeit':'Test-Tempo'}</button><button class="btn gold" onclick="act.testOpen()">Alles auf Maximum</button></div>
  ${AR?`<div class="btns" style="margin-top:8px"><button class="btn sec" onclick="act.art()">Grafik: ${artOn()?'V3-Entwürfe':'Klassisch'}</button><button class="btn sec" onclick="act.artReg()">Grafik-Übersicht</button></div>`:''}`}
 function renderShop(){const gr=now()>=S.gift;return`<div class="promise"><b>So funktioniert der Shop:</b> eine einzige Währung (Gold), jedes Angebot mit festem Inhalt, keine Zufallskisten.</div>
@@ -3080,7 +3090,8 @@ window.act={
   const tr={};UK.forEach(u=>{tr[u]=Math.min(pick[u],S.troops[u]);S.troops[u]-=tr[u]});const mspd=marchSpd(tr),useAir=pickAir&&S.air&&!S.air.busy&&e.k!=='field',trav=Math.round(travel(e)*1000/mspd/(useAir?1+airBon().spd:1));
   const m={id:S.nid++,kind:e.k==='rebel'?'atk':e.k==='city'?'city':'gat',eid:id,troops:tr,ph:'go',dep:now(),arr:now()+trav,trav,air:!!useAir,off:normOff(window.mOff).filter(x=>!offBusy().has(x)&&!offPosted().has(x))};window.mOff=[];e.busy=m.id;if(useAir)S.air.busy=m.id;S.marches.push(m);closeSheet();toast('Truppen marschieren los');SFX.march();refresh();save()},
  /* alle erfüllten Aufgaben des aktuellen Kapitels auf einmal (eine Sammelanzeige) */
- gfxq(){S.gfxQ=GFXH()?'niedrig':'hoch';save();toast(`Effekte: ${S.gfxQ}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},
+ fps(){if(!TEAM()){fpsOn=false;return}fpsOn=!fpsOn;toast(`FPS-Anzeige: ${fpsOn?'an':'aus'}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},
+ gfxq(){S.gfxQ=GFXH()?'niedrig':'hoch';save();resize();toast(`Effekte: ${S.gfxQ}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},
  claimAll(){const ci=chapIdx();if(ci>=CHAPTERS.length)return;const g={};let n=0;CHAPTERS[ci].qs.forEach(id=>{const q=QBY[id];if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);n++;Object.entries(q.r).forEach(([k,v])=>g[k]=(g[k]||0)+v)});if(!n)return;addGive(g);showReward(`${n} Aufgaben erledigt`,g,`Kapitel ${ci+1}: ${CHAPTERS[ci].n}`);refresh();save();if(gogView)gogRender()},
  claim(id){const q=QUESTS.find(x=>x.id===id);if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);addGive(q.r);gainXP(20+10*chapIdx());showReward('Aufgabe erledigt',q.r,q.t);refresh();save();if(gogView)gogRender()},
  collect(pid){const r=TYPES[PLOT[pid].t].prod,cp=cap();let got=0;
@@ -3410,6 +3421,15 @@ function gogBen(){const r=S.reports.find(x=>x.id===gogArg);if(!r||!r.att)return'
 /* ---------- Brücke zur App: Konto, Cloud-Spielstand, echte Spieler ---------- */
 const MYN=()=>(S&&S.myName)||'Major Brandt';
 let sogMe=null,sogLastPush=0;
+/* Team-Freigabe kommt ausschließlich vom Server (players.is_dev über die App). Kein Spielstand-Feld, kein Spieler-Schalter. */
+const TEAM=()=>!!(sogMe&&sogMe.dev===true);
+let fpsOn=false,fpsT=0,fpsN=0,fpsMs=0,fpsLast=0;
+function fpsTick(){const t=performance.now();if(fpsLast){fpsMs+=t-fpsLast;fpsN++}fpsLast=t;
+ const el=document.getElementById('fps');const show=fpsOn&&TEAM();
+ if(!show){if(el)el.remove();fpsN=0;fpsMs=0;return}
+ if(t-fpsT<500)return;fpsT=t;const fps=fpsN?Math.round(1000*fpsN/fpsMs):0,ms=fpsN?(fpsMs/fpsN).toFixed(1):'–';fpsN=0;fpsMs=0;
+ let e=el;if(!e){e=document.createElement('div');e.id='fps';document.body.appendChild(e)}
+ e.textContent=`${fps} FPS · ${ms} ms · ${DPR.toFixed(1)}x · ${GFXH()?'hoch':'niedrig'}`}
 function sogPost(o){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(o))}catch(e){}}
 function sogPush(force){if(!sogMe||!S||S.owner!==sogMe.id)return;const n=Date.now();if(!force&&n-sogLastPush<15000)return;sogLastPush=n;
  const st={...S,ents:S.ents.filter(e=>!e.real)};sogPost({t:'save',state:st,power:power(),force:!!force})}
@@ -3493,7 +3513,7 @@ async function kdSend(e,tr,useAir,kind){const r=await wReq('march',{target:e.kid
  if(!r.ok){toast(r.error||'Marsch abgelehnt');return null}UK.forEach(u=>S.troops[u]-=r.march.troops[u]||0);if(r.march.zeppelin&&S.air)S.air.busy=r.march.id;
  const m=kdMirror(r.march);e.busy=m.id;window.mOff=[];refresh();save();return m}
 window.sogRecv=function(m){try{
- if(m.t==='me'){sogMe=null;if(!m.online&&!window._sogHint){window._sogHint=1;setTimeout(()=>toast(m.needsRegister?'Wähle im Tab „Online“ deinen Namen, um online zu spielen':'Melde dich im Tab „Online“ an, um online zu spielen'),2500)}return}
+ if(m.t==='me'){sogMe=null;fpsOn=false;if(!m.online&&!window._sogHint){window._sogHint=1;setTimeout(()=>toast(m.needsRegister?'Wähle im Tab „Online“ deinen Namen, um online zu spielen':'Melde dich im Tab „Online“ an, um online zu spielen'),2500)}return}
  if(m.t==='cloud'){const me=m.me;sogMe=me;const cs=m.state;
   if(cs&&cs.lv&&(S.owner!==me.id||(cs.sv||0)>(S.sv||0)+5000)){cs.owner=me.id;cs.myName=me.name;try{localStorage.setItem(KEY,JSON.stringify(cs))}catch(e){}location.reload();return}
   S.owner=me.id;S.myName=me.name;sogApplyName();save();sogPush(true);if(!window._sogOk){window._sogOk=1;toast('Online verbunden: '+me.name)}return}
