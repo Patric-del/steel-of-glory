@@ -2408,7 +2408,9 @@ const ptrs=new Map();let drag=null,pinch=null,camVel=null;
 /* Trägheit + Zurückfedern für Weltkarte und klassische Stadt (die Stadt-Innenansicht hat ihr eigenes ciStep) – zeitbasiert, gleich schnell bei 30 oder 60 FPS */
 function camStep(){const c=cam[mode];if(drag||pinch)return;
  if(camVel){const t=performance.now(),dt=Math.min(40,t-camVel.t);camVel.t=t;c.x-=camVel.vx*dt/c.z;c.y-=camVel.vy*dt/c.z;const d=Math.pow(.9935,dt);camVel.vx*=d;camVel.vy*=d;if(Math.hypot(camVel.vx,camVel.vy)<.012)camVel=null}
- const x=c.x,y=c.y;clampCam();const tx=c.x,ty=c.y;c.x=x+(tx-x)*.22;c.y=y+(ty-y)*.22}
+ /* Zurückfedern zeitbasiert (gleich schnell bei 20 und 60 Bildern/s): entspricht 22 % je 60-Hz-Bild */
+ const tn=performance.now(),k=1-Math.pow(.78,Math.min(200,tn-(camStep.t||tn-16.7))/16.7);camStep.t=tn;
+ const x=c.x,y=c.y;clampCam();const tx=c.x,ty=c.y;c.x=x+(tx-x)*k;c.y=y+(ty-y)*k;if(Math.abs(tx-c.x)<.05&&Math.abs(ty-c.y)<.05){c.x=tx;c.y=ty}}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);camVel=null;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===1)drag={sx:e.clientX,sy:e.clientY,cx:cam[mode].x,cy:cam[mode].y,moved:0,lx:e.clientX,ly:e.clientY,lt:performance.now(),vx:0,vy:0};ciTw=null;ciVel=null;
  if(ptrs.size===2){const[a,b]=[...ptrs.values()],r=cv.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam[mode].z,w:toWorld(mx,my)};drag=null;camVel=null}});
