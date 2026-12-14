@@ -1015,11 +1015,26 @@ input[type=range]{accent-color:#e8b84f}
 .tlq{display:flex;gap:6px;margin:4px 0}.tlq button{flex:1;padding:5px 6px;border-radius:6px;border:1px solid #6a5226;background:rgba(0,0,0,.35);color:#f3dca0;font:600 11px Oswald,sans-serif;letter-spacing:.04em;cursor:pointer}
 .tli{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c9b98e;margin:4px 0}.tli b{color:#fff;font:700 13px Oswald,sans-serif}.tli b.ok{color:#9fe07a}
 .gico{width:26px;height:26px;object-fit:contain;vertical-align:middle}.tchest{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:4px}.achi{width:30px;height:30px;object-fit:contain}
-.tcrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.tcrow .gcost{margin:0}.tli{margin:0!important}.tsl .tmax{flex:none;padding:6px 8px;border-radius:6px;border:1px solid #c9a24a;background:linear-gradient(#ffe7a0,#c48a26);color:#2a1a04;font:700 11px Oswald,sans-serif;letter-spacing:.06em;cursor:pointer}
+.tcrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.tcrow .gcost{margin:0}.tli{margin:0!important}.tmax{flex:none;padding:6px 8px;border-radius:6px;border:1px solid #c9a24a;background:linear-gradient(#ffe7a0,#c48a26);color:#2a1a04;font:700 11px Oswald,sans-serif;letter-spacing:.06em;cursor:pointer}
 .tsl input{min-width:90px}
-@media (max-width:720px){.tsl{gap:5px}.tsl .pm{width:30px;height:30px;font-size:16px}.tsl b{min-width:30px;font-size:14px}.tsl .tmax{padding:5px 6px}}
+@media (max-width:720px){.tsl{gap:5px}.tsl .pm{width:30px;height:30px;font-size:16px}.tsl b{min-width:30px;font-size:14px}.tmax{padding:5px 6px}}
 .tsl input{min-width:60px;flex:1 1 60px}.tsl b{min-width:34px!important}.tli{align-items:center}
 .tmax{min-height:32px;min-width:46px}
+
+/* Spielerstufe: Erfahrungsring am Porträt */
+#avatar{--xp:0%}#avatar:after{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#8fd0ff var(--xp),rgba(0,0,0,.45) 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%);pointer-events:none}
+/* Stufenaufstieg: goldenes Leuchten, Krone, Strahlen */
+#rw.lvup{box-shadow:0 0 0 3px #ffd36a,0 0 50px rgba(255,211,106,.75),0 0 120px rgba(255,180,60,.45)!important;animation:lvpop .55s cubic-bezier(.2,1.6,.4,1)}
+#rw.lvup{padding-top:44px!important}#rw.lvup:before{content:"♛";position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:40px;line-height:1;color:#ffd36a;text-shadow:0 0 18px rgba(255,211,106,.9),0 2px 0 #6a4410}
+#reward:has(#rw.lvup){background:radial-gradient(circle at 50% 45%,rgba(255,211,106,.28),rgba(0,0,0,.7) 60%)}
+#reward:has(#rw.lvup):before{content:"";position:absolute;left:50%;top:45%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,220,120,.16) 0 8deg,transparent 8deg 22deg);animation:lvspin 9s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%)}
+@keyframes lvpop{from{transform:scale(.6);opacity:0}}@keyframes lvspin{to{transform:rotate(360deg)}}
+.chip.rent{border-color:#c9a24a!important;color:#ffd36a}
+#rw{position:relative}
+
+/* Kaserne im Querformat: Werte nebeneinander, damit Regler und Knopf ohne Scrollen sichtbar sind */
+@media (orientation:landscape){.gr2 .gs{display:inline-flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:32%;margin-right:1%;padding:3px 0!important;border-bottom:0!important;vertical-align:top}
+ .gr2 .gs>*:first-child{font-size:11px;letter-spacing:.04em;color:#c9b98e}.gr2 .gs>*:last-child{font-size:17px}.gr2 .gdesc{font-size:12.5px;margin-bottom:4px}}
 </style>
 <script>
 {
@@ -1404,6 +1419,8 @@ const NAMES=['Stahlwolf','Nordwacht','Eisenherz','RoterFalke','Kaiserjäger','St
 
 const $=s=>document.querySelector(s),now=()=>Date.now(),pad=n=>String(n).padStart(2,'0');
 function fmtT(s){s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`}
+/* kurze Zahl für die Rohstoffleiste (passt in jedes Feld): 9,0M · 250k · 12,5k · 800 */
+function fmtR(n){n=Math.floor(n);return n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e5?Math.round(n/1e3)+'k':n>=1e4?(n/1e3).toFixed(1).replace('.',',')+'k':n.toLocaleString('de-DE')}
 function fmtN(n){n=Math.floor(n);return n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' Mio':n>=1e4?(n/1e3).toFixed(1).replace('.',',')+'k':n.toLocaleString('de-DE')}
 const fmtP=n=>Math.round(n).toLocaleString('de-DE');
 /* Einheiten-Abzeichen: kleines rundes Porträt (Registry-Bild der aktuellen Stufe), Farbrand je Gattung; ohne Bild der Buchstabe */
@@ -1537,7 +1554,12 @@ const healTime=()=>tf()*Math.max(3,UK.reduce((s,u)=>s+S.wounded[u]*U[u].t*.4,0)/
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function wound(lost){const free=Math.max(0,hospCap()-UK.reduce((s,u)=>s+S.wounded[u],0)),tot=UK.reduce((s,u)=>s+(lost[u]||0),0);if(!tot||!free)return null;
  const share=Math.min(1,free/tot*1.25)*.8,w={};UK.forEach(u=>{w[u]=Math.floor((lost[u]||0)*share);S.wounded[u]+=w[u]});return w}
-function cmdXP(x){Object.keys(S.heroes).forEach(id=>{const h=S.heroes[id];h.xp+=x;while(h.xp>=100*h.lv){h.xp-=100*h.lv;h.lv++;toast(`${HEROES[id].n} steigt auf Stufe ${h.lv}`)}})}
+function cmdXP(x){Object.keys(S.heroes).forEach(id=>{const h=S.heroes[id];h.xp+=x;while(h.xp>=100*h.lv){h.xp-=100*h.lv;h.lv++;if(h===S.cmd)lvUp(h.lv);else toast(`${HEROES[id].n} steigt auf Stufe ${h.lv}`)}})}
+/* Spielerstufe = Stufe des Kommandanten (Abzeichen am Porträt). Erfahrung gibt es jetzt für fast alles (wie GoG):
+   Bau 10×Stufe, Forschung 15×Stufe, Ausbildung 1 je 5 Truppen, Aufgaben, Tagesaufgaben, Kämpfe. */
+function gainXP(x,at){x=Math.round(x);if(x<=0)return;cmdXP(x);if(at)fx.push({k:'text',scene:'city',x:at.x,y:at.y-66,t0:now()+600,dur:1500,txt:'+'+fmtN(x)+' EXP',col:'#8fd0ff'})}
+const lvGift=L=>({gold:20*L,univ_5m:2+Math.floor(L/3),...(L%5===0?{build_60m:1,train_60m:1}:{})});
+function lvUp(L){const g=lvGift(L);addGive(g);SFX.win&&SFX.win();showReward(`Stufe ${L}!`,g,`Dein Kommandant ist aufgestiegen · Macht +200`,0,1);const r=$('#rw');if(r){r.classList.add('lvup');setTimeout(()=>r.classList.remove('lvup'),3200)}}
 function rate(r){let s=0;PLOTS.forEach(p=>{const T=TYPES[p.t];if(T.prod===r)s+=T.rate*S.lv[p.id]});return s*prodMul(r)}
 const afford=c=>RES.every(r=>!c[r]||S.res[r]>=c[r]);
 function missGold(c){let m=0;RES.forEach(r=>{if(c[r]&&S.res[r]<c[r])m+=c[r]-S.res[r]});return Math.ceil(m/40)}
@@ -1565,7 +1587,11 @@ const maxTrain=()=>20+20*S.lv.barracks;
 const trainSec=(u,n)=>n*U[u].t*tf()*(1-speedShare('trainTime',0).total)/((1+.05*TL('drill'))*(1+.05*S.lv.barracks));
 const trainAff=u=>{const c=ucost(u);return Math.max(0,Math.floor(Math.min(...RES.filter(r=>c[r]).map(r=>S.res[r]/c[r]))))};
 const trainPow=(u,n)=>Math.round(n*PWU[u]*tmul(u));
-const spCost=(k,rem)=>k==='b'&&rem<=Math.max(10,vipB('freeSec'))?0:Math.max(1,Math.ceil(rem/15));
+/* Gratis-Fertigstellen beim Bau: für alle die letzten 5 Minuten (wie GoG), VIP verlängert zusätzlich */
+/* Bautrupps: gekaufter zweiter Trupp (dauerhaft) oder gemieteter (Gold, 2 Tage) – höchstens 2 */
+const RENT={gold:250,ms:2*864e5},bTr=()=>Math.max(S.builders,(S.bRent||0)>now()?2:1);
+const FREE_BASE=300,freeSec=()=>FREE_BASE+vipB('freeSec');
+const spCost=(k,rem)=>k==='b'&&rem<=freeSec()?0:Math.max(1,Math.ceil(rem/15));
 const ent=id=>S.ents.find(e=>e.id===id);
 const travel=e=>Math.max(1,Math.round(Math.hypot(e.x-BX,e.y-BY)*2.6/((1+.05*TL('logist'))*(1+.04*hl('vogel'))*(1+speedShare('marchSpeed',0).total))*tf()));
 const carry=tr=>UK.reduce((a,u)=>a+(tr[u]||0)*U[u].load,0)*(1+.06*TL('carryT'))*(1+.05*hl('weber'));
@@ -1863,7 +1889,7 @@ function useSpeed(k,key,item,n=1){const q=spQueue(k,key);if(!q)return{ok:false,w
  return{ok:true,used:n,cut:Math.min(rem,n*dur),over:Math.max(0,n*dur-rem),done:q.end<=now()}}
 /* Plan „Restzeit abschließen“: große vor kleinen, zweckgebunden vor universal, nur ganze Stück, die nicht über die Restzeit hinausgehen
    → kein Überschuss. Der kleine Rest wird per Gold (1 Gold je 15 s) oder – beim Bau – gratis (VIP) abgeschlossen. */
-function speedPlan(k,key){const q=spQueue(k,key);if(!q)return null;const inv=spItems(),rem=Math.max(0,Math.ceil((q.end-now())/1000)),free=k==='b'?vipB('freeSec'):0,ds=Object.entries(SPD.dur).sort((a,b)=>b[1]-a[1]);
+function speedPlan(k,key){const q=spQueue(k,key);if(!q)return null;const inv=spItems(),rem=Math.max(0,Math.ceil((q.end-now())/1000)),free=k==='b'?freeSec():0,ds=Object.entries(SPD.dur).sort((a,b)=>b[1]-a[1]);
  let left=Math.max(0,rem-free);const use=[];
  for(const[d,sec]of ds)for(const ty of SPD.fit[k]){const it=ty+'_'+d,n=Math.min(inv[it]||0,Math.floor(left/sec));if(n>0){use.push({it,n,sec});left-=n*sec}}
  return{rem,free,use,cut:rem-free-left>0?rem-Math.max(0,free)-left:0,left,gold:left>0?Math.max(1,Math.ceil(left/15)):0,goldOnly:spCost(k,rem),over:0}}
@@ -1891,13 +1917,13 @@ function spClose(){spCur=null;clearInterval(spTimer);const o=document.getElement
 function spDone(){spClose();tick();refresh();save();if(typeof renderSheet==='function'&&sheetFn)renderSheet();if(gogView)gogRender()}
 function spRender(){if(!spCur)return;const{k,key}=spCur,q=spQueue(k,key);if(!q||q.end<=now())return spDone();
  let ov=document.getElementById('spov');if(!ov){ov=document.createElement('div');ov.id='spov';document.getElementById('app').appendChild(ov)}
- const inv=spItems(),rem=Math.max(0,(q.end-now())/1000),p=speedPlan(k,key),free=k==='b'?Math.max(10,vipB('freeSec')):0;
+ const inv=spItems(),rem=Math.max(0,(q.end-now())/1000),p=speedPlan(k,key),free=k==='b'?freeSec():0;
  const rows=[];Object.entries(SPD.dur).forEach(([d,sec])=>SPD.fit[k].forEach(ty=>{const it=ty+'_'+d,n=inv[it]||0;if(n)rows.push({it,n,sec})}));
  const row=r=>{const need=Math.ceil(rem/r.sec),mx=Math.min(r.n,need),over=r.sec>rem;
   return`<div class="sprow">${spIcon(r.it)}<div class="spn"><b>${spName(r.it)}</b><span>Vorrat ${r.n} · ${over?`<i class="warn">größer als die Restzeit</i>`:`spart ${DURS[r.it.slice(r.it.indexOf('_')+1)]}`}</span></div>
    <button class="btn sm sec" onclick="act.spUse('${r.it}',1)">1×</button>${mx>1?`<button class="btn sm sec" onclick="act.spUse('${r.it}',${mx})">${mx}×</button>`:''}</div>`};
  const inFree=k==='b'&&rem<=free,cov=p.rem-p.left-(p.free||0);
- const plan=inFree?`<div class="spplan"><div class="sph">Gratis beenden</div><p class="small">Restzeit unter der VIP-Freizeit (${fmtT(free)} bei VIP ${vipLv()}).</p><button class="btn gold" onclick="act.spFinish()">GRATIS BEENDEN</button></div>`
+ const plan=inFree?`<div class="spplan"><div class="sph">Gratis beenden</div><p class="small">Restzeit unter der Gratis-Zeit (${fmtT(free)}: 5 Min. für alle${vipLv()?` + VIP ${vipLv()}`:''}).</p><button class="btn gold" onclick="act.spFinish()">GRATIS BEENDEN</button></div>`
   :`<div class="spplan"><div class="sph">Restzeit abschließen <small>ohne Überschuss</small></div>
    ${p.use.length?`<div class="spuse">${p.use.map(u=>`<span>${spIcon(u.it)}×${u.n}</span>`).join('')}</div>`:'<p class="small muted">Kein passender Beschleuniger klein genug – der Rest geht per Gold.</p>'}
    <div class="kv small"><span>Beschleuniger decken</span><b>${fmtT(Math.max(0,cov))}</b></div>${p.free?`<div class="kv small"><span>VIP-Freizeit</span><b>${fmtT(p.free)}</b></div>`:''}
@@ -1958,7 +1984,8 @@ function tick(){const n=now();let dt=(n-S.last)/1000;S.last=n;dt=Math.min(Math.m
  PLOTS.forEach(p=>{if(!TYPES[p.t].prod||!S.lv[p.id])return;const r=rateP(p);S.stash[p.id]=Math.min(r*600*(1+.1*TL('automat')),(S.stash[p.id]||0)+r*dt)});
  let ch=false;
  S.bq=S.bq.filter(b=>{if(n>=b.end){if(!qOnce('b',b))return false;S.lv[b.pid]=Math.max(S.lv[b.pid],Math.min(MAXL,b.L));dCount('build');const p=PLOT[b.pid];celebrate(TYPES[p.t].n,b.L);ch=true;evPts(40*b.L);
-  const c=p.nodraw?P(p.x+p.s/2,p.y+p.s/2,40):P(p.x+1,p.y+1,40);fx.push({k:'burst',scene:'city',x:c.x,y:c.y,t0:n,dur:1100},{k:'text',scene:'city',x:c.x,y:c.y-20,t0:n,dur:1400,txt:'Stufe '+b.L+'!',col:'#ffd36a'});fx.push({k:'text',scene:'city',x:c.x,y:c.y-44,t0:n+350,dur:1500,txt:'+120 Macht',col:'#9fe07a'});toast(`${TYPES[p.t].n} Stufe ${b.L} fertig · Macht +120`);SFX.build();
+  /* Effekte an der richtigen Stelle: in der Stadt-Innenansicht am Hotspot des Gebäudes */
+  const cs=ciActive()&&ciSpot(ciGroupOf(b.pid)),c=cs?{x:cs.x,y:cs.y+cs.ry*.5}:p.nodraw?P(p.x+p.s/2,p.y+p.s/2,40):P(p.x+1,p.y+1,40);fx.push({k:'burst',scene:'city',x:c.x,y:c.y,t0:n,dur:1100},{k:'text',scene:'city',x:c.x,y:c.y-20,t0:n,dur:1400,txt:'Stufe '+b.L+'!',col:'#ffd36a'});fx.push({k:'text',scene:'city',x:c.x,y:c.y-44,t0:n+350,dur:1500,txt:'+120 Macht',col:'#9fe07a'});for(let i=0;i<14;i++)fx.push({k:'spark',scene:'city',x:c.x+(Math.random()-.5)*60,y:c.y-10-Math.random()*40,t0:n+i*40,dur:900+Math.random()*500});gainXP(10*b.L,c);toast(`${TYPES[p.t].n} Stufe ${b.L} fertig · Macht +120`);SFX.build();
   if(b.pid==='airfield'&&!S.air){S.air=newZep();setTimeout(()=>showReward('Kriegs-Zeppelin freigeschaltet!',null,'Dein Zeppelin liegt im Hangar am Flugplatz. Schicke ihn bei Angriffen mit: Er bombardiert jede Runde und eröffnet ab Stufe 5 mit einem Bombenteppich.'),600)}
   if(b.pid==='hq'){const g={gold:b.L*5};addGive(g);setTimeout(()=>showReward(`Hauptquartier Stufe ${b.L}`,g,'Neue Gebäudestufen sind freigeschaltet.'),500)}return false}return true});
  if(S.healq&&n>=S.healq.end&&!qOnce('h',S.healq))S.healq=null;
@@ -1968,13 +1995,13 @@ function tick(){const n=now();let dt=(n-S.last)/1000;S.last=n;dt=Math.min(Math.m
  if(S.pq&&n>=S.pq.end){S.tier[S.pq.u]=Math.max(S.tier[S.pq.u],Math.min(TMAXT,S.pq.to));const u=S.pq.u,to=S.pq.to;S.pq=null;ch=true;SFX.build();setTimeout(()=>showReward(`${U[u].n} jetzt T${to}!`,null,`Alle deine ${U[u].n}-Einheiten kämpfen jetzt mit +${Math.round((Math.pow(1.35,to-1)-1)*100)} % Angriff und Leben.`),300)}
  if(evTick(n))ch=true;
  if(S.tq&&n>=S.tq.end&&!qOnce('t',S.tq))S.tq=null;
- if(S.tq&&n>=S.tq.end){dCount('train');S.troops[S.tq.u]+=S.tq.n;S.stat.trained+=S.tq.n;evPts(S.tq.n*2*S.tier[S.tq.u]);toast(`${S.tq.n} ${U[S.tq.u].n} ausgebildet`);if(typeof ciMarkDone==='function')ciMarkDone('barracks',`${S.tq.n} ${U[S.tq.u].n} stehen bereit`);S.tq=null;ch=true}
+ if(S.tq&&n>=S.tq.end){dCount('train');gainXP(Math.ceil(S.tq.n/5));S.troops[S.tq.u]+=S.tq.n;S.stat.trained+=S.tq.n;evPts(S.tq.n*2*S.tier[S.tq.u]);toast(`${S.tq.n} ${U[S.tq.u].n} ausgebildet`);if(typeof ciMarkDone==='function')ciMarkDone('barracks',`${S.tq.n} ${U[S.tq.u].n} stehen bereit`);S.tq=null;ch=true}
  if(S.zq&&n>=S.zq.end&&!qOnce('z',S.zq))S.zq=null;
  if(S.zq&&n>=S.zq.end){const q=S.zq;S.zq=null;ch=true;if(S.air){if(q.kind==='lv'){S.air.lv=q.to;SFX.build();setTimeout(()=>showReward(`Kriegs-Zeppelin Stufe ${q.to}!`,null,`Grundschaden ${fmtN(zepBase(q.to))} je Runde${q.to===ZEP.salvo.unlockLv?' · Bombenteppich freigeschaltet':''}.`),300)}else{S.air.mods[q.mod]=q.to;toast(`${ZEP.mods[q.mod].n} Stufe ${q.to}`)}}}
  if(S.gq&&n>=S.gq.end&&!qOnce('g',S.gq))S.gq=null;
  if(S.gq&&n>=S.gq.end){const q=S.gq,d=GEAR.slots[q.g];S.gear=S.gear||{};S.gear[q.g]=Math.max(gearLv(q.g),Math.min(MAXL,q.L));S.gq=null;ch=true;dCount('forge');SFX.build();if(typeof ciMarkDone==='function')ciMarkDone('workshop',`${d.n} Stufe ${q.L} fertig`);setTimeout(()=>showReward(`${d.n} Stufe ${q.L}`,null,`${d.lab} jetzt +${(d.per*q.L*100).toFixed(1).replace('.0','').replace('.',',')} %.`),300)}
  if(S.rq&&n>=S.rq.end&&!qOnce('r',S.rq))S.rq=null;
- if(S.rq&&n>=S.rq.end){dCount('research');S.tech[S.rq.t]=Math.max(TL(S.rq.t),Math.min(TECH[S.rq.t].max,S.rq.L));toast(`${TECH[S.rq.t].n} Stufe ${S.rq.L} erforscht · +${fmtN(TECH[S.rq.t].r*40)} Macht`);evPts(30*TECH[S.rq.t].r*S.rq.L);S.rq=null;ch=true}
+ if(S.rq&&n>=S.rq.end){dCount('research');gainXP(15*S.rq.L);S.tech[S.rq.t]=Math.max(TL(S.rq.t),Math.min(TECH[S.rq.t].max,S.rq.L));toast(`${TECH[S.rq.t].n} Stufe ${S.rq.L} erforscht · +${fmtN(TECH[S.rq.t].r*40)} Macht`);evPts(30*TECH[S.rq.t].r*S.rq.L);S.rq=null;ch=true}
  if(procMarches(n))ch=true;
  const gr=n>=S.gift;if(gr!==tick.gr){tick.gr=gr;ch=true}
  if(ch){refresh();save()}
@@ -2081,8 +2108,8 @@ function live(){const n=now();
 /* ---------- HUD ---------- */
 $('#res').innerHTML=RES.map(r=>`<div class="r" id="r-${r}" title="${RN[r]}">${ic(r)}<div><b id="rv-${r}"></b><i id="rr-${r}"></i></div></div>`).join('');
 function powUp(d){const e=document.createElement('div');e.className='powup';e.textContent='+'+fmtP(d)+' Macht';const r=$('#pw').getBoundingClientRect(),a=$('#app').getBoundingClientRect();e.style.left=(r.left-a.left)+'px';e.style.top=(r.bottom-a.top+4)+'px';$('#app').appendChild(e);setTimeout(()=>e.remove(),1600)}
-function top(){const cp=cap();if(S.st){const pw=power();if(pw>S.st.maxPow)S.st.maxPow=pw}{const pw=power();roll($('#pw'),pw,fmtP);if(top.lp&&pw>top.lp)powUp(pw-top.lp);top.lp=pw}roll($('#gold'),S.gold,fmtN);$('#hlv').textContent=S.cmd.lv;
- RES.forEach(r=>{roll($('#rv-'+r),Math.floor(S.res[r]),fmtN);$('#rr-'+r).textContent=S.res[r]>=cp?'Lager voll':`+${fmtN(rate(r)*60)}/Min`;$('#r-'+r).classList.toggle('full',S.res[r]>=cp)})}
+function top(){const cp=cap();if(S.st){const pw=power();if(pw>S.st.maxPow)S.st.maxPow=pw}{const pw=power();roll($('#pw'),pw,fmtP);if(top.lp&&pw>top.lp)powUp(pw-top.lp);top.lp=pw}roll($('#gold'),S.gold,fmtN);$('#hlv').textContent=S.cmd.lv;{const a=$('#avatar');if(a)a.style.setProperty('--xp',Math.min(100,S.cmd.xp/(100*S.cmd.lv)*100).toFixed(1)+'%')}
+ RES.forEach(r=>{roll($('#rv-'+r),Math.floor(S.res[r]),fmtR);$('#rr-'+r).textContent=S.res[r]>=cp?'Lager voll':`+${fmtN(rate(r)*60)}/Min`;$('#r-'+r).classList.toggle('full',S.res[r]>=cp)})}
 
 /* ---------- Canvas & camera ---------- */
 /* =====================================================================
@@ -2132,7 +2159,7 @@ function ciStep(){const c=cam.city;
  if(ciVel){const now2=performance.now(),dt=Math.min(40,now2-ciVel.t);ciVel.t=now2;c.x-=ciVel.vx*dt/c.z;c.y-=ciVel.vy*dt/c.z;const d=Math.pow(.9935,dt);ciVel.vx*=d;ciVel.vy*=d;ciClamp();if(Math.hypot(ciVel.vx,ciVel.vy)<.012)ciVel=null;return}
  if(!drag&&!pinch){/* sanft zurückfedern nach elastischem Überstand */const x=c.x,y=c.y,z=c.z;ciClamp();const tx=c.x,ty=c.y,tz=c.z;c.x=x+(tx-x)*.22;c.y=y+(ty-y)*.22;c.z=z+(tz-z)*.22}}
 /* ---- Status einer Gebäudegruppe ---- */
-function ciState(g){const ps=CI_GROUPS[g],T=TYPES[PLOT[ps[0]].t],lv=ps.map(id=>S.lv[id]),q=S.bq.filter(b=>ps.includes(b.pid)),freeB=S.bq.length<S.builders;
+function ciState(g){const ps=CI_GROUPS[g],T=TYPES[PLOT[ps[0]].t],lv=ps.map(id=>S.lv[id]),q=S.bq.filter(b=>ps.includes(b.pid)),freeB=S.bq.length<bTr();
  const upAble=ps.filter(ciCanUp),upNow=freeB?upAble.filter(id=>afford(bcost(PLOT[id].t,S.lv[id]+1))):[];
  const ready=T.prod&&ps.some(id=>S.lv[id]&&(S.stash[id]||0)>=Math.max(5,rateP(PLOT[id])*15));
  const act2=g==='barracks'&&S.tq?S.tq:g==='hosp'&&S.healq?S.healq:g==='workshop'&&S.gq?S.gq:null;
@@ -2226,7 +2253,7 @@ function ciRender(){const r=$('#ciRing');if(!r)return;if(!ciSel||mode!=='city'||
  if(st.q.length)btn('speed','Beschleunigen',fmtT((st.q[0].end-n)/1000),'blue');
  else if(st.allMax)btn('max','Maximum','Reserve','',1);
  else{const pid=(st.upNow[0]?[...st.upNow]:st.upAble.length?[...st.upAble]:[...st.ps]).sort((x,y)=>S.lv[x]-S.lv[y])[0],L=S.lv[pid],nl=L+1,c=bcost(PLOT[pid].t,nl),tt=btime(PLOT[pid].t,nl);
-  const rqm=reqMiss(PLOT[pid].t),why=!ciCanUp(pid)?(pid!=='hq'&&nl>S.lv.hq?'HQ zuerst':rqm?`ab ${rqm.id==='hq'?'HQ':TYPES[PLOT[rqm.id].t].n} ${rqm.lv}`:'gesperrt'):S.bq.length>=S.builders?'Bautrupp belegt':!afford(c)?'Rohstoffe fehlen':fmtT(tt);
+  const rqm=reqMiss(PLOT[pid].t),why=!ciCanUp(pid)?(pid!=='hq'&&nl>S.lv.hq?'HQ zuerst':rqm?`ab ${rqm.id==='hq'?'HQ':TYPES[PLOT[rqm.id].t].n} ${rqm.lv}`:'gesperrt'):S.bq.length>=bTr()?'Bautrupp belegt':!afford(c)?'Rohstoffe fehlen':fmtT(tt);
   btn('up',L?'Ausbauen':'Bauen',why,st.upNow.length?'green':'',0)}
  if(st.ready)btn('collect','Einsammeln','','gold');
  if(g==='barracks'&&S.lv.barracks)btn('train','Ausbilden',S.tq?fmtT((S.tq.end-n)/1000):'T1–T'+TMAXT,'gold');
@@ -2264,7 +2291,7 @@ function ciListHTML(g){const st=ciState(g),T=st.T;
  ${st.ps.map((pid,i)=>{const L=S.lv[pid],q=S.bq.find(b=>b.pid===pid),stash=Math.floor(S.stash[pid]||0);
   return`<div class="box cil"><div class="kv"><b>${T.n} ${i+1}</b><span class="muted">${L?`Stufe ${L} / ${MAXL}`:'Bauplatz'}</span></div>
   ${q?`<div class="small">Bau läuft → Stufe ${q.L} · <span class="cd" data-end="${q.end}"></span></div>`:''}${T.prod&&L?`<div class="small muted">Bereit: ${ic(T.prod)} ${fmtN(stash)}</div>`:''}
-  <div class="btns"><button class="btn sm sec" onclick="window.gogSkip=1;act.plot('${pid}')">Details</button>${!q&&L<MAXL?`<button class="btn sm ${ciCanUp(pid)&&afford(bcost(PLOT[pid].t,L+1))&&S.bq.length<S.builders?'green':'sec'}" onclick="window.gogSkip=1;act.plot('${pid}')">${L?'Ausbauen':'Bauen'}</button>`:''}${T.prod&&stash>=1?`<button class="btn sm gold" onclick="act.collect('${pid}');renderSheet()">Einsammeln</button>`:''}</div></div>`}).join('')}`}
+  <div class="btns"><button class="btn sm sec" onclick="window.gogSkip=1;act.plot('${pid}')">Details</button>${!q&&L<MAXL?`<button class="btn sm ${ciCanUp(pid)&&afford(bcost(PLOT[pid].t,L+1))&&S.bq.length<bTr()?'green':'sec'}" onclick="window.gogSkip=1;act.plot('${pid}')">${L?'Ausbauen':'Bauen'}</button>`:''}${T.prod&&stash>=1?`<button class="btn sm gold" onclick="act.collect('${pid}');renderSheet()">Einsammeln</button>`:''}</div></div>`}).join('')}`}
 function ciFocus(pid){if(!ciActive())return false;const g=ciGroupOf(pid),s=g&&ciSpot(g);if(!s)return false;ciGo(s.x,s.y,Math.max(cam.city.z,ciZoom().zdef),450);return true}
 
 const cv=$('#cv'),ctx=cv.getContext('2d');let VW=400,VH=800,DPR=1,mode='city';
@@ -2643,6 +2670,7 @@ function frame(){requestAnimationFrame(frame);if(!(mode==='city'&&typeof ciActiv
 let fx=[];
 function drawFx(n){fx=fx.filter(f=>n-f.t0<f.dur);fx.forEach(f=>{if(f.scene!==mode)return;const k=(n-f.t0)/f.dur;if(k<0)return;
  if(f.k==='text'){ctx.globalAlpha=Math.min(1,2-2*k);ctx.font='800 16px Oswald,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(0,0,0,.8)';const y=f.y-k*34;ctx.strokeText(f.txt,f.x,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,y);ctx.globalAlpha=1}
+ else if(f.k==='spark'){const y=f.y-k*50,r=2.6*(1-k)+.6,tw=.6+.4*Math.sin((n-f.t0)/60);ctx.fillStyle=`rgba(255,${215+(f.x|0)%40},120,${(1-k)*tw})`;ctx.beginPath();ctx.moveTo(f.x,y-r*2.4);ctx.lineTo(f.x+r*.7,y);ctx.lineTo(f.x,y+r*2.4);ctx.lineTo(f.x-r*.7,y);ctx.closePath();ctx.fill();ctx.fillRect(f.x-r*2.2,y-.6,r*4.4,1.2)}
  else if(f.k==='burst'){const R=20+k*60;ctx.strokeStyle=`rgba(255,211,106,${1-k})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R/2,0,0,7);ctx.stroke();
   for(let i=0;i<20;i++){const a=i/20*Math.PI*2,d=k*75;ctx.fillStyle=`rgba(255,${190+i%3*25},80,${1-k})`;ctx.beginPath();ctx.arc(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.55-k*26,3.2*(1-k)+1,0,7);ctx.fill()}}
  else if(f.k==='boom'){for(let i=0;i<6;i++){const kk=k*1.3-i*.06;if(kk<=0||kk>=1)continue;const ox=(hash(i,f.t0%1000,1)-.5)*48,oy=(hash(i,f.t0%997,2)-.5)*22;
@@ -2695,7 +2723,7 @@ function sheetPlot(pid){const p=PLOT[pid],T=TYPES[p.t],L=S.lv[pid],q=S.bq.find(b
  h+=arTierStrip('city.'+p.t,L);
  if(L||q)h+=`<div class="box">${effect(p,L)}</div>`;
  if(q)h+=`<div class="box"><div class="lbl">${L?'Ausbau':'Bau'} auf Stufe ${q.L} läuft · <span class="cd" data-end="${q.end}"></span></div>${pbar(q)}<div style="margin-top:10px">${spd('b',pid,q)}</div></div>`;
- else if(L<MAXL){const nl=L+1,c=bcost(p.t,nl),rq=reqMiss(p.t),hqb=(pid!=='hq'&&nl>S.lv.hq)||!!rq,busy=S.bq.length>=S.builders,ok=afford(c),mg=missGold(c);
+ else if(L<MAXL){const nl=L+1,c=bcost(p.t,nl),rq=reqMiss(p.t),hqb=(pid!=='hq'&&nl>S.lv.hq)||!!rq,busy=S.bq.length>=bTr(),ok=afford(c),mg=missGold(c);
   h+=`<div class="box"><div class="lbl">${L?'Ausbau auf Stufe '+nl:'Bauen'} · Bauzeit ${fmtT(btime(p.t,nl))}</div>${costHTML(c)}`;
   if(rq)h+=`<div class="warn">${T.n} wird ab ${TYPES[PLOT[rq.id].t].n} Stufe ${rq.lv} freigeschaltet (jetzt Stufe ${bLv(rq.id)}).</div><button class="btn sec" onclick="act.plot('${rq.id}')">Zu${rq.id==='hq'?'m':'r'} ${TYPES[PLOT[rq.id].t].n}</button>`;
   else if(hqb)h+=`<div class="warn">Zuerst das Hauptquartier auf Stufe ${nl} ausbauen.</div><button class="btn sec" onclick="act.plot('hq')">Zum Hauptquartier</button>`;
@@ -2919,7 +2947,8 @@ function renderShop(){const gr=now()>=S.gift;return`<div class="promise"><b>So f
  <h3>ROHSTOFFE GEGEN GOLD</h3>${RES.map(r=>`<div class="ex"><div class="t">${ic(r)} 1.000 ${RN[r]}</div><button class="btn sm gold" onclick="act.ex('${r}')">${ic('gold')} 25</button></div>`).join('')}
  <p class="small muted">Prototyp: Käufe sind simuliert, es wird kein echtes Geld berechnet.</p>`}
 
-function renderChips(){let h='';for(let i=0;i<S.builders;i++){const b=S.bq[i];h+=b?`<button class="chip" onclick="act.plot('${b.pid}')">${TYPES[PLOT[b.pid].t].n} → ${b.L}<span class="cd" data-end="${b.end}"></span>${pbar(b)}</button>`:'<button class="chip idle" onclick="act.idle()">Bautrupp frei</button>'}
+function renderChips(){let h='';for(let i=0;i<bTr();i++){const b=S.bq[i];h+=b?`<button class="chip" onclick="act.plot('${b.pid}')">${TYPES[PLOT[b.pid].t].n} → ${b.L}<span class="cd" data-end="${b.end}"></span>${pbar(b)}</button>`:'<button class="chip idle" onclick="act.idle()">Bautrupp frei</button>'}
+ if(bTr()<2&&S.bq.length>=1)h+=`<button class="chip rent" onclick="act.rent()">+ Bautrupp mieten · ${RENT.gold} ${ic('gold')}</button>`;else if(S.builders<2&&(S.bRent||0)>now())h+=`<button class="chip rent" onclick="act.rent()">2. Bautrupp noch <span class="cd" data-end="${S.bRent}"></span></button>`;
  if(S.tq)h+=`<button class="chip" onclick="act.plot('barracks')">${S.tq.n} ${U[S.tq.u].n}<span class="cd" data-end="${S.tq.end}"></span>${pbar(S.tq)}</button>`;
  if(S.pq)h+=`<button class="chip" onclick="act.plot('barracks')">${U[S.pq.u].n} → T${S.pq.to}<span class="cd" data-end="${S.pq.end}"></span>${pbar(S.pq)}</button>`;
  if(S.zq)h+=`<button class="chip" onclick="gogOpen('air')">Zeppelin ${S.zq.kind==='lv'?'→ '+S.zq.to:ZEP.mods[S.zq.mod].n}<span class="cd" data-end="${S.zq.end}"></span>${pbar(S.zq)}</button>`;
@@ -2973,7 +3002,7 @@ window.act={
   if(!afford(c)){if(!gold)return toast('Nicht genug Rohstoffe');const mg=missGold(c);if(S.gold<mg)return toast('Nicht genug Gold');S.gold-=mg;RES.forEach(r=>{if(c[r]&&S.res[r]<c[r])S.res[r]=c[r]})}
   pay(c);S.gq={g,L,start:now(),end:now()+GEAR.time(L)*1000};SFX.click&&SFX.click();toast(`${d.n} wird geschmiedet`);save();refresh();if(sheetFn)renderSheet()},
  up(pid,g){const p=PLOT[pid],L=S.lv[pid]+1,c=bcost(p.t,L);if(L>MAXL||S.bq.find(b=>b.pid===pid))return;
-  if(pid!=='hq'&&L>S.lv.hq)return toast('Erst das Hauptquartier ausbauen');{const rq=reqMiss(p.t);if(rq)return toast(`${TYPES[p.t].n} erst ab ${TYPES[PLOT[rq.id].t].n} Stufe ${rq.lv}`)}if(S.bq.length>=S.builders)return toast('Alle Bautrupps sind beschäftigt');
+  if(pid!=='hq'&&L>S.lv.hq)return toast('Erst das Hauptquartier ausbauen');{const rq=reqMiss(p.t);if(rq)return toast(`${TYPES[p.t].n} erst ab ${TYPES[PLOT[rq.id].t].n} Stufe ${rq.lv}`)}if(S.bq.length>=bTr())return toast('Alle Bautrupps sind beschäftigt');
   if(!afford(c)){if(!g)return;const mg=missGold(c);if(S.gold<mg)return toast('Nicht genug Gold');S.gold-=mg;RES.forEach(r=>{if(c[r]&&S.res[r]<c[r])S.res[r]=c[r]})}
   pay(c);S.bq.push({pid,L,start:now(),end:now()+btime(p.t,L)*1000});closeSheet();refresh();save()},
  speed(k,key){const q=spQueue(k,key);if(!q)return;const c=spCost(k,(q.end-now())/1000);
@@ -2997,7 +3026,7 @@ window.act={
   if(S.marches.length>=maxM())return toast(`Maximal ${maxM()} Märsche gleichzeitig`);if(e.busy)return;
   const tr={};UK.forEach(u=>{tr[u]=Math.min(pick[u],S.troops[u]);S.troops[u]-=tr[u]});const mspd=marchSpd(tr),useAir=pickAir&&S.air&&!S.air.busy&&e.k!=='field',trav=Math.round(travel(e)*1000/mspd/(useAir?1+airBon().spd:1));
   const m={id:S.nid++,kind:e.k==='rebel'?'atk':e.k==='city'?'city':'gat',eid:id,troops:tr,ph:'go',dep:now(),arr:now()+trav,trav,air:!!useAir,off:normOff(window.mOff).filter(x=>!offBusy().has(x)&&!offPosted().has(x))};window.mOff=[];e.busy=m.id;if(useAir)S.air.busy=m.id;S.marches.push(m);closeSheet();toast('Truppen marschieren los');SFX.march();refresh();save()},
- claim(id){const q=QUESTS.find(x=>x.id===id);if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);addGive(q.r);showReward('Aufgabe erledigt',q.r,q.t);refresh();save();if(gogView)gogRender()},
+ claim(id){const q=QUESTS.find(x=>x.id===id);if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);addGive(q.r);gainXP(20+10*chapIdx());showReward('Aufgabe erledigt',q.r,q.t);refresh();save();if(gogView)gogRender()},
  collect(pid){const r=TYPES[PLOT[pid].t].prod,cp=cap();let got=0;
   PLOTS.filter(q=>TYPES[q.t].prod===r&&S.lv[q.id]).forEach(q=>{const a=Math.floor(Math.min(S.stash[q.id]||0,Math.max(0,cp-S.res[r])));if(a<1)return;S.res[r]+=a;S.stash[q.id]-=a;got+=a;
    const w=bubblePos(q);fx.push({k:'text',scene:'city',x:w.x,y:w.y-10,t0:now(),dur:1000,txt:'+'+fmtN(a),col:'#ffe7b0'});if(mode==='city')flyRes(r,w)});
@@ -3038,11 +3067,12 @@ window.act={
   <p class="small muted">Bild-Prompt aus BILD_PROMPTS.md – antippen, gedrückt halten und kopieren:</p><textarea class="aprompt" readonly>${e.p||''}</textarea><button class="btn sec" onclick="act.artReg()">Zurück zur Übersicht</button>`)},
  snd(){S.sound=!S.sound;$('#sndw').style.display=S.sound?'':'none';if(!S.sound){S.music=false;music(false)}renderPanel();save()},
  mus(){S.music=!S.music;if(S.music){S.sound=true;$('#sndw').style.display=''}music(S.music);renderPanel();save()},
+ rent(){if(S.builders>=2)return toast('Zweiter Bautrupp gehört dir schon dauerhaft');if(S.gold<RENT.gold)return toast('Nicht genug Gold');S.gold-=RENT.gold;S.bRent=Math.max(now(),S.bRent||0)+RENT.ms;toast('Zweiter Bautrupp für 2 Tage gemietet','ok');SFX.coin();refresh();save()},
  qgoD(k){const it=DAILY.find(x=>x.k===k);gogClose();closePanel();it&&it.go()},
  mfocus(id){const m=S.marches.find(x=>x.id===id);if(!m)return;setMode('world');const e=ent(m.eid);if(e)focus(e.x+.5,e.y+.5)},
  qgo(id){const q=QUESTS.find(x=>x.id===id);closePanel();gogClose();q.go()},
  chap(i){if(i!==chapIdx())return;const c=CHAPTERS[i];if(!c.qs.every(id=>S.qdone.includes(id)))return;S.chapDone=[...(S.chapDone||[]),i];addGive(c.r);SFX.build();showReward(`Kapitel ${i+1} abgeschlossen!`,c.r,`„${c.n}“ geschafft. Weiter mit Kapitel ${Math.min(i+2,CHAPTERS.length)}.`);refresh();save();if(gogView)gogRender()},
- dclaim(k){const d=dState(),it=DAILY.find(x=>x.k===k);if(!it||d.got.includes(k)||(d.c[k]||0)<it.g)return;d.got.push(k);SFX.coin();toast(`+${it.p} Aktivität`);refresh();save();if(gogView)gogRender()},
+ dclaim(k){const d=dState(),it=DAILY.find(x=>x.k===k);if(!it||d.got.includes(k)||(d.c[k]||0)<it.g)return;d.got.push(k);SFX.coin();gainXP(it.p);toast(`+${it.p} Aktivität · +${it.p} EXP`);refresh();save();if(gogView)gogRender()},
  dchest(i){const d=dState(),c=DCHEST[i];if(d.chest.includes(i)||dPts()<c.p)return;d.chest.push(i);addGive(c.r);showReward(`Aktivitätstruhe ${c.p}`,c.r,'Tägliche Belohnung');refresh();save();if(gogView)gogRender()},
  gift(){if(now()<S.gift)return;dCount('gift');S.gold+=25;S.gift=now()+10*60*1000;toast('+25 Gold');refresh();save()},
  buy(id){const o=OFFERS.find(x=>x.id===id);if(o.once&&S.bought.includes(id))return;openSheet(()=>`<div class="sh-head">${arBig(arOne(o.asset),ic('gold',''))}<div><h2>${o.n}</h2><div class="muted">${o.p}</div></div></div>
