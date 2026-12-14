@@ -18,8 +18,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Qualitätsprüfung (scripts/qa/sog_qa.py): Stadt & Luftschiff, Weltkarte & PixiJS, Oberfläche, feste Regeln.
+  # Schlägt ein Punkt fehl, wird KEIN Update ausgeliefert. Bericht in der Lauf-Zusammenfassung, Bilder als Artefakt „qa-bericht“.
+  qa:
+    name: Qualitätsprüfung
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v5
+
+      - name: Python einrichten
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Prüf-Browser installieren
+        run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+
+      - name: Spiel prüfen
+        run: python scripts/qa/sog_qa.py --out qa-out
+
+      - name: Bericht und Bilder ablegen
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: qa-bericht
+          path: qa-out
+          retention-days: 14
+
   update:
     name: Update veröffentlichen
+    needs: qa
     runs-on: ubuntu-latest
     env:
       HAS_TOKEN: ${{ secrets.EXPO_TOKEN != '' }}

@@ -158,3 +158,21 @@ Grundlage ist Patrics Referenzanalyse aus zwei GoG-Bildschirmaufnahmen (7:38 Min
 - „niedrig“: kein Glitzern, Staub, Licht, Glut, Wolken; weniger Explosionsteile; Bildschärfe max. 1,5× (hoch 2×). Keine Spielwerte betroffen.
 
 **Team-Freigabe:** `players.is_dev` (Server) → `sog_proto_load` → App (`me.dev`) → `TEAM()`. Nur damit sichtbar/bedienbar: FPS-Anzeige, Darstellungs-Schalter, Sofort-Modus, Test-Tempo, Testmodus/Alles-Max. Ohne Freigabe: Sofort-Modus wird abgeschaltet, Forschung läuft im echten Tempo.
+
+## Qualitätsprüfung vor jedem Update + Stadt/Anzeige-Korrekturen (14.12.2026)
+
+**Automatisch bei jedem Push auf `main`:** GitHub-Workflow „EAS Update“ → Job `qa` (`scripts/qa/sog_qa.py`) → nur bei Erfolg Job `update`.
+Lokal: `python3 scripts/qa/sog_qa.py --out qa-out` (Bericht `qa-out/qa-bericht.md`, Bilder, Rückgabe 1 bei Fehler).
+
+| Bereich | Prüfpunkte |
+|---|---|
+| A Stadt & Luftschiff | A1 frei schiebbar (Grundzoom beide Richtungen ≥ 60 px, kleinster Zoom ≥ 40 px, kein Zurückfedern gegen die Ziehrichtung > 45 px) · A2 Herauszoomen: Punkt unter den Fingern bleibt (≤ 20 px), kein Sprung nach Loslassen · A3 Zeppelin-Knopf sichtbar, ≥ 32 px, im sicheren Bereich, Dock frei sichtbar oder Zeppelin-Ansicht · A4 Gesamteindruck (manuell, Bild) |
+| B Weltkarte & PixiJS | B1 Kartenränder · B2 keine NaN/undefined in 42+ Ansichten inkl. Stadt-Info (auch alte Städte ohne Mörser/Statistik) · B3 PixiJS aktiv, gleichmäßige Marschbewegung je Bild, Effektdichte hoch/niedrig |
+| C Oberfläche | C1 nichts abgeschnitten (4 Geräte × 7 Ansichten, Zahlen bis 987 Mio., auch vom Rahmen abgeschnitten) · C2 „Lager voll“ nur bei vollem Lager · C3 keine überdeckten Knöpfe · C3b keine Dauer-Einblendungen · C4 Schrift ≥ 9 px, Tippflächen ≥ 26 px |
+| D Feste Regeln | UTC, Grenzen 26/T9/T10, Grenzland ≥ 196, Caps 50/60, Migration v8→v9 (auch echter Neustart mit Sicherung), nur vorwärts, kein Zurücksetzen, Team-Schutz (normal/Team), Leistungsstufe ohne Spielwerte, V3/Klassisch |
+
+Gegenprobe: alte „Sprung zur Mitte“-Logik → A1/A2 schlagen fehl; alter Stadt-Info-Code → „Macht NaN“ wird erkannt.
+
+**Behoben:** Stadt-Info „NaN“ (ältere Städte ohne Mörser-Truppe/Statistik) · Einsammeln meldete „Lager voll“ auch ohne Vorrat · Rohstoffzahlen oben rechts zu eng (844 px und kleine iPhones) · Nachrichtenzeile abgeschnitten · Event-Timer 8,5 px → 10 px · Marsch-Titel/Truppen in der Armee umbrechend.
+**Stadt:** Grundansicht 25 % näher (frei schiebbar), Herauszoomen bis 80 % der Bildschirmfüllung mit weichem Rand, kein Sprung zur Mitte · Zeppelin-Knopf in der Leiste (1. Tippen fährt zum Dock, 2. Tippen öffnet den Zeppelin) · PixiJS in der Stadt: Bezirke beim Herauszoomen (Zentrum, Militär, Wirtschaft, Forschung, Luftschiff-Dock), Dampf/Rauch, Lichter, Positionslichter am Dock, Patrouillen-Luftschiff mit Schatten, Wolkenschatten.
+**Grenze:** Das Stadtbild selbst ist ein fertiges Bild – echte breitere Wege/Plätze brauchen ein neues Stadtbild (Art-Auftrag), die Bezirke sind eine Orientierungs-Ebene darüber.

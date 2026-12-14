@@ -116,6 +116,7 @@ img.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));transfor
  <div id="ticker"><b>BERICHTE</b><span id="tickt">Willkommen, Kommandant!</span></div>
  <nav id="bar">
   <span></span>
+  <button data-p="zep" aria-label="Zeppelin"><svg viewBox="0 0 24 24"><path d="M3 10c0-2.5 4-4 9-4s9 1.5 9 4-4 4-9 4-9-1.5-9-4zM19.5 8.5l2-2.5M19.5 11.5l2 2.5M9 14l1 3h4l1-3"/></svg>Zeppelin</button>
   <button data-p="tasks"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Aufgaben</button>
   <button data-p="army"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Armee</button>
   <button data-p="alliance"><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>Allianz</button>
@@ -286,7 +287,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 #app #ticker{display:flex}
 #bar{position:absolute;right:0;bottom:0;display:flex;gap:2px;grid-template-columns:none;border-top:0;border-left:2px solid #5a4a24;border-top-left-radius:18px;padding:0 calc(env(safe-area-inset-right) + 6px) env(safe-area-inset-bottom) 10px;background:linear-gradient(#2a2215,#15120c)}
 #bar>span{display:none}
-#bar button{min-width:66px;min-height:58px}
+#bar button{min-width:58px;min-height:58px;padding-left:2px;padding-right:2px}
 #hint{bottom:84px}
 #toasts{top:70px}
 #sheet{left:auto;top:0;bottom:0;right:0;width:min(470px,62%);max-height:none;border-top:0;border-left:2px solid #5a4a24;border-radius:18px 0 0 18px;padding:8px calc(env(safe-area-inset-right) + 14px) 18px 16px;transform:translateX(105%)}
@@ -882,8 +883,8 @@ input[type=range]{accent-color:#e8b84f}
 #side .ev .ball{width:38px!important;height:38px!important}
 #side .ev>span{display:block;font:500 9px/1 Oswald,sans-serif!important;letter-spacing:.07em;white-space:nowrap;padding:2px 5px 2px;border-radius:7px;background:linear-gradient(rgba(20,16,8,.86),rgba(8,8,6,.86));border:1px solid rgba(201,162,74,.45);box-shadow:0 1px 3px rgba(0,0,0,.6)}
 #side .ev .dot{top:-2px;right:-1px;width:11px;height:11px}
-#side .ev .evt{position:absolute;top:28px;left:50%;transform:translateX(-50%);font:600 8.5px/1 Oswald,sans-serif;font-style:normal;color:#fff;background:#5a2ea0;border:1px solid #d8c0ff;border-radius:6px;padding:1px 3px;white-space:nowrap;z-index:2}
-@media (max-width:720px){#side{gap:4px!important}#side .ev{min-width:40px}#side .ev .ball{width:34px!important;height:34px!important}#side .ev .evt{top:25px}#side .ev>span{font-size:8.5px!important;padding:2px 4px}}
+#side .ev .evt{position:absolute;top:28px;left:50%;transform:translateX(-50%);font:600 10px/1 Oswald,sans-serif;font-style:normal;color:#fff;background:#5a2ea0;border:1px solid #d8c0ff;border-radius:6px;padding:1px 3px;white-space:nowrap;z-index:2}
+@media (max-width:720px){#side{gap:4px!important}#side .ev{min-width:40px}#side .ev .ball{width:34px!important;height:34px!important}#side .ev .evt{top:25px}#side .ev>span{font-size:9.5px!important;padding:2px 4px}}
 #hint{bottom:calc(env(safe-area-inset-bottom) + 108px)!important;animation:bob 1.6s ease-in-out infinite,hintout .6s 7s forwards}
 @keyframes hintout{to{opacity:0;visibility:hidden}}
 #dock{display:none}
@@ -985,7 +986,7 @@ input[type=range]{accent-color:#e8b84f}
 .anum{display:flex;gap:8px}.anum span{display:flex;flex-direction:column;font:700 14px Oswald,sans-serif;color:#fff}.anum i{font:500 9px Oswald,sans-serif;font-style:normal;letter-spacing:.1em;color:#c9a24a;text-transform:uppercase}
 .astat{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11px;color:#e5d6b4}
 .aside{flex:none;width:min(300px,38%);display:flex;flex-direction:column;gap:6px;overflow:auto;border-left:1px solid rgba(201,162,74,.3);padding-left:12px}.aside h3{margin:0;font:600 13px Oswald,sans-serif;letter-spacing:.1em;color:#c9a24a;text-transform:uppercase}
-.amarch{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #5a4520;border-radius:8px;background:linear-gradient(90deg,#2d2214,#1a130b);color:#f3e3bd;text-align:left;cursor:pointer}.amarch>div{flex:1;min-width:0}.amarch b{display:block;font:600 12px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amarch small{display:block;font-size:10.5px;color:#c9b98e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amarch .cd{flex:none;font:700 12px Oswald,sans-serif}
+.amarch{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #5a4520;border-radius:8px;background:linear-gradient(90deg,#2d2214,#1a130b);color:#f3e3bd;text-align:left;cursor:pointer}.amarch>div{flex:1;min-width:0}.amarch b{display:block;font:600 12px Inter,sans-serif;white-space:normal;line-height:1.25}.amarch small{display:block;font-size:10.5px;color:#c9b98e;white-space:normal;line-height:1.3}.amarch .cd{flex:none;font:700 12px Oswald,sans-serif}
 .mk{flex:none;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;background:#2a3034;border:1px solid #c9a24a}.mk.atk,.mk.city{background:#7a2a1a}.mk.gat{background:#2f5a1c}.mk.scout{background:#2a4a7a}
 .abtns{display:flex;gap:6px}.abtns .gb{margin-top:0}
 .acnt{display:flex;flex-direction:column;gap:2px;font-size:11px;color:#c9b98e;padding:6px 8px;border:1px dashed rgba(201,162,74,.35);border-radius:8px}.acnt b{color:#f3dca0;font:600 11px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase}
@@ -1046,6 +1047,10 @@ input[type=range]{accent-color:#e8b84f}
 .repfull{max-width:760px;margin:0 auto;padding:10px 14px 18px}
 #fps{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 58px);z-index:99;pointer-events:none;background:rgba(0,0,0,.62);color:#9effa0;font:600 11px/1.3 ui-monospace,monospace;padding:3px 7px;border-radius:6px}
 #pxl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;touch-action:none}
+@media (max-width:720px){#ticker b{display:none}}
+.r>div{flex:1;min-width:0}.r b{display:block;white-space:nowrap}
+@media (max-width:980px){.r{padding:2px 4px 2px 2px!important;gap:2px}.r .ic{width:21px!important;height:21px!important}.r b{font-size:19px!important}.r i{font-size:9px!important;letter-spacing:0!important}}
+@media (max-width:720px){.res{gap:2px!important}.r .ic{width:17px!important;height:17px!important}.r b{font-size:16px!important}}
 </style>
 <script>
 {
@@ -2064,8 +2069,10 @@ function addAirBon(ab,on){if(!on)return ab;const b=airBon();return{atk:ab.atk+b.
 function bombRun(m,D){return null} /* alter Bomben-Abwurf entfällt – ersetzt durch den Bombenteppich des Zeppelins (Runde 0) */
 function stInit(){if(!S.st)S.st={kills:0,lost:0,wounded:0,atkWin:0,atkLoss:0,cityWin:0,cityLoss:0,plunder:0,scouts:0,rebels:S.stat.wins||0,maxPow:0}}
 const ctm=e=>u=>Math.pow(SOG.tierGrowth,(e.tier||1)-1);
-function cityUpd(e){if(e.real){e.power=e.rp;return e}const n=now();if(!e.army){const L=e.L,tot=25*L*L,w=UK.map(()=>Math.random()+.4),ws=w.reduce((a,b)=>a+b,0);e.max={};UK.forEach((u,i)=>e.max[u]=Math.round(tot*w[i]/ws));e.army={...e.max};
+function cityUpd(e){if(e.real){e.power=Number(e.rp)||0;e.kills=Number(e.kills)||0;return e}const n=now();if(!e.army){const L=e.L,tot=25*L*L,w=UK.map(()=>Math.random()+.4),ws=w.reduce((a,b)=>a+b,0);e.max={};UK.forEach((u,i)=>e.max[u]=Math.round(tot*w[i]/ws));e.army={...e.max};
  e.tier=Math.min(5,1+Math.floor(L/2));e.wall=L;e.rmax=1500*L;e.res={};RES.forEach(r=>e.res[r]=e.rmax);e.ut=n;e.kills=Math.floor(L*L*200*(.5+hash(e.id,7,3)))}
+ /* ältere Städte (vor Mörser-Truppe / ohne Statistik): fehlende Werte ergänzen statt NaN */
+ UK.forEach(u=>{e.max[u]=Number(e.max[u])||0;e.army[u]=Number(e.army[u])||0});if(!(e.tier>=1))e.tier=Math.min(5,1+Math.floor((e.L||1)/2));if(!isFinite(e.kills))e.kills=Math.floor((e.L||1)*(e.L||1)*200*(.5+hash(e.id,7,3)));if(!isFinite(e.ut))e.ut=n;
  const mins=(n-e.ut)/60000;if(mins>0){UK.forEach(u=>e.army[u]=Math.min(e.max[u],Math.round(e.army[u]+e.max[u]*.03*mins)));RES.forEach(r=>e.res[r]=Math.min(e.rmax,Math.round(e.res[r]+e.rmax*.02*mins)));e.ut=n}
  e.power=Math.round(UK.reduce((s,u)=>s+e.army[u]*PWU[u]*Math.pow(SOG.tierGrowth,e.tier-1),0)+e.L*1500);return e}
 function armyPow(o,tm){return Math.round(UK.reduce((s,u)=>s+(o[u]||0)*PWU[u]*(tm?tm(u):1),0))}
@@ -2164,7 +2171,7 @@ const ciGroupOf=pid=>Object.keys(CI_GROUPS).find(g=>CI_GROUPS[g].includes(pid));
 const ciCanUp=pid=>{const p=PLOT[pid],L=S.lv[pid],nl=L+1;if(L>=MAXL||S.bq.find(b=>b.pid===pid))return false;if(pid!=='hq'&&nl>S.lv.hq)return false;if(reqMiss(p.t))return false;return true};
 /* ---- freie Bühne: Bildschirmbereich zwischen oberer Leiste, unterer Leiste und Seitenknöpfen ---- */
 function layoutVars(){const bar=document.getElementById('bar'),tk=document.getElementById('ticker');if(!bar)return;const land=innerWidth>innerHeight,w=land?bar.offsetWidth:0;
- document.documentElement.style.setProperty('--navw',w+'px');if(tk){const free=innerWidth-w-saInsets().l-104;tk.classList.toggle('off',land&&free<200)}}
+ document.documentElement.style.setProperty('--navw',w+'px');if(tk){const free=innerWidth-w-saInsets().l-104;tk.classList.toggle('off',land&&free<200);tk.style.width=land?Math.min(520,free)+'px':''}}
 addEventListener('resize',()=>setTimeout(layoutVars,30));setTimeout(layoutVars,60);setInterval(layoutVars,2000);
 function saInsets(){const p=document.getElementById('saProbe');if(!p)return{l:0,r:0,t:0,b:0};const cs=getComputedStyle(p);return{l:parseFloat(cs.paddingLeft)||0,r:parseFloat(cs.paddingRight)||0,t:parseFloat(cs.paddingTop)||0,b:parseFloat(cs.paddingBottom)||0}}
 function ciSafe(){const q=sel=>{const el=document.querySelector(sel);return el&&el.offsetParent!==null?el.getBoundingClientRect():null};const ar=cv.getBoundingClientRect(),ins=saInsets();
@@ -2172,15 +2179,18 @@ function ciSafe(){const q=sel=>{const el=document.querySelector(sel);return el&&
  if(bar&&bar.width>VW*.6)b=Math.min(b,bar.top-ar.top-6);else{b=Math.min(b,(wb?wb.top-ar.top:VH-70)+10);const qq=q('#quest');if(qq)b=Math.min(b,qq.top-ar.top-4)}
  if(side&&side.height>side.width)r=Math.min(r,side.left-ar.left-2);else if(side&&side.height>0)t=Math.max(t,side.bottom-ar.top+4);
  return{t,b,l,r,w:r-l,h:b-t,cx:(l+r)/2,cy:(t+b)/2}}
-function ciZoom(){const sf=ciSafe(),zcov=Math.max(VW/CIW,VH/CIH),zmin=zcov;
+function ciZoom(){const sf=ciSafe(),zcov=Math.max(VW/CIW,VH/CIH),zmin=zcov*.8;
  /* Grundansicht: im Querformat füllt die Festung die ganze Breite (auch hinter der Notch), im Hochformat die Höhe der freien Bühne */
- const zdef=Math.max(zmin,Math.min(zcov,Math.max(sf.h/CIH,VW/CIW)));return{sf,zmin,zcov,zdef,zmax:Math.max(zcov*2.4,zmin*3)}}
+ /* Grundansicht 25 % näher als „füllt den Bildschirm“: so lässt sich die Stadt wie in GoG in alle Richtungen schieben */
+ const zmax=Math.max(zcov*2.4,zmin*3),zdef=Math.min(zmax,Math.max(zmin,Math.min(zcov,Math.max(sf.h/CIH,VW/CIW)))*1.25);return{sf,zmin,zcov,zdef,zmax}}
 /* Kamera begrenzen: Bild füllt die freie Bühne oder steht – wenn kleiner – mittig darin. elastisch=true erlaubt beim Ziehen etwas Überstand */
 function ciClamp(el){const c=cam.city,Z=ciZoom(),sf=Z.sf;c.z=Math.max(Z.zmin*(el?.92:1),Math.min(Z.zmax*(el?1.08:1),c.z));
  /* je Achse: deckt das Bild den ganzen Bildschirm ab, bleibt er vollständig gefüllt (auch hinter Leisten/Notch – keine Bildkante sichtbar);
     ist es kleiner (rausgezoomt), steht es mittig in der freien Bühne. Beim Ziehen 40 px elastischer Überstand. */
  /* bei ausgewähltem Gebäude darf die Bildkante bis an die Leisten rücken (nicht weiter) – so kommen auch Randgebäude aus dem HUD heraus */
- const m=el?40/c.z:0,ax=(v,lo,len,scr,mid,a0,a1)=>{const half=scr/2/c.z,e0=ciSel?a0/c.z:0,e1=ciSel?a1/c.z:0;return len>=2*half?Math.max(lo+half-m-e0,Math.min(lo+len-half+m+e1,v)):lo+len/2-(mid-scr/2)/c.z};
+ const m=el?40/c.z:0,ax=(v,lo,len,scr,mid,a0,a1)=>{const half=scr/2/c.z,e0=ciSel?a0/c.z:0,e1=ciSel?a1/c.z:0;if(len>=2*half)return Math.max(lo+half-m-e0,Math.min(lo+len-half+m+e1,v));
+  /* Bild kurz kleiner als der Bildschirm (elastisches Herauszoomen): frei innerhalb des Rahmens statt Sprung zur Mitte */
+  const t=lo+len/2-(mid-scr/2)/c.z,rr=(2*half-len)/2+half*.5+m;return Math.max(t-rr,Math.min(t+rr,v))};
  c.x=ax(c.x,CIX,CIW,VW,sf.cx,sf.l,VW-sf.r);c.y=ax(c.y,CIY,CIH,VH,sf.cy,sf.t,VH-sf.b)}
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 /* weiche Kamerafahrt: Weltpunkt (x,y) in die Mitte der freien Bühne, Zoom z */
@@ -2823,6 +2833,38 @@ function pxClouds(n,x0,y0,w,h,shadowOnly,scale,alpha,tl,br){LIFE.clouds.forEach(
  const td=sp._pd||(sp._pd=PIXI.Texture.from(sp.d)),tc=sp._pc||(sp._pc=PIXI.Texture.from(sp.c));
  const d=pxGet('cloudsh','himmel',td,x+150*s,y+220*s);d.width=W;d.height=H;d.alpha=.16*Math.min(1,alpha*1.5);
  if(!shadowOnly){const t=pxGet('cloud','himmel',tc,x,y);t.width=W;t.height=H;t.alpha=.88*alpha}})}
+/* ---- Stadt über PixiJS: Bezirke (beim Herauszoomen), Dampf, Lichter, Luftschiff-Dock, Patrouillen-Luftschiff, Wolkenschatten ----
+   Alles zeitbasiert und rein optisch; Bezirke nur als Orientierung über dem Stadtbild (keine Änderung an Gebäuden oder Werten). */
+const DISTRICTS=[{n:'Zentrum',a:'hq',g:['hq','wall'],c:0xe0b04a},{n:'Militär',a:'barracks',g:['barracks','hosp','hangar','artpos','mortar','workshop'],c:0xd0584a},
+ {n:'Wirtschaft',a:'depot',g:['steel','fuel','farm','bank','depot'],c:0x7cc05a},{n:'Forschung',a:'lab',g:['lab'],c:0x5aa8e0},{n:'Luftschiff-Dock',a:'airfield',g:['airfield'],c:0x8fe0e8}];
+function pxLabelTex(txt,col){const key='lbl|'+txt;return pxBake(key,260,44,130,22,x=>{x.font='700 22px Oswald,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=5;x.strokeStyle='rgba(10,10,8,.85)';x.strokeText(txt.toUpperCase(),0,0);x.fillStyle=col;x.fillText(txt.toUpperCase(),0,0)},3)}
+function pxZepTex(){return pxBake('zep|patrol',260,110,130,55,x=>{const g=x.createLinearGradient(0,-30,0,30);g.addColorStop(0,'#c9cdb8');g.addColorStop(.45,'#8f9478');g.addColorStop(1,'#4e533f');
+ x.fillStyle=g;x.beginPath();x.ellipse(0,0,100,28,0,0,7);x.fill();x.strokeStyle='rgba(30,32,24,.55)';x.lineWidth=1.2;for(let i=-4;i<=4;i++){x.beginPath();x.ellipse(i*20,0,4,27,0,0,7);x.stroke()}
+ x.fillStyle='#5b5f48';[[-1,1],[-1,-1]].forEach(([a,b])=>{x.beginPath();x.moveTo(-78,0);x.lineTo(-112,b*26);x.lineTo(-96,b*6);x.closePath();x.fill()});x.beginPath();x.moveTo(-80,0);x.lineTo(-118,0);x.lineTo(-92,-4);x.closePath();x.fill();
+ x.fillStyle='#3d4030';x.fillRect(-26,24,52,12);x.fillStyle='#e8c36a';for(let i=-20;i<=16;i+=9)x.fillRect(i,28,5,4);x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(10,-14,60,7,0,0,7);x.fill()})}
+function pxCity(n,c){if(!ciActive())return;const hi=GFXH(),Z=ciZoom(),T=PXL.tex;
+ /* Bezirke: weiche Farbflächen + Namen, eingeblendet beim Herauszoomen */
+ const fade=Math.max(0,Math.min(1,(Z.zdef*1.02-c.z)/(Z.zdef*.3)));
+ if(fade>0.01){const tl=toWorld(0,0),br=toWorld(VW,VH),top=toWorld(0,ciSafe().t+8).y;DISTRICTS.forEach(d=>{const col='#'+d.c.toString(16).padStart(6,'0');
+  d.g.forEach(g=>{const s=ciSpot(g);if(!s)return;const a=pxGet('dist','wasser',T.soft,s.x,s.y+s.ry*.15);a.tint=d.c;a.alpha=.28*fade;a.width=s.rx*2.6;a.height=s.ry*2.2});
+  const s=ciSpot(d.a);if(!s)return;const lt=pxLabelTex(d.n,col),sc=1/(lt._r*c.z),y=Math.max(top+22/c.z,s.y-s.ry*.9),x=Math.max(tl.x+110/c.z,Math.min(br.x-110/c.z,s.x));
+  const l=pxGet('dlbl','schilder',lt,x,y,lt._ax,lt._ay);l.alpha=fade;l.scale.set(sc*.85)})}
+ /* Dampf und Rauch aus Industrie, Werkstatt und Hauptquartier */
+ if(hi)[['steel',0xd8d8d2],['fuel',0x6a6a66],['workshop',0xd8d8d2],['hq',0xe6e6e0]].forEach(([g,col],gi)=>{const s=ciSpot(g);if(!s)return;
+  for(let i=0;i<7;i++){const f=((n/(g==='hq'?4600:3200))+i/7+gi*.13)%1,x=s.x+s.rx*.25+f*30+Math.sin(f*6+i)*4,y=s.y-s.ry*.55-f*80,sp=pxGet('steam','rauch',T.soft,x,y);sp.tint=col;sp.alpha=(g==='fuel'?.35:.28)*(1-f)*Math.min(1,f*5);sp.scale.set((6+f*20)/22)}});
+ /* Lichter: ruhiges, langsames Glühen an Hauptgebäuden */
+ if(hi)['hq','barracks','lab','depot','hangar'].forEach((g,i)=>{const s=ciSpot(g);if(!s)return;const l=pxGet('clight','licht',T.soft,s.x,s.y-s.ry*.1);l.tint=g==='lab'?0x7fc8ff:0xffc46a;l.alpha=.16+.06*Math.sin(n/1400+i*1.7);l.scale.set(s.rx/20,s.ry/24)});
+ /* Luftschiff-Dock: Positionslichter + Leuchtfeuer */
+ {const s=ciSpot('airfield');if(s){const bl=Math.floor(n/650)%2;[[-.45,0xff4030,bl],[.45,0x40ff70,1-bl]].forEach(([dx,col,on])=>{const g=pxGet('nav','licht',T.soft,s.x+s.rx*dx,s.y-s.ry*.35);g.tint=col;g.alpha=on?.9:.25;g.scale.set(.32)});
+  if(hi){const b=pxGet('beacon','licht',T.soft,s.x,s.y-s.ry*.2);b.tint=0x9fe8ff;b.alpha=.18+.1*Math.sin(n/900);b.scale.set(s.rx/16,s.ry/22)}}}
+ /* Patrouillen-Luftschiff zieht langsam über die Stadt (mit Schatten) */
+ if(hi){const per=70000,f=(n%per)/per,x=CIX-260+f*(CIW+520),y=CIY+CIH*.2+Math.sin(f*Math.PI*2)*18,bob=Math.sin(n/1300)*3,t=pxZepTex();
+  const sh=pxGet('zshadow','rauch',T.soft,x+60,y+170);sh.tint=0x000000;sh.alpha=.16;sh.scale.set(5,1.1);
+  const z=pxGet('zep','himmel',t,x,y+bob,t._ax,t._ay);z.scale.set(.42/PXR*2,.42/PXR*2);
+  const pr=pxGet('zprop','himmel',T.soft,x-100*.42,y+bob);pr.tint=0xddddcc;pr.alpha=.25+.15*Math.sin(n/40);pr.scale.set(.2,.5)}
+ /* Wolkenschatten auch über der Festung */
+ if(hi)pxClouds(n,CIX-300,CIY-200,CIW+600,CIH+300,true,.9,1,toWorld(0,0),toWorld(VW,VH))}
+
 function pxBadges(){const B=PXL.btex,used=new Set(),R=3;PXL.bq.forEach(o=>{const key=o.t+'|'+o.c;used.add(key);let t=B.get(key);
  if(!t){const tmp={};t=pxBake(key,140,24,70,12,()=>badge(0,0,o.t,o.c),R,tmp);B.set(key,t)}pxGet('badge','schilder',t,o.x,o.y,t._ax,t._ay).scale.set(1/R)});
  if(B.size>40)for(const[k,t]of B)if(!used.has(k)){t.destroy(true);B.delete(k)}}
@@ -2831,7 +2873,8 @@ function pxFrame(n,dt){if(!PXL.ok)return;if(!PXL.want){return}const c=cam[mode];
   const P0=PXL.pools;for(const k in P0)P0[k].i=0;const tl=toWorld(0,0),br=toWorld(VW,VH);
   if(mode==='world'){pxWater(n,tl,br);pxWorldLights(n,tl,br);pxMarches(n);pxBadges();
    if(GFXH()){const z=cam.world.z,a=P(0,0),b=P(WG,WG),l=P(0,WG),r=P(WG,0),al=Math.min(1,Math.max(0,(.5-z)*3.2));pxClouds(n*3,l.x,a.y,r.x-l.x,b.y-a.y,al<=0.02,2.6,al,tl,br)}}
-  else if(!ciActive()&&GFXH())pxClouds(n,IMX-300,IMY-200,IMW+600,IMH+300,true,.9,1,tl,br);
+  else if(ciActive())pxCity(n,c);
+  else if(GFXH())pxClouds(n,IMX-300,IMY-200,IMW+600,IMH+300,true,.9,1,tl,br);
   pxFx(n,dt);
   for(const k in P0){const p=P0[k];for(let i=p.i;i<p.list.length;i++)p.list[i].visible=false}
   PXL.app.renderer.render(PXL.app.stage)}
@@ -2861,7 +2904,7 @@ const PANELS={air:['Flugplatz',renderAir],research:['Forschung',renderResearch],
 function openPanel(p){if(p==='research'||p==='air'){return gogOpen(p)}panelName=p;$('#pt').textContent=PANELS[p][0];$('#panel').classList.add('on');renderPanel();if(p==='mail'){S.reports.forEach(r=>r.read=true);badges()}}
 function renderPanel(){if(!panelName)return;const b=$('#pb'),st=b.scrollTop;b.innerHTML=PANELS[panelName][1]();b.scrollTop=st;live()}
 function closePanel(){$('#panel').classList.remove('on');panelName=null}
-$('#px').onclick=closePanel;document.querySelectorAll('#bar [data-p]').forEach(b=>b.onclick=()=>b.dataset.p==='tasks'||b.dataset.p==='army'?gogOpen(b.dataset.p):openPanel(b.dataset.p));$('#goldb').onclick=()=>openPanel('shop');$('#avatar').onclick=()=>{ptab='stats';openPanel('cmd')};
+$('#px').onclick=closePanel;document.querySelectorAll('#bar [data-p]').forEach(b=>b.onclick=()=>b.dataset.p==='zep'?act.zep():b.dataset.p==='tasks'||b.dataset.p==='army'?gogOpen(b.dataset.p):openPanel(b.dataset.p));$('#goldb').onclick=()=>openPanel('shop');$('#avatar').onclick=()=>{ptab='stats';openPanel('cmd')};
 
 function plotIcon(t){const m={farm:'food',steel:'steel',fuel:'fuel',bank:'ammo',hq:'fort',barracks:'power',depot:'fort',lab:'gold',hosp:'fort',wall:'fort',airfield:'power',hangar:'power',artpos:'power',mortar:'power',workshop:'steel'};return ic(m[t],'')}
 function effect(p,L){const T=TYPES[p.t],nx=Math.min(MAXL,L+1),row=(k,a,b)=>`<div class="kv"><span>${k}</span><b>${a}${b!==undefined&&L<MAXL?` <span class="ok">→ ${b}</span>`:''}</b></div>`;
@@ -3202,13 +3245,17 @@ window.act={
  /* alle erfüllten Aufgaben des aktuellen Kapitels auf einmal (eine Sammelanzeige) */
  pxr(){if(!TEAM()||!PXL.ok)return;PXL.want=!PXL.want;const c=$('#pxl');if(c)c.style.display=PXL.want?'':'none';toast(`Darstellung: ${PXL.want?'PixiJS':'Canvas'}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},
  fps(){if(!TEAM()){fpsOn=false;return}fpsOn=!fpsOn;toast(`FPS-Anzeige: ${fpsOn?'an':'aus'}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},
+ /* Zeppelin-Zugang: Flugplatz gebaut → Zeppelin-Ansicht, sonst Flugplatz in der Stadt anwählen (Ring zum Bauen) */
+ zep(){closePanel();if(typeof gogClose==='function'&&gogView)gogClose();if(mode!=='city')setMode('city');
+  if(ciActive()&&ciSpot('airfield')){if(ciSel==='airfield'&&S.lv.airfield>0)return gogOpen('air');return ciSelect('airfield')}
+  if(S.lv.airfield>0)return gogOpen('air');act.plot('airfield')},
  gfxq(){S.gfxQ=GFXH()?'niedrig':'hoch';save();resize();toast(`Effekte: ${S.gfxQ}`,'info');if($('#panel').classList.contains('on'))openPanel('cfg')},
  claimAll(){const ci=chapIdx();if(ci>=CHAPTERS.length)return;const g={};let n=0;CHAPTERS[ci].qs.forEach(id=>{const q=QBY[id];if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);n++;Object.entries(q.r).forEach(([k,v])=>g[k]=(g[k]||0)+v)});if(!n)return;addGive(g);showReward(`${n} Aufgaben erledigt`,g,`Kapitel ${ci+1}: ${CHAPTERS[ci].n}`);refresh();save();if(gogView)gogRender()},
  claim(id){const q=QUESTS.find(x=>x.id===id);if(!q||S.qdone.includes(id)||!q.c())return;S.qdone.push(id);addGive(q.r);gainXP(20+10*chapIdx());showReward('Aufgabe erledigt',q.r,q.t);refresh();save();if(gogView)gogRender()},
  collect(pid){const r=TYPES[PLOT[pid].t].prod,cp=cap();let got=0;
   PLOTS.filter(q=>TYPES[q.t].prod===r&&S.lv[q.id]).forEach(q=>{const a=Math.floor(Math.min(S.stash[q.id]||0,Math.max(0,cp-S.res[r])));if(a<1)return;S.res[r]+=a;S.stash[q.id]-=a;got+=a;
    const w=bubblePos(q);fx.push({k:'text',scene:'city',x:w.x,y:w.y-10,t0:now(),dur:1000,txt:'+'+fmtN(a),col:'#ffe7b0'});if(mode==='city')flyRes(r,w)});
-  if(!got){toast('Lager voll – baue das Lagerhaus aus');return}dCount('collect');SFX.coin();top();renderSheet()},
+  if(!got){toast(S.res[r]>=cp?'Lager voll – baue das Lagerhaus aus':'Noch nichts zum Einsammeln – die Produktion läuft','info');return}dCount('collect');SFX.coin();top();renderSheet()},
  heal(){if(S.healq)return;const c=healCost(),tot=UK.reduce((s,u)=>s+S.wounded[u],0);if(!tot||!afford(c))return;pay(c);const n={...S.wounded};UK.forEach(u=>S.wounded[u]=0);S.healq={n,start:now(),end:now()+healTime()*1000};refresh();save()},
  login(){if(S.login.last===today())return;const claimed=S.login.day>=7?0:S.login.day,g=LOGIN[claimed];S.login.day=claimed+1;S.login.last=today();addGive(g);const L0=vipLv(),vp=vipLogin(),up=vipLv()>L0;closeSheet();showReward(`Login-Bonus Tag ${claimed+1}`,g,`+${vp} VIP-Punkte (Serie ${S.vip.streak} ${S.vip.streak===1?'Tag':'Tage'})${up?` · VIP ${vipLv()} erreicht!`:''}. Komm morgen wieder für die nächste Belohnung.`);refresh();save()},
  loginOpen(){openSheet(loginSheet)},
