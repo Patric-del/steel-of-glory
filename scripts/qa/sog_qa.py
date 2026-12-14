@@ -46,6 +46,9 @@ async def page(b, dev=DEVICES[0], account=NORMAL):
     await pg.route('https://game.test/', lambda r: r.fulfill(body=HTML, content_type='text/html'))
     await pg.route('https://fonts.googleapis.com/**', lambda r: r.abort())
     await pg.route('https://fonts.gstatic.com/**', lambda r: r.abort())
+    if os.environ.get('QA_SLOW'):  # langsamen Prüfrechner nachstellen
+        cdp = await pg.context.new_cdp_session(pg)
+        await cdp.send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['QA_SLOW'])})
     await pg.goto('https://game.test/')
     await pg.wait_for_timeout(1300)
     await pg.evaluate(f"()=>{{const d=document.documentElement.style;d.setProperty('--sa-left','{sl}px');d.setProperty('--sa-right','{sr}px');d.setProperty('--sa-bottom','{sb}px');d.setProperty('--sa-top','0px');dispatchEvent(new Event('resize'))}}")
@@ -78,7 +81,7 @@ async def check_city(b):
     await pg.wait_for_timeout(500)
     r = await J(pg, """const c=cam.city,out={};if(!ciActive())return{err:'Stadtansicht nicht aktiv'};
      for(const zt of ['zdef','zmin']){const Z=ciZoom();ciTw=null;ciVel=null;c.z=Z[zt];ciClamp();await QA.W(400);let best=0,snap=0;
-      let bx=0,by=0;for(const[dx,dy]of[[-170,0],[170,0],[0,-90],[0,90]]){const x0=c.x,y0=c.y;await QA.drag(VW*.55,VH*.5,dx,dy);const x1=c.x,y1=c.y;await QA.W(1300);
+      let bx=0,by=0;for(const[dx,dy]of[[-170,0],[170,0],[0,-90],[0,90]]){const x0=c.x,y0=c.y;await QA.drag(VW*.55,VH*.5,dx,dy);const x1=c.x,y1=c.y;await QA.settle();
        if(dx)bx=Math.max(bx,Math.abs(c.x-x0)*c.z);else by=Math.max(by,Math.abs(c.y-y0)*c.z);
        /* Zurückfedern = Bewegung entgegen der Ziehrichtung (Nachlauf in Ziehrichtung ist gewollt); Kamera bewegt sich entgegengesetzt zum Finger */
        const L=Math.hypot(dx,dy),ux=-dx/L,uy=-dy/L,back=-((c.x-x1)*ux+(c.y-y1)*uy)*c.z;snap=Math.max(snap,back)}
@@ -136,7 +139,7 @@ async def check_world(b):
     await E(pg, "QA.setupMid();setMode('world');'ok'")
     await pg.wait_for_timeout(600)
     r = await J(pg, """const c=cam.world,half=WG*TW/2,out=[];for(const[dx,dy]of[[3000,0],[-3000,0],[0,2500],[0,-2500],[2500,2500],[-2500,-2500]]){camVel=null;
-      for(let i=0;i<3;i++)await QA.drag(VW/2,VH/2,dx/3,dy/3,6);await QA.W(1500);out.push({x:c.x,y:c.y,z:c.z,ok:isFinite(c.x)&&isFinite(c.y)&&c.x>=-half-1&&c.x<=half+1&&c.y>=-1&&c.y<=WG*TH+1})}
+      for(let i=0;i<3;i++)await QA.drag(VW/2,VH/2,dx/3,dy/3,6);await QA.settle();out.push({x:c.x,y:c.y,z:c.z,ok:isFinite(c.x)&&isFinite(c.y)&&c.x>=-half-1&&c.x<=half+1&&c.y>=-1&&c.y<=WG*TH+1})}
      return out""")
     bad = [o for o in r if not o['ok']]
     img = await shot(pg, 'B1_kartenrand')
@@ -162,12 +165,13 @@ async def check_world(b):
     # B3 PixiJS-Bewegung
     await E(pg, "QA.clean();setMode('world');const e=QA.march(true),a=P(BX+.5,BY+.5),b=P(e.x+.5,e.y+.5);cam.world.x=(a.x+b.x)/2;cam.world.y=(a.y+b.y)/2;cam.world.z=1.2;S.gfxQ='hoch';resize();'ok'")
     await pg.wait_for_timeout(500)
-    r = await J(pg, """if(!PXON())return{pixi:false,err:PXL.err};const pool=()=>PXL.pools.veh&&PXL.pools.veh.list.find(s=>s.visible);
-     const tr=await QA.trace(1500,()=>{const s=pool();return s?{x:s.x,y:s.y}:null});const pts=tr.map(o=>o.v).filter(Boolean);
-     const st=[];for(let i=1;i<pts.length;i++)st.push(Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));const sorted=[...st].sort((a,b)=>a-b),med=sorted[sorted.length>>1]||0;
-     const tot=pts.length>1?Math.hypot(pts[pts.length-1].x-pts[0].x,pts[pts.length-1].y-pts[0].y):0;let still=0,run=0;st.forEach(d=>{run=d<.01?run+1:0;still=Math.max(still,run)});
-     const cnt=k=>(PXL.pools[k]?PXL.pools[k].list.filter(s=>s.visible).length:0),hoch={staub:cnt('dust'),licht:cnt('glow')};S.gfxQ='niedrig';await QA.W(300);const nied={staub:cnt('dust'),licht:cnt('glow')};S.gfxQ='hoch';
-     return{pixi:true,bilder:pts.length,weg:Math.round(tot),median:+med.toFixed(2),groesster:+(sorted[sorted.length-1]||0).toFixed(2),stillstand:still,hoch,nied}""")
+    r = await J(pg, """if(!PXON())return{pixi:false,err:PXL.err};const t0=now(),step=1000/60,pts=[];
+     const at=(n,hi)=>{S.gfxQ=hi?'hoch':'niedrig';PXL.q.length=0;PXL.bq.length=0;ctx.setTransform(1,0,0,1,0,0);const c=cam.world;ctx.setTransform(DPR*c.z,0,0,DPR*c.z,DPR*(VW/2-c.x*c.z),DPR*(VH/2-c.y*c.z));drawWorld(n);pxFrame(n,step/1000)};
+     for(let k=0;k<90;k++){at(t0+k*step,true);const s=PXL.pools.veh&&PXL.pools.veh.list.find(x=>x.visible);pts.push(s?{x:s.x,y:s.y}:null)}
+     const ok=pts.filter(Boolean),st=[];for(let i=1;i<ok.length;i++)st.push(Math.hypot(ok[i].x-ok[i-1].x,ok[i].y-ok[i-1].y));const sorted=[...st].sort((a,b)=>a-b),med=sorted[sorted.length>>1]||0;
+     const tot=ok.length>1?Math.hypot(ok[ok.length-1].x-ok[0].x,ok[ok.length-1].y-ok[0].y):0;let still=0,run=0;st.forEach(d=>{run=d<.01?run+1:0;still=Math.max(still,run)});
+     const cnt=k=>(PXL.pools[k]?PXL.pools[k].list.filter(s=>s.visible).length:0);at(t0+1600,true);const hoch={staub:cnt('dust'),licht:cnt('glow')};at(t0+1600,false);const nied={staub:cnt('dust'),licht:cnt('glow')};S.gfxQ='hoch';
+     return{pixi:true,bilder:ok.length,weg:Math.round(tot),median:+med.toFixed(2),groesster:+(sorted[sorted.length-1]||0).toFixed(2),stillstand:still,hoch,nied}""")
     img = await shot(pg, 'B3_pixi_marsch')
     if not r.get('pixi'):
         add('B3', 'Weltkarte & PixiJS', 'Flüssige Marsch- und Effektbewegung über PixiJS', 'fehler', 'PixiJS nicht aktiv: ' + str(r.get('err')), img)
@@ -175,7 +179,7 @@ async def check_world(b):
         smooth = r['weg'] >= 15 and r['groesster'] <= max(4 * r['median'] + 2, 6) and r['stillstand'] <= 6
         dens = r['hoch']['staub'] > 0 and r['nied']['staub'] == 0 and r['nied']['licht'] == 0
         add('B3', 'Weltkarte & PixiJS', 'Flüssige Marsch- und Effektbewegung über PixiJS', 'ok' if smooth and dens else 'fehler',
-            f"{r['bilder']} Bilder, Weg {r['weg']} px, Schritt je Bild median {r['median']} / max {r['groesster']} px, längster Stillstand {r['stillstand']} Bilder; Staub/Licht hoch {r['hoch']['staub']}/{r['hoch']['licht']}, niedrig {r['nied']['staub']}/{r['nied']['licht']}", img)
+            f"{r['bilder']} Bilder (60 Hz simuliert), Weg {r['weg']} px, Schritt je Bild median {r['median']} / max {r['groesster']} px, längster Stillstand {r['stillstand']} Bilder; Staub/Licht hoch {r['hoch']['staub']}/{r['hoch']['licht']}, niedrig {r['nied']['staub']}/{r['nied']['licht']}", img)
     if pg._errs:
         add('B0', 'Weltkarte & PixiJS', 'Keine Skriptfehler', 'fehler', pg._errs[0])
     await pg.close()
@@ -207,7 +211,8 @@ async def check_ui(b):
         await E(pg, "QA.setupMid();RES.forEach(r=>S.res[r]=987654321);S.gold=123456789;S.troops.inf=99999999;refresh();'ok'")
         for nm, js in SCREENS:
             await E(pg, "QA.clean();" + js + "'ok'")
-            await pg.wait_for_timeout(450)
+            await pg.wait_for_timeout(300)
+            await J(pg, "return await QA.settle(6000)")
             r = await J(pg, EDGE_JS)
             for k in agg:
                 agg[k] += [f'{dev[0]} {nm}: {x}' for x in r[k]]

@@ -8,6 +8,10 @@ window.QA={
  /* Kamera je Bild mitschreiben (Bildschirm-Pixel) */
  async trace(ms,fn){const c=()=>cam[mode],out=[];let run=true;const t0=performance.now();
   const loop=()=>{if(!run)return;const k=c();out.push({t:performance.now()-t0,x:k.x,y:k.y,z:k.z,v:fn?fn():null});requestAnimationFrame(loop)};requestAnimationFrame(loop);await QA.W(ms);run=false;return out},
+ /* warten, bis Kamera und CSS-Animationen zur Ruhe gekommen sind (langsame Prüfrechner ohne Grafikkarte) */
+ async settle(max=8000){const t0=performance.now();let last=null,calm=0;while(performance.now()-t0<max){await QA.W(150);const c=cam[mode],k=[c.x,c.y,c.z].map(v=>+v.toFixed(2)).join();
+  const anim=document.getAnimations?document.getAnimations().filter(a=>a.playState==='running'&&!(a.effect&&a.effect.getTiming&&a.effect.getTiming().iterations===Infinity)).length:0;
+  if(k===last&&!anim&&!camVel&&!ciVel&&!ciTw){if(++calm>=2)return true}else calm=0;last=k}return false},
  saL(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sa-left'))||0},
  saR(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sa-right'))||0},
  vis(e){if(!e||!e.getClientRects().length)return false;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0||s.display==='none')return false;let p=e;while(p&&p!==document.body){const ps=getComputedStyle(p);if(ps.display==='none'||ps.visibility==='hidden'||+ps.opacity===0)return false;p=p.parentElement}const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth},
