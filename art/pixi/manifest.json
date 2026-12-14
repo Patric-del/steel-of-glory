@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "package": "pixi-marschverbaende",
+ "assets": [
+  {
+   "id": "march_inf",
+   "path": "assets/units/march_inf.png",
+   "status": "missing",
+   "exists": false,
+   "reserve": false,
+   "description": "Weltkarte · Marschverband: Infanterie-Trupp (PixiJS-Ebene; Bildfolge möglich als march_inf__a0 … __a7)",
+   "prompt": "Dateiname: assets/units/march_inf.png (Ordner art/pixi/). Motiv: Infanterie-Trupp: drei Soldaten in Marschformation, Tarnuniform oliv, Helme, Gewehre geschultert. Isometrische Ansicht von schräg oben, Blick nach rechts unten (Fahrtrichtung rechts), 256 × 256, Motiv füllt etwa 80 % der Breite, Bodenkontakt im unteren Viertel. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronzeakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen. Für Animation zusätzlich 6–8 Einzelbilder gleicher Größe und gleichen Ausschnitts."
+  },
+  {
+   "id": "march_tank",
+   "path": "assets/units/march_tank.png",
+   "status": "missing",
+   "exists": false,
+   "reserve": false,
+   "description": "Weltkarte · Marschverband: Kampfpanzer (PixiJS-Ebene; Bildfolge möglich als march_tank__a0 … __a7)",
+   "prompt": "Dateiname: assets/units/march_tank.png (Ordner art/pixi/). Motiv: Kampfpanzer: moderner Kampfpanzer 2040, Turm mit langem Rohr, Tarnung oliv-graphit. Isometrische Ansicht von schräg oben, Blick nach rechts unten (Fahrtrichtung rechts), 256 × 256, Motiv füllt etwa 80 % der Breite, Bodenkontakt im unteren Viertel. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronzeakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen. Für Animation zusätzlich 6–8 Einzelbilder gleicher Größe und gleichen Ausschnitts."
+  },
+  {
+   "id": "march_art",
+   "path": "assets/units/march_art.png",
+   "status": "missing",
+   "exists": false,
+   "reserve": false,
+   "description": "Weltkarte · Marschverband: Artillerie (PixiJS-Ebene; Bildfolge möglich als march_art__a0 … __a7)",
+   "prompt": "Dateiname: assets/units/march_art.png (Ordner art/pixi/). Motiv: Artillerie: Panzerhaubitze auf Kettenfahrgestell, Rohr leicht angehoben. Isometrische Ansicht von schräg oben, Blick nach rechts unten (Fahrtrichtung rechts), 256 × 256, Motiv füllt etwa 80 % der Breite, Bodenkontakt im unteren Viertel. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronzeakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen. Für Animation zusätzlich 6–8 Einzelbilder gleicher Größe und gleichen Ausschnitts."
+  },
+  {
+   "id": "march_siege",
+   "path": "assets/units/march_siege.png",
+   "status": "missing",
+   "exists": false,
+   "reserve": false,
+   "description": "Weltkarte · Marschverband: Mörser-Fahrzeug (PixiJS-Ebene; Bildfolge möglich als march_siege__a0 … __a7)",
+   "prompt": "Dateiname: assets/units/march_siege.png (Ordner art/pixi/). Motiv: Mörser-Fahrzeug: geschütztes Mörser-Trägerfahrzeug auf Rädern, Mörserrohr auf dem Dach. Isometrische Ansicht von schräg oben, Blick nach rechts unten (Fahrtrichtung rechts), 256 × 256, Motiv füllt etwa 80 % der Breite, Bodenkontakt im unteren Viertel. Eigenständiger militärischer Stil 2030–2050 (Graphit, Titan, Oliv, dezente Bronzeakzente), Licht links oben, echtes transparentes PNG, keine Schrift, Zahlen, Rahmen oder Logos, keine Vorlage aus anderen Spielen. Für Animation zusätzlich 6–8 Einzelbilder gleicher Größe und gleichen Ausschnitts."
+  }
+ ]
+}

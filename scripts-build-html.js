@@ -13,7 +13,14 @@ html = html.replace(/env\(safe-area-inset-(left|right|top|bottom)\)/g, 'var(--sa
 // Zentrale Asset-Registry (aus art/v3/manifest.json + art/game-mapping.json, erzeugt von scripts/build_v3_assets.py)
 const regPath = __dirname + '/game/assets-registry.json';
 const reg = fs.existsSync(regPath) ? fs.readFileSync(regPath, 'utf8') : 'null';
-const inject = '<script>window.SPR_DATA=' + JSON.stringify(data) + ';window.SOG_ASSETS=' + reg + ';</script>\n';
+// PixiJS (Zusatzebene für Animationen) lokal einbetten – kein Laden aus dem Netz. In eigener Funktion,
+// damit die Hilfsvariablen des Pakets keine globalen Namen des Spiels berühren; nach außen nur window.PIXI.
+const pixiPath = __dirname + '/node_modules/pixi.js/dist/pixi.min.js';
+const pixi = fs.existsSync(pixiPath)
+  ? '<script>(function(){' + fs.readFileSync(pixiPath, 'utf8').replace(/\n\/\/# sourceMappingURL=.*$/m, '') + '\n;window.PIXI=PIXI;})();</script>\n'
+  : '';
+if (!pixi) console.warn('pixi.js fehlt – Spiel läuft ohne PixiJS-Ebene (Canvas-Rückfall)');
+const inject = pixi + '<script>window.SPR_DATA=' + JSON.stringify(data) + ';window.SOG_ASSETS=' + reg + ';</script>\n';
 const i = html.indexOf('<script>');
 html = html.slice(0, i) + inject + html.slice(i);
 fs.writeFileSync(__dirname + '/game/prototypeHtml.ts',

@@ -145,3 +145,16 @@ Grundlage ist Patrics Referenzanalyse aus zwei GoG-Bildschirmaufnahmen (7:38 Min
 - Gelände, Wege und Wasser sind Teil des Hintergrundbilds. Eigene neue Übergänge (Uferschaum, Straßen zwischen Zielen) brauchen neue Bild- oder Kachel-Grafik.
 - Eine Anzeige der Bilder pro Sekunde auf dem Gerät gibt es noch nicht.
 - Die 22 fehlenden Motive haben weiter je einen Slot mit Ersatzbild (Phase 3). Neue Dateien werden beim Build automatisch erkannt.
+
+## PixiJS-Zusatzebene, Team-Freigabe, FPS (14.12.2026)
+
+**Aufbau (Hybrid, nichts Funktionierendes ersetzt):**
+- `#cv` (Canvas 2D) zeichnet weiter Gelände, Gebäude, Namen, Routenlinien, Hubschrauber/Jets/Vögel/Lkw/Rauch der Stadt, Text-Effekte.
+- `#pxl` (PixiJS 8.23, WebGL, lokal eingebettet über `scripts-build-html.js`, kein Netz) liegt durchsichtig darüber, `pointer-events:none`.
+  Ebenen: wasser → einheiten → licht (additiv) → rauch → schilder → himmel. Kamera wird je Bild aus `cam[mode]` übernommen.
+- Über PixiJS: Marschverbände (Fahrzeuge/Infanterie einmal in 16 Richtungen vorgebacken, Infanterie mit 8 Schrittbildern), Staub, Zeitschilder der Märsche, Wasserglitzern, Licht (Marschziel, Brände, Lagerfeuer), Explosionen/Ausbau-Ring/Funken, Glut-Partikel (mit `dt`), Wolken und Wolkenschatten.
+- Rückfall: kein WebGL, Fehler, Kontextverlust oder Team-Schalter „Darstellung: Canvas“ → alles wie vorher im Canvas 2D.
+- Registry: `world.march_inf|tank|art|siege` (art/pixi/manifest.json). Bild vorhanden + „V3-Entwürfe“ → Bild, sonst vorgebackene Zeichnung. Bildfolgen `<name>__a0…` werden automatisch abgespielt (nur „hoch“).
+- „niedrig“: kein Glitzern, Staub, Licht, Glut, Wolken; weniger Explosionsteile; Bildschärfe max. 1,5× (hoch 2×). Keine Spielwerte betroffen.
+
+**Team-Freigabe:** `players.is_dev` (Server) → `sog_proto_load` → App (`me.dev`) → `TEAM()`. Nur damit sichtbar/bedienbar: FPS-Anzeige, Darstellungs-Schalter, Sofort-Modus, Test-Tempo, Testmodus/Alles-Max. Ohne Freigabe: Sofort-Modus wird abgeschaltet, Forschung läuft im echten Tempo.
