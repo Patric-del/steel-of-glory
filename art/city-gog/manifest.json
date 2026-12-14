@@ -1,0 +1,670 @@
+{
+ "schema_version": 1,
+ "package": "Stadtentwicklung GoG-Stil (Patric, 14.12.2026)",
+ "size": [
+  1670,
+  941
+ ],
+ "assets": [
+  {
+   "id": "city_stage_t1",
+   "path": "assets/city_t1.png",
+   "status": "final",
+   "exists": true,
+   "tier": 1,
+   "reserve": false,
+   "description": "Stadtentwicklung Bild 1 (HQ-Stufe 1–4), 1670 × 941, Patric 14.12.2026",
+   "prompt": "Vorhanden (Patric, 14.12.2026)."
+  },
+  {
+   "id": "city_stage_t2",
+   "path": "assets/city_t2.png",
+   "status": "final",
+   "exists": true,
+   "tier": 2,
+   "reserve": false,
+   "description": "Stadtentwicklung Bild 2 (HQ-Stufe 5–9), 1670 × 941, Patric 14.12.2026",
+   "prompt": "Vorhanden (Patric, 14.12.2026)."
+  },
+  {
+   "id": "city_stage_t3",
+   "path": "assets/city_t3.png",
+   "status": "final",
+   "exists": true,
+   "tier": 3,
+   "reserve": false,
+   "description": "Stadtentwicklung Bild 3 (HQ-Stufe 10–14), 1670 × 941, Patric 14.12.2026",
+   "prompt": "Vorhanden (Patric, 14.12.2026)."
+  },
+  {
+   "id": "city_stage_t4",
+   "path": "assets/city_t4.png",
+   "status": "final",
+   "exists": true,
+   "tier": 4,
+   "reserve": false,
+   "description": "Stadtentwicklung Bild 4 (HQ-Stufe 15–19), 1670 × 941, Patric 14.12.2026",
+   "prompt": "Vorhanden (Patric, 14.12.2026)."
+  },
+  {
+   "id": "city_stage_t5",
+   "path": "assets/city_t5.png",
+   "status": "final",
+   "exists": true,
+   "tier": 5,
+   "reserve": false,
+   "description": "Stadtentwicklung Bild 5 (HQ-Stufe 20–24), 1670 × 941, Patric 14.12.2026",
+   "prompt": "Vorhanden (Patric, 14.12.2026)."
+  },
+  {
+   "id": "city_stage_t6",
+   "path": "assets/city_t6.png",
+   "status": "final",
+   "exists": true,
+   "tier": 6,
+   "reserve": false,
+   "description": "Stadtentwicklung Bild 6 (HQ-Stufe 25–26), 1670 × 941, Patric 14.12.2026",
+   "prompt": "Vorhanden (Patric, 14.12.2026)."
+  },
+  {
+   "id": "city_stage_t7",
+   "path": "assets/city_t7.png",
+   "status": "missing",
+   "exists": false,
+   "tier": 7,
+   "reserve": true,
+   "description": "Gesperrte Reserve: Stadtbild für HQ-Stufe 27–40 (14 gesperrte Stufen, späteres Update)",
+   "prompt": "Gesperrt bis zu einem späteren Update (HQ 27–40). Gleiche Perspektive und Größe wie city_t6.png (1670 × 941), Stadt weiter ausgebaut; Umland frei lassen."
+  }
+ ],
+ "hotspots": {
+  "1": {
+   "hq": [
+    812,
+    320,
+    85,
+    62
+   ],
+   "airfield": [
+    1170,
+    265,
+    165,
+    70
+   ],
+   "steel": [
+    400,
+    450,
+    90,
+    55
+   ],
+   "fuel": [
+    298,
+    470,
+    30,
+    35
+   ],
+   "workshop": [
+    550,
+    345,
+    70,
+    45
+   ],
+   "depot": [
+    640,
+    440,
+    65,
+    40
+   ],
+   "bank": [
+    525,
+    545,
+    60,
+    35
+   ],
+   "mortar": [
+    640,
+    600,
+    55,
+    32
+   ],
+   "lab": [
+    830,
+    560,
+    80,
+    50
+   ],
+   "hangar": [
+    1060,
+    370,
+    85,
+    50
+   ],
+   "barracks": [
+    1180,
+    490,
+    90,
+    40
+   ],
+   "farm": [
+    1030,
+    525,
+    65,
+    35
+   ],
+   "artpos": [
+    1140,
+    585,
+    70,
+    35
+   ],
+   "hosp": [
+    690,
+    505,
+    50,
+    32
+   ],
+   "wall": [
+    945,
+    665,
+    80,
+    50
+   ],
+   "fx_smoke": [
+    345,
+    345,
+    0,
+    0
+   ]
+  },
+  "2": {
+   "hq": [
+    810,
+    300,
+    100,
+    75
+   ],
+   "airfield": [
+    1160,
+    265,
+    170,
+    70
+   ],
+   "steel": [
+    400,
+    450,
+    90,
+    55
+   ],
+   "fuel": [
+    298,
+    470,
+    30,
+    35
+   ],
+   "workshop": [
+    550,
+    345,
+    70,
+    45
+   ],
+   "depot": [
+    640,
+    440,
+    65,
+    40
+   ],
+   "bank": [
+    525,
+    545,
+    60,
+    35
+   ],
+   "mortar": [
+    640,
+    600,
+    55,
+    32
+   ],
+   "lab": [
+    830,
+    560,
+    80,
+    50
+   ],
+   "hangar": [
+    1060,
+    370,
+    85,
+    50
+   ],
+   "barracks": [
+    1180,
+    490,
+    90,
+    40
+   ],
+   "farm": [
+    1030,
+    525,
+    65,
+    35
+   ],
+   "artpos": [
+    1140,
+    585,
+    70,
+    35
+   ],
+   "hosp": [
+    690,
+    505,
+    50,
+    32
+   ],
+   "wall": [
+    945,
+    665,
+    80,
+    50
+   ],
+   "fx_smoke": [
+    330,
+    350,
+    0,
+    0
+   ]
+  },
+  "3": {
+   "hq": [
+    815,
+    290,
+    118,
+    88
+   ],
+   "barracks": [
+    1182,
+    485,
+    85,
+    38
+   ],
+   "hosp": [
+    690,
+    502,
+    50,
+    32
+   ],
+   "steel": [
+    395,
+    445,
+    90,
+    58
+   ],
+   "fuel": [
+    286,
+    470,
+    30,
+    40
+   ],
+   "airfield": [
+    1180,
+    262,
+    175,
+    72
+   ],
+   "wall": [
+    945,
+    668,
+    80,
+    51
+   ],
+   "lab": [
+    835,
+    560,
+    85,
+    52
+   ],
+   "depot": [
+    645,
+    440,
+    65,
+    42
+   ],
+   "bank": [
+    528,
+    542,
+    62,
+    38
+   ],
+   "farm": [
+    1028,
+    522,
+    62,
+    36
+   ],
+   "hangar": [
+    1065,
+    370,
+    88,
+    50
+   ],
+   "artpos": [
+    1150,
+    580,
+    82,
+    38
+   ],
+   "mortar": [
+    640,
+    598,
+    58,
+    36
+   ],
+   "workshop": [
+    568,
+    352,
+    75,
+    48
+   ],
+   "fx_smoke": [
+    315,
+    335,
+    0,
+    0
+   ]
+  },
+  "4": {
+   "hq": [
+    820,
+    280,
+    135,
+    100
+   ],
+   "airfield": [
+    1200,
+    260,
+    180,
+    75
+   ],
+   "steel": [
+    390,
+    440,
+    90,
+    60
+   ],
+   "fuel": [
+    275,
+    470,
+    30,
+    45
+   ],
+   "workshop": [
+    585,
+    360,
+    80,
+    50
+   ],
+   "depot": [
+    650,
+    440,
+    65,
+    45
+   ],
+   "bank": [
+    530,
+    540,
+    65,
+    40
+   ],
+   "mortar": [
+    640,
+    595,
+    60,
+    40
+   ],
+   "lab": [
+    840,
+    560,
+    90,
+    55
+   ],
+   "hangar": [
+    1070,
+    370,
+    90,
+    50
+   ],
+   "barracks": [
+    1185,
+    480,
+    80,
+    35
+   ],
+   "farm": [
+    1025,
+    520,
+    60,
+    38
+   ],
+   "artpos": [
+    1160,
+    575,
+    95,
+    40
+   ],
+   "hosp": [
+    690,
+    500,
+    50,
+    32
+   ],
+   "wall": [
+    945,
+    670,
+    80,
+    52
+   ],
+   "fx_smoke": [
+    300,
+    320,
+    0,
+    0
+   ]
+  },
+  "5": {
+   "hq": [
+    835,
+    270,
+    142,
+    105
+   ],
+   "barracks": [
+    1202,
+    480,
+    80,
+    35
+   ],
+   "hosp": [
+    682,
+    492,
+    49,
+    31
+   ],
+   "steel": [
+    385,
+    435,
+    95,
+    65
+   ],
+   "fuel": [
+    265,
+    462,
+    32,
+    50
+   ],
+   "airfield": [
+    1228,
+    252,
+    190,
+    78
+   ],
+   "wall": [
+    942,
+    671,
+    82,
+    54
+   ],
+   "lab": [
+    850,
+    560,
+    95,
+    58
+   ],
+   "depot": [
+    682,
+    432,
+    68,
+    45
+   ],
+   "bank": [
+    505,
+    545,
+    70,
+    42
+   ],
+   "farm": [
+    1025,
+    518,
+    65,
+    42
+   ],
+   "hangar": [
+    1075,
+    358,
+    95,
+    54
+   ],
+   "artpos": [
+    1148,
+    570,
+    98,
+    42
+   ],
+   "mortar": [
+    630,
+    585,
+    62,
+    42
+   ],
+   "workshop": [
+    590,
+    340,
+    80,
+    50
+   ],
+   "fx_smoke": [
+    295,
+    310,
+    0,
+    0
+   ]
+  },
+  "6": {
+   "hq": [
+    850,
+    260,
+    150,
+    110
+   ],
+   "airfield": [
+    1255,
+    245,
+    200,
+    80
+   ],
+   "steel": [
+    380,
+    430,
+    100,
+    70
+   ],
+   "fuel": [
+    255,
+    455,
+    35,
+    55
+   ],
+   "workshop": [
+    595,
+    320,
+    80,
+    50
+   ],
+   "depot": [
+    715,
+    425,
+    70,
+    45
+   ],
+   "bank": [
+    480,
+    550,
+    75,
+    45
+   ],
+   "mortar": [
+    620,
+    575,
+    65,
+    45
+   ],
+   "lab": [
+    860,
+    560,
+    100,
+    60
+   ],
+   "hangar": [
+    1080,
+    345,
+    100,
+    58
+   ],
+   "barracks": [
+    1220,
+    480,
+    80,
+    35
+   ],
+   "farm": [
+    1025,
+    515,
+    70,
+    45
+   ],
+   "artpos": [
+    1135,
+    565,
+    100,
+    45
+   ],
+   "hosp": [
+    675,
+    485,
+    48,
+    30
+   ],
+   "wall": [
+    940,
+    672,
+    85,
+    55
+   ],
+   "fx_smoke": [
+    290,
+    300,
+    0,
+    0
+   ]
+  }
+ }
+}

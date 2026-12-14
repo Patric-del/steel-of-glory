@@ -237,6 +237,12 @@ async def check_ui(b):
      RES.forEach(r=>S.res[r]=Math.floor(cp*.5));PLOTS.forEach(p=>S.stash[p.id]=0);document.getElementById('toasts').innerHTML='';const pid=PLOTS.find(p=>TYPES[p.t].prod&&S.lv[p.id]).id;act.collect(pid);await QA.W(100);
      const t=document.getElementById('toasts').innerText;if(/Lager voll/.test(t))out.push('Einsammeln ohne Vorrat meldet „'+t.trim().slice(0,50)+'“ obwohl das Lager halb leer ist');return out""")
     add('C2', 'Oberfläche', '„Lager voll“ nur bei vollem Lager', 'fehler' if r else 'ok', ' · '.join(r) if r else 'Anzeige und Meldungen stimmen mit dem Lagerstand überein')
+    r = await J(pg, """QA.clean();const n=now();S.bq=[{pid:'hq',L:S.lv.hq+1,start:n-60000,end:n+3600e3}];S.tq={u:'inf',n:490,start:n-60000,end:n+1800e3};refresh();setMode('city');await QA.settle(6000);await QA.W(400);
+     const bars=[...document.querySelectorAll('#cibars .qbar')].filter(QA.vis).map(e=>{const r=e.getBoundingClientRect(),sp=e.querySelector('span'),cd=e.querySelector('.cd');return{h:Math.round(r.height),txt:sp?sp.textContent:'',zeit:cd?cd.textContent:'',sw:sp?sp.scrollWidth-sp.clientWidth:0}});S.bq=[];S.tq=null;refresh();return bars""")
+    img = await shot(pg, 'C5_balken_an_gebaeuden')
+    okb = len(r) >= 1 and all(b['h'] >= 40 and b['txt'] and ':' in b['zeit'] for b in r)
+    add('C5', 'Oberfläche', 'Fortschrittsbalken an Gebäuden (Symbol, Restzeit, Bezeichnung)', 'ok' if okb else 'fehler',
+        (f"{len(r)} Balken sichtbar: " + ' · '.join(f"„{b['txt']}“ {b['zeit']} ({b['h']} px hoch)" for b in r[:3])) if r else 'keine Balken sichtbar, obwohl Bau und Ausbildung laufen', img)
     r = await J(pg, """QA.clean();S.hint=1;setMode('city');await QA.W(9000);const vis=[...document.querySelectorAll('#hint,#toasts .toast,#reward.on,#sheetWrap.on,#panel.on,#cele,.powup')].filter(QA.vis).map(e=>e.id||e.className);return vis""")
     img = await shot(pg, 'C3_stadt_nach_9s')
     add('C3b', 'Oberfläche', 'Keine dauerhaft störenden Einblendungen (nach 9 s Ruhe)', 'fehler' if r else 'ok',
@@ -275,6 +281,9 @@ async def check_rules(b):
          f"normales Konto: Team {n['team']}, Werkzeuge sichtbar {n['werkzeuge']}, Alles-Max wirkungslos {n['maxAll']}, FPS {n['fps']}, „true“ als Text {n['stringDev']}")
     line('D10', 'Leistungsstufe ohne Einfluss auf Spielwerte', r['gfx'], 'Ausbildungszeit, Lager, Macht gleich bei hoch/niedrig')
     line('D11', 'Grafikschalter V3/Klassisch funktioniert', r['art'], 'Umschalten hin und zurück')
+    m = await J(pg, "const hq=S.lv.hq,o=[1,4,5,9,10,14,15,19,20,24,25,26,27,40].map(L=>{S.lv.hq=L;return arBand(ciBandOf(),L)});S.lv.hq=hq;const r7=AR.assets.city_stage_t7;return{o,lock:!!(r7&&r7.lk)}")
+    line('D14', 'Stadtbilder je HQ-Stufe (6 Bilder, 27–40 gesperrt)', m['o'][:12] == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6] and m['lock'],
+         f"HQ 1–4→1, 5–9→2, 10–14→3, 15–19→4, 20–24→5, 25–26→6; Stufe 27–40: Reserve gesperrt {m['lock']}")
     # Team-Konto sieht Werkzeuge
     pt = await page(b, account=TEAM)
     r = await J(pt, "openPanel('cfg');await QA.W(200);return /Team: FPS-Anzeige/.test(document.getElementById('panel').innerHTML)")
@@ -306,8 +315,28 @@ def report():
     return nf
 
 
+def check_syntax():
+    """Spielskript mit Node auf Syntaxfehler prüfen (ein Fehler dort lässt das ganze Spiel nicht starten)"""
+    import subprocess, tempfile, re
+    scripts = re.findall(r'<script>(.*?)</script>', HTML, re.S)
+    bad = []
+    for i, sc in enumerate(scripts):
+        if 'window.PIXI=PIXI' in sc:
+            continue
+        with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf8') as f:
+            f.write(sc)
+        r = subprocess.run(['node', '--check', f.name], capture_output=True, text=True)
+        if r.returncode:
+            bad.append(r.stderr.strip().splitlines()[-1][:200] if r.stderr else 'Syntaxfehler')
+    add('S1', 'Prüfung', 'Spielskript ohne Syntaxfehler', 'fehler' if bad else 'ok', bad[0] if bad else f'{len(scripts)} Skriptblöcke geprüft')
+    return not bad
+
+
 async def main():
     only = os.environ.get('QA_ONLY', '')
+    if not check_syntax():
+        report()
+        sys.exit(1)
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         for name, fn in [('A', check_city), ('B', check_world), ('C', check_ui), ('D', check_rules)]:

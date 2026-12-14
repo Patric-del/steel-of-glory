@@ -14,7 +14,7 @@ window.QA={
   if(k===last&&!anim&&!camVel&&!ciVel&&!ciTw){if(++calm>=2)return true}else calm=0;last=k}return false},
  saL(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sa-left'))||0},
  saR(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sa-right'))||0},
- vis(e){if(!e||!e.getClientRects().length)return false;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0||s.display==='none')return false;let p=e;while(p&&p!==document.body){const ps=getComputedStyle(p);if(ps.display==='none'||ps.visibility==='hidden'||+ps.opacity===0)return false;p=p.parentElement}const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth},
+ vis(e){if(!e||!e.getClientRects().length)return false;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0||s.display==='none')return false;let p=e;while(p&&p!==document.body){const ps=getComputedStyle(p);if(ps.display==='none'||ps.visibility==='hidden'||+ps.opacity===0)return false;p=p.parentElement}const r=e.getBoundingClientRect();/* 1-px-Elemente (nur für Vorleser) zählen nicht als sichtbar */return r.width>1.5&&r.height>1.5&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth},
  /* oberstes Element an der Mitte: verdeckte Knöpfe (hinter Fenstern) zählen nicht */
  onTop(e){const r=e.getBoundingClientRect(),x=Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),y=Math.min(innerHeight-1,Math.max(0,r.top+r.height/2)),t=document.elementFromPoint(x,y);return!!t&&(t===e||e.contains(t)||t.contains(e))},
  ownText(e){return[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim()},

@@ -59,11 +59,11 @@ img.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));transfor
 .r.full b{color:var(--bad)}
 </style>
 <div id="app">
-<canvas id="cv"></canvas><div id="vign"></div><div id="ciRing"></div><div id="saProbe" aria-hidden="true"></div><div id="rotHint">Steel of Glory ist fürs Querformat gemacht – bitte Gerät drehen</div>
+<canvas id="cv"></canvas><div id="vign"></div><div id="ciRing"></div><div id="cibars"></div><div id="saProbe" aria-hidden="true"></div><div id="rotHint">Steel of Glory ist fürs Querformat gemacht – bitte Gerät drehen</div>
 <div id="hud">
  <div class="top">
   <button id="avatar" aria-label="Kommandant"><svg><use href="#i-cmd"/></svg><span class="lv" id="hlv">1</span></button>
-  <div class="who"><b id="cname">Major Brandt</b><span class="pw"><svg class="ic"><use href="#i-power"/></svg><span id="pw">0</span></span></div>
+  <div class="who"><b id="cname">Major Brandt</b><span class="pw"><svg class="ic"><use href="#i-power"/></svg><span id="pw">0</span></span><span class="wrow"><span class="vipb" id="vipb">VIP 1</span><span id="tbuffs"></span></span></div>
   <button class="snd cfgb" id="cfgb" aria-label="Einstellungen" onclick="openPanel('cfg')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/><circle cx="12" cy="12" r="6.4"/></svg></button><button class="snd" id="sndb" aria-label="Ton an/aus"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
   <button class="goldb" id="goldb"><svg class="ic"><use href="#i-gold"/></svg><span id="gold">0</span><b>+</b></button>
  </div>
@@ -113,7 +113,7 @@ img.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));transfor
  <div id="dock"></div>
  <button id="worldBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b id="wbl">WELT</b></button>
  <div id="quest"></div>
- <div id="ticker"><b>BERICHTE</b><span id="tickt">Willkommen, Kommandant!</span></div>
+ <div id="ticker"><b><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/></svg></b><span id="tickt"><em>Willkommen, Kommandant!</em></span></div>
  <nav id="bar">
   <span></span>
   <button data-p="zep" aria-label="Zeppelin"><svg viewBox="0 0 24 24"><path d="M3 10c0-2.5 4-4 9-4s9 1.5 9 4-4 4-9 4-9-1.5-9-4zM19.5 8.5l2-2.5M19.5 11.5l2 2.5M9 14l1 3h4l1-3"/></svg>Zeppelin</button>
@@ -1051,6 +1051,58 @@ input[type=range]{accent-color:#e8b84f}
 .r>div{flex:1;min-width:0}.r b{display:block;white-space:nowrap}
 @media (max-width:980px){.r{padding:2px 4px 2px 2px!important;gap:2px}.r .ic{width:21px!important;height:21px!important}.r b{font-size:19px!important}.r i{font-size:9px!important;letter-spacing:0!important}}
 @media (max-width:720px){.res{gap:2px!important}.r .ic{width:17px!important;height:17px!important}.r b{font-size:16px!important}}
+
+/* ===== GoG-Stil: gealtertes Dunkelmetall + Messing (14.12.2026) ===== */
+:root{--brass:#d6b06a;--brass2:#8c6a2e;--metal1:#2c2b27;--metal2:#141310}
+#hud .top{background:linear-gradient(180deg,rgba(28,26,22,.96),rgba(18,17,14,.88));border-bottom:2px solid var(--brass2);box-shadow:0 2px 0 rgba(214,176,106,.25),0 6px 14px rgba(0,0,0,.45)}
+#avatar{border:3px solid var(--brass)!important;box-shadow:0 0 0 2px #2a2214,inset 0 0 10px rgba(0,0,0,.6)!important;background:radial-gradient(circle at 40% 35%,#56604a,#1f241b)!important}
+#avatar .lv{background:linear-gradient(#f2d28c,#a77b2f)!important;color:#2a1d05!important;border:1px solid #4a3812}
+.who .wrow{display:flex;gap:5px;align-items:center;margin-top:2px}
+.vipb{font:700 10px/1 Oswald,sans-serif;letter-spacing:.04em;color:#2a1d05;background:linear-gradient(#f6dd9c,#b8893a);border:1px solid #5a4416;border-radius:4px;padding:2px 5px;white-space:nowrap}
+#tbuffs{display:flex;gap:4px}
+.tb{display:inline-flex;align-items:center;gap:2px;background:rgba(0,0,0,.55);border:1px solid var(--brass2);border-radius:4px;padding:1px 4px 1px 2px}
+.tb svg{width:12px;height:12px;stroke:var(--brass);fill:none;stroke-width:2.2}.tb b{font:600 10px/1 Inter,sans-serif;color:#e9e2cc;white-space:nowrap}
+.r{background:linear-gradient(180deg,var(--metal1),var(--metal2))!important;border:1px solid var(--brass2)!important;box-shadow:inset 0 1px 0 rgba(214,176,106,.22),inset 0 -2px 3px rgba(0,0,0,.5)!important}
+.r b{color:#f3ecd6!important;text-shadow:0 1px 0 #000}
+#goldb{background:linear-gradient(180deg,#5a4318,#2a1f0b)!important;border:1px solid var(--brass)!important;box-shadow:inset 0 1px 0 rgba(255,225,150,.35)!important}
+#goldb b{background:linear-gradient(#ffe08a,#c98a25)!important;color:#2a1d05!important;border-radius:5px}
+#bar{background:linear-gradient(180deg,#24221d,#100f0c)!important;border-top:2px solid var(--brass2)!important;box-shadow:0 -2px 0 rgba(214,176,106,.22)}
+#bar button svg{width:22px!important;height:22px!important;padding:6px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a352a,#15130f);border:2px solid var(--brass2);box-sizing:content-box;stroke:var(--brass)!important}
+#bar button{font:600 10.5px/1 Oswald,sans-serif!important;letter-spacing:.03em;color:#e9dfc4!important;gap:2px!important;padding-top:4px!important}
+#ticker{background:linear-gradient(90deg,rgba(16,14,10,.92),rgba(16,14,10,.6))!important;border:1px solid var(--brass2)!important;height:40px!important;padding:0 8px!important}
+#ticker b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--brass2);background:#1c1a15;flex:none}
+#ticker b svg{width:14px;height:14px;fill:none;stroke:var(--brass);stroke-width:2}
+#tickt{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.25}
+#tickt em{font-style:normal;font-size:11.5px;color:#e6dcc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tickt em+em{color:#a99d80;font-size:10.5px}
+.ev .ball{border-color:var(--brass)!important;box-shadow:0 0 0 2px #2a2214,0 3px 8px rgba(0,0,0,.6)!important}
+.chip{background:linear-gradient(180deg,rgba(32,30,25,.94),rgba(16,15,12,.92))!important;border:1px solid var(--brass2)!important}
+.pb{background:#07090a!important;border:1px solid #3e3420;height:5px!important}.pbf{background:linear-gradient(90deg,#2a7fb8,#6fd0ff)!important}
+#cibars{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:4}
+.qbar{position:absolute;left:0;top:0;width:150px;margin-left:-75px;margin-top:-20px;pointer-events:none;display:grid;grid-template-columns:30px 1fr;grid-template-rows:14px 12px auto;column-gap:3px;align-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.cbi{grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#3d372b,#14120e);border:2px solid var(--brass)}
+.cbi svg{width:16px;height:16px;fill:none;stroke:#f0d79a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.qbar b.cd{grid-column:2;font:600 12px/1 Inter,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000;white-space:nowrap}
+.cbt{grid-column:2;height:9px;border-radius:2px;background:#050607;border:1px solid var(--brass2);box-shadow:inset 0 1px 2px #000;overflow:hidden}
+.cbt .pbf{height:100%;background:linear-gradient(180deg,#5cc6ff,#1f6fa6)!important;border-radius:0}
+.qbar span{grid-column:1/3;font:600 10.5px/1.15 Oswald,sans-serif;color:#f1d48a;text-align:center;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+@media (max-width:720px){.qbar{width:128px;margin-left:-64px}.qbar span{font-size:10px}}
+
+/* Rohstoffe wie GoG: nur Symbol + Zahl; volles Lager = orange Zahl + „VOLL“-Schild (Text bleibt im Element für Vorleser) */
+.r{position:relative}.r i{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.r>div{display:flex;align-items:center}.r b{font-size:20px!important;line-height:1!important}
+.r.full b{color:#ffb054!important}.r.full::after{content:'VOLL';position:absolute;right:-2px;top:-6px;font:700 8.5px/1 Oswald,sans-serif;letter-spacing:.04em;color:#2a1d05;background:#ffb054;border:1px solid #5a3a10;border-radius:3px;padding:1px 3px}
+@media (max-width:980px){.r b{font-size:18px!important}}
+@media (max-width:720px){#hud .top .snd:not(.cfgb){display:none!important}.r b{font-size:16px!important}.r .ic{width:16px!important;height:16px!important}}
+/* Aufträge links: kompakt (Details zeigen die Balken an den Gebäuden) */
+#chips{width:132px!important;gap:3px!important}
+.chip{padding:3px 7px!important;font-size:10.5px!important;line-height:1.25;border-radius:6px!important}
+.chip .cd{font-size:10.5px}.chip .pb{height:3px!important;margin-top:2px!important}
+/* Balken an Gebäuden: feste Zeilen */
+.qbar b.cd{grid-row:1}.cbt{grid-row:2}.qbar span{grid-row:3}
+/* VIP + Timer unter dem Namen, ohne die obere Leiste zu verbreitern */
+.who{position:relative}.who .wrow{position:absolute;left:0;top:calc(100% + 4px);margin:0}
+#chips{margin-top:16px}.who .wrow{z-index:3}
+.chip.mch .ml{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:inline}
 </style>
 <script>
 {
@@ -2147,8 +2199,8 @@ function live(){const n=now();
 /* ---------- HUD ---------- */
 $('#res').innerHTML=RES.map(r=>`<div class="r" id="r-${r}" title="${RN[r]}">${ic(r)}<div><b id="rv-${r}"></b><i id="rr-${r}"></i></div></div>`).join('');
 function powUp(d){const e=document.createElement('div');e.className='powup';e.textContent='+'+fmtP(d)+' Macht';const r=$('#pw').getBoundingClientRect(),a=$('#app').getBoundingClientRect();e.style.left=(r.left-a.left)+'px';e.style.top=(r.bottom-a.top+4)+'px';$('#app').appendChild(e);setTimeout(()=>e.remove(),1600)}
-function top(){const cp=cap();if(S.st){const pw=power();if(pw>S.st.maxPow)S.st.maxPow=pw}{const pw=power();roll($('#pw'),pw,fmtP);if(top.lp&&pw>top.lp)powUp(pw-top.lp);top.lp=pw}roll($('#gold'),S.gold,fmtN);$('#hlv').textContent=S.cmd.lv;{const a=$('#avatar');if(a)a.style.setProperty('--xp',Math.min(100,S.cmd.xp/(100*S.cmd.lv)*100).toFixed(1)+'%')}
- RES.forEach(r=>{roll($('#rv-'+r),Math.floor(S.res[r]),fmtR);$('#rr-'+r).textContent=S.res[r]>=cp?'Lager voll':`+${fmtN(rate(r)*60)}/Min`;$('#r-'+r).classList.toggle('full',S.res[r]>=cp)})}
+function top(){topBuffs();const cp=cap();if(S.st){const pw=power();if(pw>S.st.maxPow)S.st.maxPow=pw}{const pw=power();roll($('#pw'),pw,fmtP);if(top.lp&&pw>top.lp)powUp(pw-top.lp);top.lp=pw}roll($('#gold'),S.gold,fmtN);$('#hlv').textContent=S.cmd.lv;{const a=$('#avatar');if(a)a.style.setProperty('--xp',Math.min(100,S.cmd.xp/(100*S.cmd.lv)*100).toFixed(1)+'%')}
+ RES.forEach(r=>{roll($('#rv-'+r),Math.floor(S.res[r]),fmtR);$('#rr-'+r).textContent=S.res[r]>=cp?'Lager voll':`+${fmtN(rate(r)*60)}/Min`;$('#r-'+r).classList.toggle('full',S.res[r]>=cp);$('#r-'+r).title=`${RN[r]}: ${S.res[r]>=cp?'Lager voll':'+'+fmtN(rate(r)*60)+' pro Minute'}`})}
 
 /* ---------- Canvas & camera ---------- */
 /* =====================================================================
@@ -2164,7 +2216,9 @@ const CI_GROUPS={hq:['hq'],barracks:['barracks'],lab:['lab'],hosp:['hosp'],depot
 const CIX=-835,CIY=0;let CIW=1670,CIH=941,ciLast=null,ciSel=null,ciHits=[],ciHq=null,ciTw=null,ciVel=null,ciBlur=null,ciBlurKey=null;
 const ciKey=()=>(S&&S.lv)?arKey('city.interior',Math.max(1,S.lv.hq)):null;
 const ciImg=()=>{const k=ciKey();return k?sprImgK(k):null};
-const ciSpots=()=>{const H=AR&&AR.hotspots;return H&&H.tiers?H.tiers[arBand('building',Math.max(1,S.lv.hq))]||null:null};
+/* Stadtbild-Stufe: eigene Skala „city“ (6 Ausbaubilder für HQ 1–26, Stufen 27–40 gesperrte Reserve) */
+const ciBandOf=()=>(AR&&AR.slots&&AR.slots['city.interior']&&AR.slots['city.interior'].bands)||'building';
+const ciSpots=()=>{const H=AR&&AR.hotspots;return H&&H.tiers?H.tiers[arBand(ciBandOf(),Math.max(1,S.lv.hq))]||null:null};
 function ciActive(){const im=ciImg();if(!im||!ciSpots())return false;CIW=im.naturalWidth;CIH=im.naturalHeight;return true}
 function ciSpot(g){const sp=ciSpots(),v=sp&&sp[g];if(!v)return null;const sz=AR.hotspots.size||[CIW,CIH],kx=CIW/sz[0],ky=CIH/sz[1];return{x:CIX+v[0]*kx,y:CIY+v[1]*ky,rx:v[2]*kx,ry:v[3]*ky}}
 const ciGroupOf=pid=>Object.keys(CI_GROUPS).find(g=>CI_GROUPS[g].includes(pid));
@@ -2179,7 +2233,7 @@ function ciSafe(){const q=sel=>{const el=document.querySelector(sel);return el&&
  if(bar&&bar.width>VW*.6)b=Math.min(b,bar.top-ar.top-6);else{b=Math.min(b,(wb?wb.top-ar.top:VH-70)+10);const qq=q('#quest');if(qq)b=Math.min(b,qq.top-ar.top-4)}
  if(side&&side.height>side.width)r=Math.min(r,side.left-ar.left-2);else if(side&&side.height>0)t=Math.max(t,side.bottom-ar.top+4);
  return{t,b,l,r,w:r-l,h:b-t,cx:(l+r)/2,cy:(t+b)/2}}
-function ciZoom(){const sf=ciSafe(),zcov=Math.max(VW/CIW,VH/CIH),zmin=zcov*.8;
+function ciZoom(){const sf=ciSafe(),zcov=Math.max(VW/CIW,VH/CIH),zmin=zcov;
  /* Grundansicht: im Querformat füllt die Festung die ganze Breite (auch hinter der Notch), im Hochformat die Höhe der freien Bühne */
  /* Grundansicht 25 % näher als „füllt den Bildschirm“: so lässt sich die Stadt wie in GoG in alle Richtungen schieben */
  const zmax=Math.max(zcov*2.4,zmin*3),zdef=Math.min(zmax,Math.max(zmin,Math.min(zcov,Math.max(sf.h/CIH,VW/CIW)))*1.25);return{sf,zmin,zcov,zdef,zmax}}
@@ -2218,7 +2272,7 @@ function ciNearLayer(im){const k=ciKey();if(ciNearKey===k&&ciNear)return ciNear;
  g.globalCompositeOperation='destination-in';const d=.42,ss=t2=>(t2*t2*(3-2*t2)).toFixed(3),lin=(x0,y0,x1,y1)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);[0,.2,.4,.6,.8,1].forEach(q=>gr.addColorStop(q,`rgba(0,0,0,${ss(q)})`));return gr};
  [[w*(1-d),0,w,0],[w*(2+d),0,2*w,0],[0,h*(1-d),0,h],[0,h*(2+d),0,2*h]].forEach(([a,b,c2,e])=>{g.fillStyle=lin(a,b,c2,e);g.fillRect(0,0,c.width,c.height)});g.globalCompositeOperation='source-over';ciNear=c;return c}
 function ciBackdrop(im){const k=ciKey();if(ciBlurKey!==k){ciBlurKey=k;const w=170,h=Math.round(170*CIH/CIW),t=document.createElement('canvas');t.width=w*3;t.height=h*3;const g0=t.getContext('2d');g0.imageSmoothingEnabled=true;
-  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){g0.setTransform(i?-1:1,0,0,j?-1:1,i<0?w:i>0?3*w:w,j<0?h:j>0?3*h:h);g0.drawImage(im,0,0,w,h)}g0.setTransform(1,0,0,1,0,0);
+  /* ohne Spiegelung: ein einziges, vergrößertes und weichgezeichnetes Bild */g0.drawImage(im,0,0,3*w,3*h);
   const m=document.createElement('canvas');m.width=w*3*.75|0;m.height=h*3*.75|0;const g1=m.getContext('2d');g1.imageSmoothingEnabled=true;g1.drawImage(t,0,0,m.width,m.height);
   const o=document.createElement('canvas');o.width=1500;o.height=Math.round(1500*CIH/CIW);const g=o.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(m,0,0,o.width,o.height);
   const v=g.createRadialGradient(o.width/2,o.height/2,o.height*.18,o.width/2,o.height/2,o.width*.62);v.addColorStop(0,'rgba(10,14,18,0)');v.addColorStop(.45,'rgba(14,20,26,.05)');v.addColorStop(.62,'rgba(14,20,26,.3)');v.addColorStop(1,'rgba(8,11,14,.78)');g.fillStyle=v;g.fillRect(0,0,o.width,o.height);
@@ -2248,7 +2302,7 @@ function ciPlaque(g,s,st,n,k){const multi=st.ps.length>1;ctx.save();ctx.translat
  if(multi&&st.built>1){ctx.font='700 9px Inter,sans-serif';ctx.fillStyle='#e8c36a';ctx.fillText('×'+st.built,w/2+9,-2)}
  if(!st.q.length&&st.upNow.length){const x=-w/2-9;ctx.beginPath();ctx.arc(x,0,7.5+Math.sin(n/220)*.8,0,7);ctx.fillStyle='#3f9a3a';ctx.fill();ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#fff';ctx.font='800 10px Inter,sans-serif';ctx.fillText('↑',x,0)}
  ctx.restore()}
-function ciProgress(s,b,col,n,k,lab){const f=Math.min(1,Math.max(0,(n-b.start)/(b.end-b.start)));ctx.save();ctx.translate(s.x,s.y-s.ry*.15);ctx.scale(k,k);
+function ciProgress(s,b,col,n,k,lab){if(document.getElementById('cibars'))return;/* ersetzt durch Fortschrittsbalken im GoG-Stil (#cibars) */const f=Math.min(1,Math.max(0,(n-b.start)/(b.end-b.start)));ctx.save();ctx.translate(s.x,s.y-s.ry*.15);ctx.scale(k,k);
  ctx.fillStyle='rgba(10,12,13,.82)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-46,-9,92,18,9);else ctx.rect(-46,-9,92,18);ctx.fill();ctx.strokeStyle='rgba(201,162,74,.8)';ctx.lineWidth=1;ctx.stroke();
  ctx.fillStyle=col;ctx.fillRect(-42,4,84*f,3);ctx.fillStyle='#fff';ctx.font='600 10px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lab+' '+fmtT((b.end-n)/1000),0,-1);ctx.restore()}
 function ciBubble(g,s,n,k,draw,kind){const bob=Math.sin(n/300+s.x)*3,y=s.y-s.ry*.95+bob/ k*0;ctx.save();ctx.translate(s.x,s.y-s.ry*.92);ctx.scale(k,k);ctx.translate(0,bob);
@@ -2734,7 +2788,7 @@ let frameLast=0;
 function frame(){requestAnimationFrame(frame);fpsTick();const tN=performance.now(),dt=frameLast?Math.min(.1,(tN-frameLast)/1000):0;frameLast=tN;if(!(mode==='city'&&typeof ciActive==='function'&&ciActive()))camStep();const c=cam[mode],n=now();ctx.setTransform(1,0,0,1,0,0);
  const g=ctx.createLinearGradient(0,0,0,cv.height);if(mode==='city'){g.addColorStop(0,'#24361f');g.addColorStop(1,'#1a2a17')}else{g.addColorStop(0,'#1f4a63');g.addColorStop(1,'#173a50')}ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(DPR*c.z,0,0,DPR*c.z,DPR*(VW/2-c.x*c.z),DPR*(VH/2-c.y*c.z));
- PXL.q.length=0;PXL.bq.length=0;if(mode==='city'){drawCity(n);if(!ciActive()&&GFXH())lifeCityTop(n);ciPos()}else{drawWorld(n);if(GFXH())lifeWorldTop(n)}drawFx(n);pxFrame(n,dt)}
+ PXL.q.length=0;PXL.bq.length=0;ciBars();if(mode==='city'){drawCity(n);if(!ciActive()&&GFXH())lifeCityTop(n);ciPos()}else{drawWorld(n);if(GFXH())lifeWorldTop(n)}drawFx(n);pxFrame(n,dt)}
 let fx=[];
 function drawFx(n){fx=fx.filter(f=>n-f.t0<f.dur);const px=PXON();fx.forEach(f=>{if(f.scene!==mode)return;const k=(n-f.t0)/f.dur;if(k<0)return;if(px&&f.k!=='text')return;
  if(f.k==='text'){ctx.globalAlpha=Math.min(1,2-2*k);ctx.font='800 16px Oswald,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(0,0,0,.8)';const y=f.y-k*34;ctx.strokeText(f.txt,f.x,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,y);ctx.globalAlpha=1}
@@ -2835,23 +2889,16 @@ function pxClouds(n,x0,y0,w,h,shadowOnly,scale,alpha,tl,br){LIFE.clouds.forEach(
  if(!shadowOnly){const t=pxGet('cloud','himmel',tc,x,y);t.width=W;t.height=H;t.alpha=.88*alpha}})}
 /* ---- Stadt über PixiJS: Bezirke (beim Herauszoomen), Dampf, Lichter, Luftschiff-Dock, Patrouillen-Luftschiff, Wolkenschatten ----
    Alles zeitbasiert und rein optisch; Bezirke nur als Orientierung über dem Stadtbild (keine Änderung an Gebäuden oder Werten). */
-const DISTRICTS=[{n:'Zentrum',a:'hq',g:['hq','wall'],c:0xe0b04a},{n:'Militär',a:'barracks',g:['barracks','hosp','hangar','artpos','mortar','workshop'],c:0xd0584a},
- {n:'Wirtschaft',a:'depot',g:['steel','fuel','farm','bank','depot'],c:0x7cc05a},{n:'Forschung',a:'lab',g:['lab'],c:0x5aa8e0},{n:'Luftschiff-Dock',a:'airfield',g:['airfield'],c:0x8fe0e8}];
 function pxLabelTex(txt,col){const key='lbl|'+txt;return pxBake(key,260,44,130,22,x=>{x.font='700 22px Oswald,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=5;x.strokeStyle='rgba(10,10,8,.85)';x.strokeText(txt.toUpperCase(),0,0);x.fillStyle=col;x.fillText(txt.toUpperCase(),0,0)},3)}
 function pxZepTex(){return pxBake('zep|patrol',260,110,130,55,x=>{const g=x.createLinearGradient(0,-30,0,30);g.addColorStop(0,'#c9cdb8');g.addColorStop(.45,'#8f9478');g.addColorStop(1,'#4e533f');
  x.fillStyle=g;x.beginPath();x.ellipse(0,0,100,28,0,0,7);x.fill();x.strokeStyle='rgba(30,32,24,.55)';x.lineWidth=1.2;for(let i=-4;i<=4;i++){x.beginPath();x.ellipse(i*20,0,4,27,0,0,7);x.stroke()}
  x.fillStyle='#5b5f48';[[-1,1],[-1,-1]].forEach(([a,b])=>{x.beginPath();x.moveTo(-78,0);x.lineTo(-112,b*26);x.lineTo(-96,b*6);x.closePath();x.fill()});x.beginPath();x.moveTo(-80,0);x.lineTo(-118,0);x.lineTo(-92,-4);x.closePath();x.fill();
  x.fillStyle='#3d4030';x.fillRect(-26,24,52,12);x.fillStyle='#e8c36a';for(let i=-20;i<=16;i+=9)x.fillRect(i,28,5,4);x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(10,-14,60,7,0,0,7);x.fill()})}
 function pxCity(n,c){if(!ciActive())return;const hi=GFXH(),Z=ciZoom(),T=PXL.tex;
- /* Bezirke: weiche Farbflächen + Namen, eingeblendet beim Herauszoomen */
- const fade=Math.max(0,Math.min(1,(Z.zdef*1.02-c.z)/(Z.zdef*.3)));
- if(fade>0.01){const tl=toWorld(0,0),br=toWorld(VW,VH),top=toWorld(0,ciSafe().t+8).y;DISTRICTS.forEach(d=>{const col='#'+d.c.toString(16).padStart(6,'0');
-  d.g.forEach(g=>{const s=ciSpot(g);if(!s)return;const a=pxGet('dist','wasser',T.soft,s.x,s.y+s.ry*.15);a.tint=d.c;a.alpha=.28*fade;a.width=s.rx*2.6;a.height=s.ry*2.2});
-  const s=ciSpot(d.a);if(!s)return;const lt=pxLabelTex(d.n,col),sc=1/(lt._r*c.z),y=Math.max(top+22/c.z,s.y-s.ry*.9),x=Math.max(tl.x+110/c.z,Math.min(br.x-110/c.z,s.x));
-  const l=pxGet('dlbl','schilder',lt,x,y,lt._ax,lt._ay);l.alpha=fade;l.scale.set(sc*.85)})}
  /* Dampf und Rauch aus Industrie, Werkstatt und Hauptquartier */
- if(hi)[['steel',0xd8d8d2],['fuel',0x6a6a66],['workshop',0xd8d8d2],['hq',0xe6e6e0]].forEach(([g,col],gi)=>{const s=ciSpot(g);if(!s)return;
-  for(let i=0;i<7;i++){const f=((n/(g==='hq'?4600:3200))+i/7+gi*.13)%1,x=s.x+s.rx*.25+f*30+Math.sin(f*6+i)*4,y=s.y-s.ry*.55-f*80,sp=pxGet('steam','rauch',T.soft,x,y);sp.tint=col;sp.alpha=(g==='fuel'?.35:.28)*(1-f)*Math.min(1,f*5);sp.scale.set((6+f*20)/22)}});
+ {const sp=ciSpots(),fs=sp&&sp.fx_smoke,sz=AR.hotspots.size||[CIW,CIH];if(fs){const ox=CIX+fs[0]*CIW/sz[0],oy=CIY+fs[1]*CIH/sz[1],N=hi?9:3;
+  for(let j=0;j<2;j++)for(let i=0;i<N;i++){const f=((n/3400)+i/N+j*.37)%1,x=ox+j*22+f*26+Math.sin(f*5+i+j)*5,y=oy-f*95,sp2=pxGet('steam','rauch',T.soft,x,y);sp2.tint=0xd6d6d0;sp2.alpha=.34*(1-f)*Math.min(1,f*6);sp2.scale.set((7+f*24)/22)}}}
+ if(hi){const s=ciSpot('workshop');if(s)for(let i=0;i<4;i++){const f=((n/2600)+i/4)%1,sp2=pxGet('steam','rauch',T.soft,s.x+s.rx*.3+f*12,s.y-s.ry*.7-f*50);sp2.tint=0xe6e6e0;sp2.alpha=.18*(1-f)*Math.min(1,f*6);sp2.scale.set((4+f*12)/22)}}
  /* Lichter: ruhiges, langsames Glühen an Hauptgebäuden */
  if(hi)['hq','barracks','lab','depot','hangar'].forEach((g,i)=>{const s=ciSpot(g);if(!s)return;const l=pxGet('clight','licht',T.soft,s.x,s.y-s.ry*.1);l.tint=g==='lab'?0x7fc8ff:0xffc46a;l.alpha=.16+.06*Math.sin(n/1400+i*1.7);l.scale.set(s.rx/20,s.ry/24)});
  /* Luftschiff-Dock: Positionslichter + Leuchtfeuer */
@@ -3152,6 +3199,31 @@ function renderShop(){const gr=now()>=S.gift;return`<div class="promise"><b>So f
  <h3>ROHSTOFFE GEGEN GOLD</h3>${RES.map(r=>`<div class="ex"><div class="t">${ic(r)} 1.000 ${RN[r]}</div><button class="btn sm gold" onclick="act.ex('${r}')">${ic('gold')} 25</button></div>`).join('')}
  <p class="small muted">Prototyp: Käufe sind simuliert, es wird kein echtes Geld berechnet.</p>`}
 
+/* ---- Fortschrittsbalken an Gebäuden (GoG-Stil): Symbol links, Restzeit oben, kurze Bezeichnung unten ----
+   Rein anzeigend, nimmt keine Eingaben an (Kamera bleibt frei); Werte kommen aus den 7 Warteschlangen (QK). */
+const QICO={b:'<path d="M14 4l6 6-3 3-6-6zM11 7L4 14l2 2 7-7M7 17l-3 3"/>',t:'<path d="M5 19L19 5M15 5h4v4M9 19H5v-4M5 5l14 14M5 9V5h4M19 15v4h-4"/>',
+ r:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>',h:'<path d="M12 5v14M5 12h14"/>',p:'<path d="M12 4l7 7h-4v9H9v-9H5z"/>',
+ z:'<path d="M3 11c0-2.5 4-4 9-4s9 1.5 9 4-4 4-9 4-9-1.5-9-4zM9 15l1 3h4l1-3"/>',g:'<path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+function qItems(){const out=[];QK.forEach(q=>q.all().forEach(t=>{try{if(!t||!isFinite(t.end)||t.end<=now())return;let g=null,l=q.n;
+ if(q.k==='b'){g=ciGroupOf(t.pid);l=`${S.lv[t.pid]?'Ausbau':'Bau'} · ${TYPES[PLOT[t.pid].t].n} → ${t.L}`}
+ else if(q.k==='t'){g='barracks';l=`Ausbildung · ${fmtN(t.n)} ${U[t.u].n}`}
+ else if(q.k==='p'){g='barracks';l=`Aufwertung · ${U[t.u].n} → T${t.to}`}
+ else if(q.k==='r'){g='lab';l=`Forschung · ${TECH[t.t].n} ${t.L}`}
+ else if(q.k==='h'){g='hosp';l='Heilung'}
+ else if(q.k==='z'){g='airfield';l='Zeppelin'+(t.kind==='lv'?' → '+t.to:'')}
+ else if(q.k==='g'){g='workshop';l='Werkstatt'}
+ out.push({key:q.k+'|'+(t.pid||'')+'|'+t.end,k:q.k,g,l,start:t.start,end:t.end})}catch(e){/* unvollständiger Auftrag: Anzeige überspringen */}}));return out}
+let ciBarSig='';
+function ciBars(){const box=$('#cibars');if(!box)return;const on=mode==='city'&&ciActive()&&!gogView;box.style.display=on?'':'none';if(!on)return;
+ const it=qItems().filter(x=>x.g&&ciSpot(x.g)),sig=it.map(x=>x.key+x.l).join(';');
+ if(sig!==ciBarSig){ciBarSig=sig;box.innerHTML=it.map(x=>`<div class="qbar" data-g="${x.g}"><i class="cbi"><svg viewBox="0 0 24 24">${QICO[x.k]}</svg></i><b class="cd" data-end="${x.end}"></b><div class="cbt"><div class="pbf" data-start="${x.start}" data-end="${x.end}"></div></div><span>${x.l}</span></div>`).join('');live()}
+ const c=cam.city,sf=ciSafe(),used={};box.querySelectorAll('.qbar').forEach(el=>{const g=el.dataset.g,s=ciSpot(g);if(!s)return;const i=used[g]=(used[g]||0)+1;
+  let x=(s.x-c.x)*c.z+VW/2,y=(s.y-s.ry*.85-c.y)*c.z+VH/2-(i-1)*46;const vis=x>-80&&x<VW+80&&y>sf.t-70&&y<sf.b+90;el.style.visibility=vis?'':'hidden';
+  x=Math.max(sf.l+70,Math.min(sf.r-70,x));y=Math.max(sf.t+24,Math.min(sf.b-34,y));el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`})}
+/* Oben links: VIP-Plakette und kompakte Timer der laufenden Aufträge */
+function topBuffs(){const v=$('#vipb');if(v)v.textContent='VIP '+vipLv();const b=$('#tbuffs');if(!b)return;const it=qItems().sort((a,c)=>a.end-c.end).slice(0,3),sig=it.map(x=>x.key).join(';');
+ if(b.dataset.sig!==sig){b.dataset.sig=sig;b.innerHTML=it.map(x=>`<span class="tb" title="${x.l}"><svg viewBox="0 0 24 24">${QICO[x.k]}</svg><b class="cd" data-end="${x.end}"></b></span>`).join('');live()}}
+
 function renderChips(){let h='';const bt=bTr();S.bq.slice(0,bt).forEach(b=>{h+=`<button class="chip" onclick="act.plot('${b.pid}')">${TYPES[PLOT[b.pid].t].n} → ${b.L}<span class="cd" data-end="${b.end}"></span>${pbar(b)}</button>`});
  const fr=Math.max(0,bt-S.bq.length);if(fr)h+=`<button class="chip idle" onclick="act.idle()">Bautrupp${fr>1?'s':''} frei <span class="slots">${Array.from({length:bt},(_,i)=>`<i class="${i<S.bq.length?'on':''}"></i>`).join('')}</span><b>${fr}/${bt}</b></button>`;
  if(bTr()<2&&S.bq.length>=1)h+=`<button class="chip rent" onclick="act.rent()">+ Bautrupp mieten · ${RENT.gold} ${ic('gold')}</button>`;else if(S.builders<2&&(S.bRent||0)>now())h+=`<button class="chip rent" onclick="act.rent()">2. Bautrupp noch <span class="cd" data-end="${S.bRent}"></span></button>`;
@@ -3192,7 +3264,7 @@ function renderRaid(){const el=$('#raid');$('#app').classList.toggle('raiding',!
  el.innerHTML=`${ic('tent')} Rebellen greifen an! <span class="cd" data-end="${S.raid.at}"></span>`;el.onclick=()=>openSheet(raidSheet)}
 function showReward(t,g,sub,bad,silent){$('#rwT').textContent=t;$('#rwS').textContent=sub||'';$('#rwG').innerHTML=g?giveHTML(g):'';$('#rw').classList.toggle('bad',!!bad);$('#rwB').textContent=bad?'Verstanden':'Einsammeln';$('#reward').classList.add('on');if(!bad&&!silent)SFX.win()}
 $('#rwB').onclick=()=>{$('#reward').classList.remove('on');SFX.coin()};
-function refresh(){if(gogView)gogRender();{const r=S.reports&&S.reports[0],t=document.getElementById('tickt');if(t)t.textContent=r?r.title:'Willkommen, Kommandant!'}renderChips();renderSide();renderRaid();renderQuest();renderPanel();renderSheet();badges();top();live()}
+function refresh(){if(gogView)gogRender();{const t=document.getElementById('tickt');if(t){const rs=(S.reports||[]).slice(0,2);t.innerHTML=(rs.length?rs:[{title:'Willkommen, Kommandant!'}]).map(r=>`<em>${r.title}</em>`).join('')}}renderChips();renderSide();renderRaid();renderQuest();renderPanel();renderSheet();badges();top();live()}
 /* Zentrales Feedback: eine Stelle für alle Meldungen. Art wird erkannt (Fehler/Voraussetzung, Macht, Erfolg, Info) oder mitgegeben.
    Gleiche Meldung innerhalb von 1,5 s wird nicht doppelt gezeigt, höchstens 3 gleichzeitig (älteste geht zuerst). */
 const FB={last:{},kind:t=>/nicht genug|zuerst|erst ab|belegt|gesperrt|voll|fehlt|nicht verfügbar|kein /i.test(t)?'err':/macht \+|\+\d.* macht/i.test(t)?'power':/fertig|erledigt|erfüllt|ausgebildet|geheilt|erforscht|stufe \d+/i.test(t)?'ok':'info'};

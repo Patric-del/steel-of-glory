@@ -176,3 +176,23 @@ Gegenprobe: alte „Sprung zur Mitte“-Logik → A1/A2 schlagen fehl; alter Sta
 **Behoben:** Stadt-Info „NaN“ (ältere Städte ohne Mörser-Truppe/Statistik) · Einsammeln meldete „Lager voll“ auch ohne Vorrat · Rohstoffzahlen oben rechts zu eng (844 px und kleine iPhones) · Nachrichtenzeile abgeschnitten · Event-Timer 8,5 px → 10 px · Marsch-Titel/Truppen in der Armee umbrechend.
 **Stadt:** Grundansicht 25 % näher (frei schiebbar), Herauszoomen bis 80 % der Bildschirmfüllung mit weichem Rand, kein Sprung zur Mitte · Zeppelin-Knopf in der Leiste (1. Tippen fährt zum Dock, 2. Tippen öffnet den Zeppelin) · PixiJS in der Stadt: Bezirke beim Herauszoomen (Zentrum, Militär, Wirtschaft, Forschung, Luftschiff-Dock), Dampf/Rauch, Lichter, Positionslichter am Dock, Patrouillen-Luftschiff mit Schatten, Wolkenschatten.
 **Grenze:** Das Stadtbild selbst ist ein fertiges Bild – echte breitere Wege/Plätze brauchen ein neues Stadtbild (Art-Auftrag), die Bezirke sind eine Orientierungs-Ebene darüber.
+
+## Stadtentwicklung (6 Bilder) + Anzeigen im GoG-Stil (14.12.2026, abends)
+
+**Stadtbilder** (`art/city-gog/`, Skala `city` in `art/game-mapping.json`, ersetzt `city_interior_hd`):
+
+| Bild | HQ-Stufe | Inhalt |
+|---|---|---|
+| 1 | 1–4 | Baustellen/Gerüste, schlichtes HQ, leeres Dock |
+| 2 | 5–9 | erste Gebäude, Panzer, Truppen |
+| 3 | 10–14 | Ausbau Industrie, Geschütze |
+| 4 | 15–19 | großes HQ, Luftschiff am Dock |
+| 5 | 20–24 | Kuppeln, Lichter, mehr Geschütze |
+| 6 | 25–26 | Maximalausbau (aktuelles Maximum) |
+| (7) | 27–40 | gesperrte Reserve (14 Stufen), späteres Update |
+
+Hotspots je Bild in `art/city-gog/manifest.json` (+ `fx_smoke` = Schornstein für PixiJS-Rauch). Herauszoomen bis „Bild füllt den Bildschirm“ (Umland reicht, keine gespiegelten Ränder mehr; Rand-Hintergrund ohne Spiegelung). Bezirksschilder entfernt.
+**Formeln unverändert:** `maxBuildLv` bleibt 30 (Formel-Skala), aktiv spielbar 26 – die 40er-Skala betrifft nur die Stadtbild-Reserve.
+
+**Anzeigen:** Fortschrittsbalken an Gebäuden (`#cibars`, aus den 7 Warteschlangen: Symbol, Restzeit, Balken, Bezeichnung; nicht antippbar, Kamera bleibt frei; ersetzt die alten Canvas-Balken) · oben links VIP-Plakette + bis zu 3 Timer · Rohstoffe nur Zahl (volles Lager: orange + „VOLL“) · untere Leiste mit runden Messing-Symbolen · Chat-Zeile mit den 2 letzten Meldungen · Messing-/Dunkelmetall-Stil.
+**QA neu:** S1 Syntaxprüfung des Spielskripts · C5 Balken an Gebäuden · D14 Stadtbild je HQ-Stufe.

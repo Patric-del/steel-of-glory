@@ -172,6 +172,48 @@
         999,
         6
       ]
+    ],
+    "city": [
+      [
+        1,
+        4,
+        1
+      ],
+      [
+        5,
+        9,
+        2
+      ],
+      [
+        10,
+        14,
+        3
+      ],
+      [
+        15,
+        19,
+        4
+      ],
+      [
+        20,
+        24,
+        5
+      ],
+      [
+        25,
+        26,
+        6
+      ],
+      [
+        27,
+        40,
+        7
+      ],
+      [
+        41,
+        999,
+        7
+      ]
     ]
   },
   "slots": {
@@ -327,9 +369,9 @@
       "n": "Triebwerke"
     },
     "city.interior": {
-      "family": "city_interior_hd",
-      "bands": "building",
-      "n": "Bespielbare Stadt-Innenansicht (Hintergrund + Hotspots)"
+      "family": "city_stage",
+      "bands": "city",
+      "n": "Bespielbare Stadt (6 Ausbaubilder, HQ 1–26; 27–40 gesperrt)"
     }
   },
   "single": {
@@ -388,9 +430,11 @@
   "extra_manifests": [
     "art/city-hd/manifest.json",
     "art/phase3/manifest.json",
-    "art/pixi/manifest.json"
+    "art/pixi/manifest.json",
+    "art/city-gog/manifest.json"
   ],
   "superseded": {
-    "city_interior": "city_interior_hd (bespielbare Innenansicht, 16:9)"
+    "city_interior": "city_interior_hd (bespielbare Innenansicht, 16:9)",
+    "city_interior_hd": "city_stage"
   }
 }
