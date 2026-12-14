@@ -154,9 +154,13 @@ async def check_world(b):
     pg = await page(b)
     await E(pg, "QA.setupMid();setMode('world');'ok'")
     await pg.wait_for_timeout(600)
+    diag = "const t=[];let l=performance.now();for(let i=0;i<6;i++){await new Promise(r=>requestAnimationFrame(r));const q=performance.now();t.push(Math.round(q-l));l=q}return{ms:t,pixi:PXON(),err:PXL.err,x:Math.round(cam.world.x),y:Math.round(cam.world.y)}"
+    print('  [Diagnose Weltkarte vorher]', await J(pg, diag), flush=True)
     r = await J(pg, """const c=cam.world,half=WG*TW/2,out=[];for(const[dx,dy]of[[3000,0],[-3000,0],[0,2500],[0,-2500],[2500,2500],[-2500,-2500]]){camVel=null;
-      for(let i=0;i<3;i++)await QA.drag(VW/2,VH/2,dx/3,dy/3,6);await QA.settle();out.push({x:c.x,y:c.y,z:c.z,ok:isFinite(c.x)&&isFinite(c.y)&&c.x>=-half-1&&c.x<=half+1&&c.y>=-1&&c.y<=WG*TH+1})}
+      for(let i=0;i<3;i++)await QA.drag(VW/2,VH/2,dx/3,dy/3,6);const st=await QA.settle(15000);const t0=performance.now();await new Promise(r=>requestAnimationFrame(r));
+      out.push({x:c.x,y:c.y,z:c.z,ruhe:st,bild_ms:Math.round(performance.now()-t0),pixi:PXON(),ok:isFinite(c.x)&&isFinite(c.y)&&c.x>=-half-1&&c.x<=half+1&&c.y>=-1&&c.y<=WG*TH+1})}
      return out""")
+    print('  [Diagnose Würfe]', r, flush=True)
     bad = [o for o in r if not o['ok']]
     img = await shot(pg, 'B1_kartenrand')
     add('B1', 'Weltkarte & PixiJS', 'Saubere Kartenränder (Kamera bleibt an der Karte)', 'fehler' if bad else 'ok',
